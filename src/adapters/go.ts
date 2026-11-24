@@ -107,11 +107,24 @@ export class GoAdapter extends GatheringAdapter<Raw> {
       infoRes: infos.get(version)?.res ?? null,
     }));
     // `@latest` may name a pseudo-version for an untagged module; it is still what
-    // `go get` resolves, so it is kept as the latest version.
-    if (latest && !probed.has(latest.Version)) {
-      records.push({ version: latest.Version, publishedAt: latest.Time ?? null, info: latest, infoRes: latestRes });
+    // `go get` resolves, so it is kept as the latest version. When `@latest` is 404 and
+    // no probed version has a date, fall back to the newest tag in `@v/list`.
+    const hasDated = records.some((r) => r.publishedAt != null);
+    const latestVersion = latest?.Version ?? (hasDated ? null : (stable.at(-1) ?? tags.at(-1) ?? null));
+    if (latestVersion && !probed.has(latestVersion)) {
+      if (latest) {
+        records.push({ version: latest.Version, publishedAt: latest.Time ?? null, info: latest, infoRes: latestRes });
+      } else {
+        const info = await infoOf(latestVersion);
+        records.push({
+          version: latestVersion,
+          publishedAt: info?.Time ?? null,
+          info,
+          infoRes: infos.get(latestVersion)?.res ?? null,
+        });
+      }
     }
-    const kept = selectKeptVersions(records, latest?.Version ?? null, ctx.asOf);
+    const kept = selectKeptVersions(records, latestVersion, ctx.asOf);
 
     const sumdb = new Map<string, FetchResult>();
     for (const { record } of kept) {

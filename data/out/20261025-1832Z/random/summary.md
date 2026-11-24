@@ -1,20 +1,20 @@
 # Run summary — snapshot 20261025-1832Z, random active packages
 
-As of 2026-10-25T18:32:16.601Z · generated 2026-10-28T13:45:24.413Z
+As of 2026-10-25T18:32:16.601Z · generated 2026-11-22T10:52:18.524Z
 
-**6985/7000 packages extracted · error rate 0.2%** (within the < 5% target)
+**7000/7000 packages extracted · error rate 0.0%** (within the < 5% target)
 
 ## Coverage
 
 | Ecosystem | Ranked by | Sampled | Fetched | Fetch errors | Extracted | Extract errors |
 |---|---|---:|---:|---:|---:|---:|
-| PyPI | random | 1000 | 1000 | 0 | 998 | 0 |
+| PyPI | random | 1000 | 1000 | 0 | 1000 | 0 |
 | npm | random | 1000 | 1000 | 0 | 1000 | 0 |
 | crates.io | random | 1000 | 1000 | 0 | 1000 | 0 |
 | RubyGems | random | 1000 | 1000 | 0 | 1000 | 0 |
-| Go | random | 1000 | 1000 | 0 | 999 | 0 |
+| Go | random | 1000 | 1000 | 0 | 1000 | 0 |
 | Maven Central | random | 1000 | 1000 | 0 | 1000 | 0 |
-| Packagist | random | 1000 | 1000 | 0 | 988 | 0 |
+| Packagist | random | 1000 | 1000 | 0 | 1000 | 0 |
 
 ### Trust summary per platform (snapshot 20261025-1832Z)
 
@@ -22,7 +22,7 @@ As of 2026-10-25T18:32:16.601Z · generated 2026-10-28T13:45:24.413Z
 |---|---:|---:|---:|---:|---:|---:|---:|
 | **Maven Central** | 2/3 | 2/3 | 33% | 33% | — no mechanism | 99% | 0% |
 | **Go** | 1/3 | 1/3 | 33% | 33% | — no mechanism | 50% | 49%–50% |
-| **PyPI** | 3/3 | 3/3 | 30%–44% | 8%–33% | 59%–100% | 21% | 11% |
+| **PyPI** | 3/3 | 3/3 | 30%–44% | 8%–33% | 59%–100% | 22% | 11% |
 | **npm** | 3/3 | 3/3 | 26%–41% | 18%–35% | 11%–55% | 56% | 12% |
 | **Packagist** | ½/3 | ½/3 | 17% | 17% | — no mechanism | — no mechanism | 50% |
 | **RubyGems** | 3/3 | 3/3 | 11%–42% | 2%–38% | 23%–24% | 6%–100% | 3% |
@@ -42,7 +42,7 @@ means some signals are unknown (low end counts them as absent, high end as prese
 
 | Platform | Trusted publishing (OIDC) | Account credential | Unknown | Credential used otherwise |
 |---|---:|---:|---:|---|
-| **PyPI** | ≥ 21% (209) | 0% (0) | 79% (779) | API token (not distinguishable from trusted publishing without attestations) |
+| **PyPI** | ≥ 22% (215) | 0% (0) | 79% (785) | API token (not distinguishable from trusted publishing without attestations) |
 | **npm** | 11% (105) | 90% (895) | 0% (0) | granular token or login session |
 | **crates.io** | 7% (72) | 93% (928) | 0% (0) | API token |
 | **RubyGems** | ≥ 12% (115) | 88% (878) | 1% (7) | user API key |
@@ -120,13 +120,13 @@ history. Per-package rows, with the version numbers, are in `withdrawals.csv`.
 
 | Platform | Latest release: with a known vulnerability | Vulnerabilities | Malware reports | Release installed at the end of 2024Q1: known then → now |
 |---|---:|---:|---:|---:|
-| **PyPI** | 0% (1/988) | 2 | 0 | 0% → 0% (n=238) |
+| **PyPI** | 0% (1/1000) | 2 | 0 | 0% → 0% (n=238) |
 | **npm** | 6% (62/1000) | 62 | 62 | 0% → 0% (n=191) |
 | **crates.io** | 0% (2/1000) | 2 | 0 | 0% → 1% (n=167) |
 | **RubyGems** | 0% (0/1000) | 0 | 0 | 0% → 1% (n=475) |
-| **Go** | 0% (0/999) | 0 | 0 | 0% → 0% (n=573) |
+| **Go** | 0% (0/1000) | 0 | 0 | 0% → 0% (n=573) |
 | **Maven Central** | 0% (0/1000) | 0 | 0 | 0% → 1% (n=350) |
-| **Packagist** | 0% (0/988) | 0 | 0 | 0% → 0% (n=457) |
+| **Packagist** | 0% (0/1000) | 0 | 0 | 0% → 0% (n=457) |
 
 A vulnerability listed by several databases (GHSA, PYSEC, RUSTSEC, GO, …) counts once, and counts as known from
 its first publication in any of them. The last column is about a different, older release of each package: the one
@@ -320,7 +320,7 @@ public Rekor instance. In the trust matrix each bundle counts as a publisher sig
 
 | | Sigstore | Since | Latest releases with a bundle | Registry verifies on upload | Best install client | Nearest equivalent |
 |---|---|---|---:|---|---|---|
-| **PyPI** | ✓ yes | 2024-11 | 21% (209/988) | yes | no (pip 26) | None left: PGP signature uploads were removed in 2023. |
+| **PyPI** | ✓ yes | 2024-11 | 22% (215/1000) | yes | no (pip 26) | None left: PGP signature uploads were removed in 2023. |
 | **npm** | ✓ yes | 2023-04 | 12% (122/1000) | yes | opt-in (npm 12) | Registry-applied ECDSA signatures on every tarball (dist.signatures), also checked only by `npm audit signatures`. |
 | **crates.io** | ✗ no | – | – | n/a | n/a | None deployed. A TUF signing experiment exists; trusted publishing records the commit from the CI's OIDC token, but nothing is signed for consumers. |
 | **RubyGems** | ✓ yes | 2024-12 | 6% (55/1000) | yes | no (gem / Bundler 4) | Legacy X.509 `gem cert` signatures: opt-in to verify, rarely used, not exposed by the API. |
@@ -357,11 +357,11 @@ Latest version, against the 2024Q1 quarter anchor. Cells with no mechanism or no
 
 | Signal | Ecosystem | Availability | Latest | Unknown | 2024Q1 |
 |---|---|---|---:|---:|---:|
-| Identity-bound publish | PyPI | inferred | 21% | 779 | 0% (n=238) |
+| Identity-bound publish | PyPI | inferred | 22% | 785 | 0% (n=238) |
 | Identity-bound publish | npm | observable | 11% | 0 | 0% (n=191) |
 | Identity-bound publish | crates.io | observable | 7% | 0 | 0% (n=167) |
 | Identity-bound publish | RubyGems | inferred | 12% | 7 | 0% (n=475) |
-| Publisher signature | PyPI | observable | 21% | 0 | 0% (n=238) |
+| Publisher signature | PyPI | observable | 22% | 0 | 0% (n=238) |
 | Publisher signature | npm | observable | 12% | 0 | 3% (n=191) |
 | Publisher signature | RubyGems | inferred | 6% | 945 | 0% (n=475) |
 | Publisher signature | Maven Central | observable | 99% | 0 | 98% (n=350) |
@@ -371,14 +371,14 @@ Latest version, against the 2024Q1 quarter anchor. Cells with no mechanism or no
 | SLSA provenance | npm | observable | 12% | 0 | 3% (n=191) |
 | SLSA provenance | RubyGems | observable | 0% | 0 | 0% (n=475) |
 | SLSA provenance | Maven Central | observable | 0% | 0 | 0% (n=350) |
-| Source link | PyPI | observable | 21% | 0 | 0% (n=238) |
+| Source link | PyPI | observable | 22% | 0 | 0% (n=238) |
 | Source link | npm | observable | 12% | 0 | 3% (n=191) |
 | Source link | crates.io | observable | 7% | 0 | 0% (n=167) |
 | Source link | RubyGems | observable | 6% | 0 | 0% (n=475) |
-| Source link | Go | inferred | 99% | 14 | 97% (n=573) |
+| Source link | Go | inferred | 99% | 15 | 97% (n=573) |
 | Source link | Maven Central | observable | 0% | 0 | 0% (n=350) |
 | Source link | Packagist | observable | 100% | 0 | 100% (n=457) |
-| Transparency log | PyPI | inferred | 21% | 0 | 0% (n=238) |
+| Transparency log | PyPI | inferred | 22% | 0 | 0% (n=238) |
 | Transparency log | npm | inferred | 12% | 0 | 3% (n=191) |
 | Transparency log | RubyGems | observable | 6% | 0 | 0% (n=475) |
 | Transparency log | Go | observable | 100% | 0 | 100% (n=573) |
@@ -391,13 +391,13 @@ Latest version, against the 2024Q1 quarter anchor. Cells with no mechanism or no
 
 | | Identity-bound publish | Publisher signature | Registry integrity | SLSA provenance | Source link | Transparency log | MFA enforced |
 |---|---|---|---|---|---|---|---|
-| **PyPI** | ≥ 21% (209/988) [19–24%] | 21% (209/988) [19–24%] | — no mechanism | 0% (0/988) [0–0%] | 21% (209/988) [19–24%] | 21% (209/988) [19–24%] | ≥ 97% (955/988) [95–98%] · mandatory |
+| **PyPI** | ≥ 22% (215/1000) [19–24%] | 22% (215/1000) [19–24%] | — no mechanism | 0% (0/1000) [0–0%] | 22% (215/1000) [19–24%] | 22% (215/1000) [19–24%] | ≥ 97% (967/1000) [95–98%] · mandatory |
 | **npm** | 11% (105/1000) [9–13%] | 12% (122/1000) [10–14%] | 100% (1000/1000) [100–100%] · mandatory | 12% (122/1000) [10–14%] | 12% (122/1000) [10–14%] | 12% (122/1000) [10–14%] | ≥ 0% (3/1000) [0–1%] |
 | **crates.io** | 7% (72/1000) [6–9%] | — no mechanism | — no mechanism | — no mechanism | 7% (72/1000) [6–9%] | — no mechanism | — no mechanism |
 | **RubyGems** | ≥ 12% (115/1000) [10–14%] | ≥ 6% (55/1000) [4–7%] | — no mechanism | 0% (0/1000) [0–0%] | 6% (55/1000) [4–7%] | 6% (55/1000) [4–7%] | 31% (310/1000) [28–34%] |
-| **Go** | — no mechanism | — no mechanism | 100% (999/999) [100–100%] · mandatory | — no mechanism | ≥ 99% (985/999) [98–99%] | 100% (999/999) [100–100%] · mandatory | — no mechanism |
+| **Go** | — no mechanism | — no mechanism | 100% (1000/1000) [100–100%] · mandatory | — no mechanism | ≥ 99% (985/1000) [98–99%] | 100% (1000/1000) [100–100%] · mandatory | — no mechanism |
 | **Maven Central** | — no mechanism | 99% (994/1000) [99–100%] · mandatory | — no mechanism | 0% (0/1000) [0–0%] | 0% (0/1000) [0–0%] | 0% (0/1000) [0–0%] | — no mechanism |
-| **Packagist** | — no mechanism | — no mechanism | — no mechanism | — no mechanism | 100% (988/988) [100–100%] | — no mechanism | — no mechanism |
+| **Packagist** | — no mechanism | — no mechanism | — no mechanism | — no mechanism | 100% (1000/1000) [100–100%] | — no mechanism | — no mechanism |
 
 Percentages are true / all sampled packages with an extracted latest version, so `unknown` counts as not adopted.
 Brackets give the 95% Wilson interval.

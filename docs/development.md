@@ -133,7 +133,7 @@ Results land in `data/out/<snapshot>/`:
 | `sbom.cdx.json` | CycloneDX 1.6 SBOM: the latest version of every sampled package and the vulnerabilities known for it |
 | `packages.csv` | The sampled packages |
 | `signals.csv` | Every signal with its evidence, rule (`signal_source`) and the responses it was read from |
-| `charts/*.svg` | Charts: trust matrix, scores, publish authentication, registry baseline, governance and containment, withdrawals, known advisories, Sigstore, post-quantum exposure, adoption per signal |
+| `charts/*.svg` | Charts: trust matrix, scores, top vs. random comparison (`layers.svg`), publish authentication, registry baseline, governance and containment, withdrawals, known advisories, Sigstore, post-quantum exposure, adoption overview (`adoption.svg`) and per signal |
 
 ## Results site
 

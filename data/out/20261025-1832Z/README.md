@@ -19,11 +19,19 @@ The top packages of each registry. A random sample of active packages is reporte
 
 The [adoption matrix](matrix.md) as a table, with what each inferred cell is inferred from.
 
+## Top vs. random active packages
+
+![Top vs. random sample adoption](charts/layers.svg)
+
+Full table, 95% Wilson intervals and draw record: [top and random samples](layers.md).
+
 ## How releases were published
 
 ![Publish authentication](charts/publish-auth.svg)
 
 ## Adoption over time
+
+![Trust-mechanism adoption over time](charts/adoption.svg)
 
 ![Identity-bound publish adoption per quarter](charts/adoption-identity_publish.svg)
 

@@ -22,7 +22,7 @@ interface PopularPage {
 
 interface PackageDoc {
   package?: {
-    versions?: Record<string, { time?: string; source?: { type?: string; url?: string; reference?: string } }>;
+    versions?: Record<string, { time?: string; "default-branch"?: boolean; source?: { type?: string; url?: string; reference?: string } }>;
     maintainers?: unknown[];
     repository?: string;
   };
@@ -73,10 +73,16 @@ export class PackagistAdapter extends GatheringAdapter<Raw> {
   }
 
   protected build(candidate: Candidate, raw: Raw, ctx: RunContext): ExtractedPackage {
-    // Branch aliases (`dev-main`, `2.x-dev`) are moving targets, not releases.
-    const records = Object.entries(raw.doc.versions ?? {})
-      .filter(([v]) => !isComposerBranch(v))
-      .map(([version, v]) => ({ version, publishedAt: v.time ?? null, prerelease: isComposerPrerelease(version) }));
+    // Branch aliases (`dev-main`, `2.x-dev`) are moving targets, not releases. When a package
+    // never tags a release (e.g. metapackages), fall back to its default branch so it stays measurable.
+    const entries = Object.entries(raw.doc.versions ?? {});
+    const tagged = entries.filter(([v]) => !isComposerBranch(v));
+    const chosen = tagged.length > 0 ? tagged : entries.filter(([, v]) => v["default-branch"]);
+    const records = (chosen.length > 0 ? chosen : entries).map(([version, v]) => ({
+      version,
+      publishedAt: v.time ?? null,
+      prerelease: isComposerPrerelease(version),
+    }));
     // Packagist names no current version; the newest stable tag is what Composer resolves.
     const kept = selectKeptVersions(records, null, ctx.asOf);
     const latest = kept.find((k) => k.isLatest)?.record;

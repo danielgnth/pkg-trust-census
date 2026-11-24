@@ -2,13 +2,13 @@
 
 | Platform | Latest release: with a known vulnerability | Vulnerabilities | Malware reports | Release installed at the end of 2024Q1: known then → now |
 |---|---:|---:|---:|---:|
-| **PyPI** | 0% (1/988) | 2 | 0 | 0% → 0% (n=238) |
+| **PyPI** | 0% (1/1000) | 2 | 0 | 0% → 0% (n=238) |
 | **npm** | 6% (62/1000) | 62 | 62 | 0% → 0% (n=191) |
 | **crates.io** | 0% (2/1000) | 2 | 0 | 0% → 1% (n=167) |
 | **RubyGems** | 0% (0/1000) | 0 | 0 | 0% → 1% (n=475) |
-| **Go** | 0% (0/999) | 0 | 0 | 0% → 0% (n=573) |
+| **Go** | 0% (0/1000) | 0 | 0 | 0% → 0% (n=573) |
 | **Maven Central** | 0% (0/1000) | 0 | 0 | 0% → 1% (n=350) |
-| **Packagist** | 0% (0/988) | 0 | 0 | 0% → 0% (n=457) |
+| **Packagist** | 0% (0/1000) | 0 | 0 | 0% → 0% (n=457) |
 
 A vulnerability listed by several databases (GHSA, PYSEC, RUSTSEC, GO, …) counts once, and counts as known from
 its first publication in any of them. The last column is about a different, older release of each package: the one

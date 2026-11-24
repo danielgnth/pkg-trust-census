@@ -2,7 +2,7 @@
   "snapshotId": "20261025-1832Z",
   "layer": "random",
   "asOf": "2026-10-25T18:32:16.601Z",
-  "generatedAt": "2026-10-28T13:45:24.413Z",
+  "generatedAt": "2026-11-22T10:52:18.524Z",
   "quarters": [
     "2024Q1",
     "2024Q2",
@@ -23,7 +23,7 @@
       "sampled": 1000,
       "fetched": 1000,
       "fetchErrors": 0,
-      "extracted": 998,
+      "extracted": 1000,
       "extractErrors": 0
     },
     {
@@ -59,7 +59,7 @@
       "sampled": 1000,
       "fetched": 1000,
       "fetchErrors": 0,
-      "extracted": 999,
+      "extracted": 1000,
       "extractErrors": 0
     },
     {
@@ -77,7 +77,7 @@
       "sampled": 1000,
       "fetched": 1000,
       "fetchErrors": 0,
-      "extracted": 988,
+      "extracted": 1000,
       "extractErrors": 0
     }
   ],
@@ -87,98 +87,98 @@
       "signal": "identity_publish",
       "availability": "inferred",
       "mandatory": false,
-      "n": 988,
-      "t": 209,
+      "n": 1000,
+      "t": 215,
       "f": 0,
-      "u": 779,
-      "pct": 0.21153846153846154,
+      "u": 785,
+      "pct": 0.215,
       "pctKnown": 1,
-      "lo": 0.1872148718409731,
-      "hi": 0.23809650741624563
+      "lo": 0.1906534361082744,
+      "hi": 0.2415278162627712
     },
     {
       "ecosystem": "pypi",
       "signal": "artifact_signature",
       "availability": "observable",
       "mandatory": false,
-      "n": 988,
-      "t": 209,
-      "f": 779,
+      "n": 1000,
+      "t": 215,
+      "f": 785,
       "u": 0,
-      "pct": 0.21153846153846154,
-      "pctKnown": 0.21153846153846154,
-      "lo": 0.1872148718409731,
-      "hi": 0.23809650741624563
+      "pct": 0.215,
+      "pctKnown": 0.215,
+      "lo": 0.1906534361082744,
+      "hi": 0.2415278162627712
     },
     {
       "ecosystem": "pypi",
       "signal": "registry_integrity",
       "availability": "no_mechanism",
       "mandatory": false,
-      "n": 988,
+      "n": 1000,
       "t": 0,
-      "f": 988,
+      "f": 1000,
       "u": 0,
       "pct": 0,
       "pctKnown": 0,
       "lo": 0,
-      "hi": 0.003873057379179133
+      "hi": 0.0038267585456940676
     },
     {
       "ecosystem": "pypi",
       "signal": "build_provenance",
       "availability": "observable",
       "mandatory": false,
-      "n": 988,
+      "n": 1000,
       "t": 0,
-      "f": 988,
+      "f": 1000,
       "u": 0,
       "pct": 0,
       "pctKnown": 0,
       "lo": 0,
-      "hi": 0.003873057379179133
+      "hi": 0.0038267585456940676
     },
     {
       "ecosystem": "pypi",
       "signal": "source_link",
       "availability": "observable",
       "mandatory": false,
-      "n": 988,
-      "t": 209,
-      "f": 779,
+      "n": 1000,
+      "t": 215,
+      "f": 785,
       "u": 0,
-      "pct": 0.21153846153846154,
-      "pctKnown": 0.21153846153846154,
-      "lo": 0.1872148718409731,
-      "hi": 0.23809650741624563
+      "pct": 0.215,
+      "pctKnown": 0.215,
+      "lo": 0.1906534361082744,
+      "hi": 0.2415278162627712
     },
     {
       "ecosystem": "pypi",
       "signal": "transparency_log",
       "availability": "inferred",
       "mandatory": false,
-      "n": 988,
-      "t": 209,
-      "f": 779,
+      "n": 1000,
+      "t": 215,
+      "f": 785,
       "u": 0,
-      "pct": 0.21153846153846154,
-      "pctKnown": 0.21153846153846154,
-      "lo": 0.1872148718409731,
-      "hi": 0.23809650741624563
+      "pct": 0.215,
+      "pctKnown": 0.215,
+      "lo": 0.1906534361082744,
+      "hi": 0.2415278162627712
     },
     {
       "ecosystem": "pypi",
       "signal": "mfa_enforced",
       "availability": "inferred",
       "mandatory": true,
-      "n": 988,
-      "t": 955,
+      "n": 1000,
+      "t": 967,
       "f": 0,
       "u": 33,
-      "pct": 0.9665991902834008,
+      "pct": 0.967,
       "pctKnown": 1,
-      "lo": 0.9534647011519526,
-      "hi": 0.9761193485407569
+      "lo": 0.9540187354146313,
+      "hi": 0.9764070721036903
     },
     {
       "ecosystem": "npm",
@@ -479,41 +479,41 @@
       "signal": "identity_publish",
       "availability": "no_mechanism",
       "mandatory": false,
-      "n": 999,
+      "n": 1000,
       "t": 0,
-      "f": 999,
+      "f": 1000,
       "u": 0,
       "pct": 0,
       "pctKnown": 0,
       "lo": 0,
-      "hi": 0.0038305744614719845
+      "hi": 0.0038267585456940676
     },
     {
       "ecosystem": "go",
       "signal": "artifact_signature",
       "availability": "no_mechanism",
       "mandatory": false,
-      "n": 999,
+      "n": 1000,
       "t": 0,
-      "f": 999,
+      "f": 1000,
       "u": 0,
       "pct": 0,
       "pctKnown": 0,
       "lo": 0,
-      "hi": 0.0038305744614719845
+      "hi": 0.0038267585456940676
     },
     {
       "ecosystem": "go",
       "signal": "registry_integrity",
       "availability": "observable",
       "mandatory": true,
-      "n": 999,
-      "t": 999,
+      "n": 1000,
+      "t": 1000,
       "f": 0,
       "u": 0,
       "pct": 1,
       "pctKnown": 1,
-      "lo": 0.9961694255385278,
+      "lo": 0.9961732414543059,
       "hi": 1
     },
     {
@@ -521,41 +521,41 @@
       "signal": "build_provenance",
       "availability": "no_mechanism",
       "mandatory": false,
-      "n": 999,
+      "n": 1000,
       "t": 0,
-      "f": 999,
+      "f": 1000,
       "u": 0,
       "pct": 0,
       "pctKnown": 0,
       "lo": 0,
-      "hi": 0.0038305744614719845
+      "hi": 0.0038267585456940676
     },
     {
       "ecosystem": "go",
       "signal": "source_link",
       "availability": "inferred",
       "mandatory": false,
-      "n": 999,
+      "n": 1000,
       "t": 985,
       "f": 0,
-      "u": 14,
-      "pct": 0.985985985985986,
+      "u": 15,
+      "pct": 0.985,
       "pctKnown": 1,
-      "lo": 0.9766147198471696,
-      "hi": 0.9916340411116998
+      "lo": 0.9753990229795733,
+      "hi": 0.9908890212311035
     },
     {
       "ecosystem": "go",
       "signal": "transparency_log",
       "availability": "observable",
       "mandatory": true,
-      "n": 999,
-      "t": 999,
+      "n": 1000,
+      "t": 1000,
       "f": 0,
       "u": 0,
       "pct": 1,
       "pctKnown": 1,
-      "lo": 0.9961694255385278,
+      "lo": 0.9961732414543059,
       "hi": 1
     },
     {
@@ -563,14 +563,14 @@
       "signal": "mfa_enforced",
       "availability": "no_mechanism",
       "mandatory": false,
-      "n": 999,
+      "n": 1000,
       "t": 0,
-      "f": 999,
+      "f": 1000,
       "u": 0,
       "pct": 0,
       "pctKnown": 0,
       "lo": 0,
-      "hi": 0.0038305744614719845
+      "hi": 0.0038267585456940676
     },
     {
       "ecosystem": "maven",
@@ -675,69 +675,69 @@
       "signal": "identity_publish",
       "availability": "no_mechanism",
       "mandatory": false,
-      "n": 988,
+      "n": 1000,
       "t": 0,
-      "f": 988,
+      "f": 1000,
       "u": 0,
       "pct": 0,
       "pctKnown": 0,
       "lo": 0,
-      "hi": 0.003873057379179133
+      "hi": 0.0038267585456940676
     },
     {
       "ecosystem": "packagist",
       "signal": "artifact_signature",
       "availability": "no_mechanism",
       "mandatory": false,
-      "n": 988,
+      "n": 1000,
       "t": 0,
-      "f": 988,
+      "f": 1000,
       "u": 0,
       "pct": 0,
       "pctKnown": 0,
       "lo": 0,
-      "hi": 0.003873057379179133
+      "hi": 0.0038267585456940676
     },
     {
       "ecosystem": "packagist",
       "signal": "registry_integrity",
       "availability": "no_mechanism",
       "mandatory": false,
-      "n": 988,
+      "n": 1000,
       "t": 0,
-      "f": 988,
+      "f": 1000,
       "u": 0,
       "pct": 0,
       "pctKnown": 0,
       "lo": 0,
-      "hi": 0.003873057379179133
+      "hi": 0.0038267585456940676
     },
     {
       "ecosystem": "packagist",
       "signal": "build_provenance",
       "availability": "no_mechanism",
       "mandatory": false,
-      "n": 988,
+      "n": 1000,
       "t": 0,
-      "f": 988,
+      "f": 1000,
       "u": 0,
       "pct": 0,
       "pctKnown": 0,
       "lo": 0,
-      "hi": 0.003873057379179133
+      "hi": 0.0038267585456940676
     },
     {
       "ecosystem": "packagist",
       "signal": "source_link",
       "availability": "observable",
       "mandatory": false,
-      "n": 988,
-      "t": 988,
+      "n": 1000,
+      "t": 1000,
       "f": 0,
       "u": 0,
       "pct": 1,
       "pctKnown": 1,
-      "lo": 0.9961269426208209,
+      "lo": 0.9961732414543059,
       "hi": 1
     },
     {
@@ -745,28 +745,28 @@
       "signal": "transparency_log",
       "availability": "no_mechanism",
       "mandatory": false,
-      "n": 988,
+      "n": 1000,
       "t": 0,
-      "f": 988,
+      "f": 1000,
       "u": 0,
       "pct": 0,
       "pctKnown": 0,
       "lo": 0,
-      "hi": 0.003873057379179133
+      "hi": 0.0038267585456940676
     },
     {
       "ecosystem": "packagist",
       "signal": "mfa_enforced",
       "availability": "no_mechanism",
       "mandatory": false,
-      "n": 988,
+      "n": 1000,
       "t": 0,
-      "f": 988,
+      "f": 1000,
       "u": 0,
       "pct": 0,
       "pctKnown": 0,
       "lo": 0,
-      "hi": 0.003873057379179133
+      "hi": 0.0038267585456940676
     }
   ],
   "series": [
@@ -7824,20 +7824,20 @@
       "ecosystem": "pypi",
       "capability": 1,
       "auditable": 1,
-      "assuranceLow": 0.3021255060728745,
-      "assuranceHigh": 0.4391025641025641,
-      "n": 988,
+      "assuranceLow": 0.3045,
+      "assuranceHigh": 0.44083333333333335,
+      "n": 1000,
       "categories": [
         {
           "category": "publisher_auth",
           "capability": 1,
           "auditable": 1,
-          "assuranceLow": 0.5890688259109311,
+          "assuranceLow": 0.591,
           "assuranceHigh": 1,
           "counts": {
-            "strong": 209,
+            "strong": 215,
             "weak": 0,
-            "weakOrStrong": 746,
+            "weakOrStrong": 752,
             "unknown": 33,
             "none": 0
           }
@@ -7846,28 +7846,28 @@
           "category": "artifact_authenticity",
           "capability": 1,
           "auditable": 1,
-          "assuranceLow": 0.21153846153846154,
-          "assuranceHigh": 0.21153846153846154,
+          "assuranceLow": 0.215,
+          "assuranceHigh": 0.215,
           "counts": {
-            "strong": 209,
+            "strong": 215,
             "weak": 0,
             "weakOrStrong": 0,
             "unknown": 0,
-            "none": 779
+            "none": 785
           }
         },
         {
           "category": "source_provenance",
           "capability": 1,
           "auditable": 1,
-          "assuranceLow": 0.10576923076923077,
-          "assuranceHigh": 0.10576923076923077,
+          "assuranceLow": 0.1075,
+          "assuranceHigh": 0.1075,
           "counts": {
             "strong": 0,
-            "weak": 209,
+            "weak": 215,
             "weakOrStrong": 0,
             "unknown": 0,
-            "none": 779
+            "none": 785
           }
         }
       ]
@@ -8032,9 +8032,9 @@
       "ecosystem": "go",
       "capability": 0.3333333333333333,
       "auditable": 0.3333333333333333,
-      "assuranceLow": 0.3309976643309977,
+      "assuranceLow": 0.3308333333333333,
       "assuranceHigh": 0.3333333333333333,
-      "n": 999,
+      "n": 1000,
       "categories": [
         {
           "category": "publisher_auth",
@@ -8047,7 +8047,7 @@
             "weak": 0,
             "weakOrStrong": 0,
             "unknown": 0,
-            "none": 999
+            "none": 1000
           }
         },
         {
@@ -8058,7 +8058,7 @@
           "assuranceHigh": 0.5,
           "counts": {
             "strong": 0,
-            "weak": 999,
+            "weak": 1000,
             "weakOrStrong": 0,
             "unknown": 0,
             "none": 0
@@ -8068,13 +8068,13 @@
           "category": "source_provenance",
           "capability": 0.5,
           "auditable": 0.5,
-          "assuranceLow": 0.492992992992993,
+          "assuranceLow": 0.4925,
           "assuranceHigh": 0.5,
           "counts": {
             "strong": 0,
             "weak": 985,
             "weakOrStrong": 0,
-            "unknown": 14,
+            "unknown": 15,
             "none": 0
           }
         }
@@ -8138,7 +8138,7 @@
       "auditable": 0.16666666666666666,
       "assuranceLow": 0.16666666666666666,
       "assuranceHigh": 0.16666666666666666,
-      "n": 988,
+      "n": 1000,
       "categories": [
         {
           "category": "publisher_auth",
@@ -8151,7 +8151,7 @@
             "weak": 0,
             "weakOrStrong": 0,
             "unknown": 0,
-            "none": 988
+            "none": 1000
           }
         },
         {
@@ -8165,7 +8165,7 @@
             "weak": 0,
             "weakOrStrong": 0,
             "unknown": 0,
-            "none": 988
+            "none": 1000
           }
         },
         {
@@ -8176,7 +8176,7 @@
           "assuranceHigh": 0.5,
           "counts": {
             "strong": 0,
-            "weak": 988,
+            "weak": 1000,
             "weakOrStrong": 0,
             "unknown": 0,
             "none": 0
@@ -8771,11 +8771,11 @@
   ],
   "advisories": {
     "queriedFrom": "2026-10-27T12:04:14.851Z",
-    "queriedTo": "2026-10-28T13:39:09.711Z",
+    "queriedTo": "2026-11-22T10:51:59.980Z",
     "exposure": [
       {
         "ecosystem": "pypi",
-        "checked": 988,
+        "checked": 1000,
         "affected": 1,
         "malicious": 0,
         "vulnerabilities": 2
@@ -8803,7 +8803,7 @@
       },
       {
         "ecosystem": "go",
-        "checked": 999,
+        "checked": 1000,
         "affected": 0,
         "malicious": 0,
         "vulnerabilities": 0
@@ -8817,7 +8817,7 @@
       },
       {
         "ecosystem": "packagist",
-        "checked": 988,
+        "checked": 1000,
         "affected": 0,
         "malicious": 0,
         "vulnerabilities": 0

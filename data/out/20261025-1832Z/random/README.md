@@ -25,6 +25,8 @@ The [adoption matrix](matrix.md) as a table, with what each inferred cell is inf
 
 ## Adoption over time
 
+![Trust-mechanism adoption over time](charts/adoption.svg)
+
 ![Identity-bound publish adoption per quarter](charts/adoption-identity_publish.svg)
 
 ![Publisher signature adoption per quarter](charts/adoption-artifact_signature.svg)

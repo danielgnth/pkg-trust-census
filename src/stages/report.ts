@@ -15,7 +15,7 @@ import { ECOSYSTEMS, SIGNALS, type EcosystemId, type SampleLayer } from "../type
 import type { Db } from "../db/open.ts";
 import { advisories, advisoryMatches, packageVersions, packageWithdrawals, packages, sampleMembers, versionSignals } from "../db/schema.ts";
 import { CATEGORIES, aggregatePath, outDir, type Aggregate, type Score } from "./aggregate.ts";
-import { adoptionSvg, advisoriesSvg, baselineSvg, matrixSvg, measurable, policiesSvg, pqcSvg, publishAuthSvg, scoresSvg, sigstoreSvg, withdrawalsSvg } from "../report/charts.ts";
+import { adoptionOverviewSvg, adoptionSvg, advisoriesSvg, baselineSvg, layersSvg, matrixSvg, measurable, policiesSvg, pqcSvg, publishAuthSvg, scoresSvg, sigstoreSvg, withdrawalsSvg } from "../report/charts.ts";
 import { CATEGORY_LABEL, ECOSYSTEM_LABEL, LAYER_LABEL, NO_UPLOAD, PUBLISH_CREDENTIAL, SHARED_MECHANISM, SIGNAL_LABEL, WITHDRAWAL_BLIND, WITHDRAWAL_LABEL, cellText, pctSmall, pctText, pointsText } from "../report/labels.ts";
 import { availabilityOf } from "../facts/index.ts";
 import { BASELINE, BASELINE_PROPERTIES, BASELINE_VERIFIED, baselineOf, type BaselineFact } from "../facts/baseline.ts";
@@ -79,6 +79,7 @@ export async function runReport(db: Db, snapshotId: string, layer: SampleLayer =
     ["signals.csv", signalsCsv(db, snapshotId, members)],
     ["charts/matrix.svg", matrixSvg(agg)],
     ["charts/publish-auth.svg", publishAuthSvg(agg)],
+    ["charts/adoption.svg", adoptionOverviewSvg(agg)],
     ...SIGNALS.map((s): [string, string] => [`charts/adoption-${s}.svg`, adoptionSvg(agg, s)]),
   ];
 
@@ -95,17 +96,19 @@ export async function runReport(db: Db, snapshotId: string, layer: SampleLayer =
   return { dir, files: files.map(([name]) => name) };
 }
 
-/** `layers.md`, `layers.csv` and the draw record, once both samples have been aggregated. */
+/** `layers.md`, `layers.csv`, `charts/layers.svg` and the draw record, once both samples have been aggregated. */
 export async function runLayersReport(db: Db, snapshotId: string): Promise<ReportResult | null> {
   const [top, random] = [Bun.file(aggregatePath(snapshotId, "top")), Bun.file(aggregatePath(snapshotId, "random"))];
   if (!(await top.exists()) || !(await random.exists())) return null;
   const [t, r] = [(await top.json()) as Aggregate, (await random.json()) as Aggregate];
   const draws = await drawRecords(db, snapshotId);
   const dir = outDir(snapshotId);
+  await mkdir(join(dir, "charts"), { recursive: true });
   const files: Array<[string, string]> = [
     [LAYERS_FILES.markdown, layersMarkdown(t, r, overlap(db, snapshotId), draws)],
     [LAYERS_FILES.csv, layersCsv(t, r, csv)],
     [LAYERS_FILES.draw, drawJson(snapshotId, draws)],
+    ["charts/layers.svg", layersSvg(t, r)],
   ];
   for (const [name, body] of files) await Bun.write(join(dir, name), body);
   return { dir, files: files.map(([name]) => name) };
@@ -143,11 +146,21 @@ export function readmeMarkdown(agg: Aggregate, compared = false, registry = fals
     ...chart("matrix", "Trust-signal adoption matrix"),
     "The [adoption matrix](matrix.md) as a table, with what each inferred cell is inferred from.",
     "",
+    ...(compared
+      ? [
+          "## Top vs. random active packages",
+          "",
+          ...chart("layers", "Top vs. random sample adoption"),
+          "Full table, 95% Wilson intervals and draw record: [top and random samples](layers.md).",
+          "",
+        ]
+      : []),
     "## How releases were published",
     "",
     ...chart("publish-auth", "Publish authentication"),
     "## Adoption over time",
     "",
+    ...chart("adoption", "Trust-mechanism adoption over time"),
     ...SIGNALS.flatMap((s) => chart(`adoption-${s}`, `${SIGNAL_LABEL[s]} adoption per quarter`)),
     "## Registry baseline",
     "",

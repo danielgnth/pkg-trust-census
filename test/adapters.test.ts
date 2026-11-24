@@ -468,6 +468,23 @@ describe("Go extract", () => {
     });
     await expect(new GoAdapter().extract(candidate("go", "example.com/gone"), src, CTX)).rejects.toThrow(/cannot serve/);
   });
+
+  test("falls back to the highest stable tag in @v/list when @latest returns 404", async () => {
+    const src = new FakeSource({
+      "https://proxy.golang.org/github.com/example/gone-repo/@v/list": "v0.1.0\nv0.7.0\nv1.0.0-rc1\n",
+      "https://proxy.golang.org/github.com/example/gone-repo/@latest": { status: 404 },
+      "https://proxy.golang.org/github.com/example/gone-repo/@v/v0.7.0.info": { status: 404 },
+      "https://proxy.golang.org/github.com/example/gone-repo/@v/v0.1.0.info": { status: 404 },
+      "https://sum.golang.org/lookup/github.com/example/gone-repo@v0.7.0": "48630086\ngithub.com/example/gone-repo v0.7.0 h1:abc=\n",
+    });
+    const pkg = await new GoAdapter().extract(candidate("go", "github.com/example/gone-repo"), src, CTX);
+    expect(pkg.latestVersion).toBe("v0.7.0");
+    expect(pkg.versions).toHaveLength(1);
+    expect(pkg.versions[0]!.isLatest).toBe(true);
+    expect(sig(pkg, "v0.7.0", "registry_integrity")!.value).toBe("true");
+    expect(sig(pkg, "v0.7.0", "source_link")!.value).toBe("unknown");
+    assertConsistentWithFacts(pkg);
+  });
 });
 
 describe("Maven extract", () => {
@@ -509,16 +526,19 @@ describe("Maven extract", () => {
 });
 
 describe("Packagist extract", () => {
-  test("branch aliases are not releases", async () => {
+  test("falls back to default-branch when a package has no tagged releases", async () => {
     const src = new FakeSource({ "https://packagist.org/packages/monolog/monolog.json": await fixture("packagist-monolog.json") });
     const pkg = await new PackagistAdapter().extract(candidate("packagist", "monolog/monolog"), src, CTX);
-    // The trimmed fixture kept only dev branches.
-    expect(pkg.versions).toHaveLength(0);
-    expect(pkg.latestVersion).toBeNull();
+    // The trimmed fixture kept only dev branches; `dev-main` is marked default-branch.
+    expect(pkg.versions).toHaveLength(1);
+    expect(pkg.latestVersion).toBe("dev-main");
+    expect(pkg.versions[0]!.isLatest).toBe(true);
+    expect(pkg.versions[0]!.quarterAnchor).toBeNull();
     expect(pkg.repositoryUrl).toBe("https://github.com/Seldaek/monolog");
+    assertConsistentWithFacts(pkg);
   });
 
-  test("tagged releases carry no-mechanism signals", async () => {
+  test("tagged releases ignore branch aliases and carry no-mechanism signals", async () => {
     const doc = { package: { maintainers: [{}], repository: "https://github.com/php-fig/log", versions: {
       "dev-master": { time: "2026-01-01T00:00:00+00:00" },
       "3.0.2": { time: "2024-09-11T13:17:53+00:00", source: { url: "https://github.com/php-fig/log.git", reference: "f16e1d5863e37f8d8c2a01719f5b34baa2b714d3" } },

@@ -1146,7 +1146,7 @@ go,github.heygears.com/geeksbaek/goinside,144,random,,,random,v1.1.0,2019-09-28T
 go,github.com/holepunchto/hypercore-crypto,145,random,,,random,v3.7.0+incompatible,2026-05-05T17:02:04Z,,unavailable: Go has no publisher accounts,https://github.com/holepunchto/hypercore-crypto,,,2026-10-28T03:30:12.045Z
 go,github.com/shmokmt/gh-apps-token,146,random,,,random,v0.0.3,2024-12-06T10:58:01Z,,unavailable: Go has no publisher accounts,https://github.com/shmokmt/gh-apps-token,,,2026-10-28T03:30:16.613Z
 go,github.com/and900/amytol_robot,147,random,,,random,v1.2.2,2023-10-10T10:39:11Z,,unavailable: Go has no publisher accounts,https://github.com/and900/amytol_robot,,,2026-10-28T03:30:20.831Z
-go,github.com/grupawp/go-gdpr,148,random,,,random,v1.13.0,2026-02-23T12:46:44Z,,unavailable: Go has no publisher accounts,https://github.com/grupawp/go-gdpr,,,2026-10-28T03:30:26.574Z
+go,github.com/grupawp/go-gdpr,148,random,,,random,v1.13.0,2026-02-23T12:46:44Z,,unavailable: Go has no publisher accounts,https://github.com/grupawp/go-gdpr,,,2026-11-22T10:51:57.559Z
 go,github.com/jemuri/bce-qianfan-sdk/go/qianfan,149,random,,,random,v0.0.4,2024-03-03T12:15:28Z,,unavailable: Go has no publisher accounts,https://github.com/jemuri/bce-qianfan-sdk,,,2026-10-28T03:30:30.329Z
 go,github.com/dmitryint/aws-lambda-codedeploy-trigger,150,random,,,random,v0.1.2,2026-06-16T10:09:06Z,,unavailable: Go has no publisher accounts,https://github.com/dmitryint/aws-lambda-codedeploy-trigger,,,2026-10-28T03:30:34.185Z
 go,github.com/cloudboss/cloudboss-docs/unobin,151,random,,,random,v0.2.1,2026-07-04T22:43:45Z,,unavailable: Go has no publisher accounts,https://github.com/cloudboss/cloudboss-docs,,,2026-10-28T03:30:39.269Z
@@ -1267,7 +1267,7 @@ go,github.com/togashi/wowschat-translator,265,random,,,random,v1.1.0,2026-05-01T
 go,github.com/conductorone/plaid-cache,266,random,,,random,v1.0.0-rc.18,2026-10-21T12:48:06Z,,unavailable: Go has no publisher accounts,https://github.com/conductorone/plaid-cache,,,2026-10-28T03:45:17.174Z
 go,github.com/benngarcia/mercator,267,random,,,random,v0.6.4,2026-08-27T19:09:03Z,,unavailable: Go has no publisher accounts,https://github.com/benngarcia/mercator,,,2026-10-28T03:45:22.549Z
 go,github.com/pEST-PArsEr/pEST,268,random,,,random,v2.9.3+incompatible,2026-10-09T07:29:32Z,,unavailable: Go has no publisher accounts,https://github.com/pEST-PArsEr/pEST,,,2026-10-28T03:45:44.119Z
-go,github.com/im7mortal/pulumi,269,random,,,random,v222.0.1+incompatible,2024-08-26T20:40:04Z,,unavailable: Go has no publisher accounts,https://github.com/im7mortal/pulumi,,,2026-10-28T03:45:48.239Z
+go,github.com/im7mortal/pulumi,269,random,,,random,v222.0.1+incompatible,2024-08-26T20:40:04Z,,unavailable: Go has no publisher accounts,https://github.com/im7mortal/pulumi,,,2026-11-22T10:51:57.794Z
 go,github.com/limewireofficial/lmwrntwrk-sdk-go,270,random,,,random,v0.1.4,2026-04-14T13:29:17Z,,unavailable: Go has no publisher accounts,https://github.com/limewireofficial/lmwrntwrk-sdk-go,,,2026-10-28T03:45:52.728Z
 go,github.com/opslevel/opslevel-k8s-controller/v2023,271,random,,,random,v2023.12.22,2023-12-22T20:36:59Z,,unavailable: Go has no publisher accounts,https://github.com/opslevel/opslevel-k8s-controller,,,2026-10-28T03:45:56.673Z
 go,github.com/amasotti/ui-elf,272,random,,,random,v0.1.0,2026-02-17T17:46:49Z,,unavailable: Go has no publisher accounts,https://github.com/amasotti/ui-elf,,,2026-10-28T03:46:00.083Z
@@ -1466,7 +1466,7 @@ go,github.com/ge-editor/editorview,464,random,,,random,v0.0.0-20251225053018-784
 go,github.com/mohammednihmathullah/nihmathullahmohammed,465,random,,,random,v1.2.0,2024-04-24T13:56:16Z,,unavailable: Go has no publisher accounts,https://github.com/mohammednihmathullah/nihmathullahmohammed,,,2026-10-28T04:04:23.613Z
 go,github.com/Abhi13027/go-tiqs,466,random,,,random,v0.0.10,2025-03-22T11:08:57Z,,unavailable: Go has no publisher accounts,https://github.com/Abhi13027/go-tiqs,,,2026-10-28T04:04:31.232Z
 go,github.com/aggronmagi/promptx,467,random,,,random,v1.0.3,2024-08-08T18:02:12Z,,unavailable: Go has no publisher accounts,https://github.com/aggronmagi/promptx,,,2026-10-28T04:04:35.649Z
-go,github.com/tozny/goldap,468,random,,,random,v0.0.2,2025-03-27T12:49:54Z,,unavailable: Go has no publisher accounts,https://github.com/tozny/goldap,,,2026-10-28T04:04:39.457Z
+go,github.com/tozny/goldap,468,random,,,random,v0.0.2,2025-03-27T12:49:54Z,,unavailable: Go has no publisher accounts,https://github.com/tozny/goldap,,,2026-11-22T10:51:58.076Z
 go,github.com/gorethink/gorethink/v4,469,random,,,random,v4.1.0,2018-08-29T15:36:11Z,,unavailable: Go has no publisher accounts,https://github.com/gorethink/gorethink,,,2026-10-28T04:04:45.901Z
 go,github.com/aws-ia/terraform-elastic-cloud,470,random,,,random,v1.0.1,2022-03-01T00:37:37Z,,unavailable: Go has no publisher accounts,https://github.com/aws-ia/terraform-elastic-cloud,,,2026-10-28T04:04:49.578Z
 go,github.com/geuma/pDLNA,471,random,,,random,v0.70.2,2018-11-01T08:21:13Z,,unavailable: Go has no publisher accounts,https://github.com/geuma/pDLNA,,,2026-10-28T04:04:54.291Z
@@ -1525,7 +1525,7 @@ go,github.com/turbot/steampipe-plugin-urlscan,523,random,,,random,v1.2.0,2025-10
 go,github.com/geodimm/cron/v3,524,random,,,random,v3.0.1,2020-01-04T01:05:08Z,,unavailable: Go has no publisher accounts,https://github.com/geodimm/cron,,,2026-10-28T04:10:48.208Z
 go,go-micro.dev/v4/roker,525,random,,,random,v1.18.0,2019-12-08T16:01:46Z,,unavailable: Go has no publisher accounts,https://github.com/asim/go-micro.git,,,2026-10-28T04:11:21.104Z
 go,git.holanet.xyz/system/ursa-minor,526,random,,,random,v0.2.3,2026-09-13T16:04:26Z,,unavailable: Go has no publisher accounts,https://git.holanet.xyz/system/ursa-minor.git,,,2026-10-28T04:11:31.894Z
-go,github.com/openziti/cobra-to-md,527,random,,,random,v1.0.1,2024-08-27T15:28:31Z,,unavailable: Go has no publisher accounts,https://github.com/openziti/cobra-to-md,,,2026-10-28T04:11:34.562Z
+go,github.com/openziti/cobra-to-md,527,random,,,random,v1.0.1,2024-08-27T15:28:31Z,,unavailable: Go has no publisher accounts,https://github.com/openziti/cobra-to-md,,,2026-11-22T10:51:58.464Z
 go,github.com/crisistextline/modular,528,random,,,random,v1.11.11,2026-01-27T21:40:04Z,,unavailable: Go has no publisher accounts,https://github.com/crisistextline/modular,,,2026-10-28T04:11:42.437Z
 go,github.com/andreiregiani/inim,529,random,,,random,v1.0.0,2024-06-28T22:18:35Z,,unavailable: Go has no publisher accounts,https://github.com/andreiregiani/inim,,,2026-10-28T04:11:46.888Z
 go,github.com/bufferzonecorp/go-retryablehttp,530,random,,,random,v0.4.0,2026-04-23T13:37:53Z,,unavailable: Go has no publisher accounts,https://github.com/bufferzonecorp/go-retryablehttp,,,2026-10-28T04:11:49.551Z
@@ -1552,7 +1552,7 @@ go,github.com/easylogic/gnuboard5-summernote,550,random,,,random,v1.3.1,2016-01-
 go,github.com/Keyfactor/command-issuer,551,random,,,random,v1.0.2,2023-08-18T19:21:52Z,,unavailable: Go has no publisher accounts,https://github.com/Keyfactor/command-issuer,,,2026-10-28T04:14:21.291Z
 go,github.com/cactinotch/k8-label-encoder,552,random,,,random,v0.1.0,2025-09-13T01:29:08Z,,unavailable: Go has no publisher accounts,https://github.com/cactinotch/k8-label-encoder,,,2026-10-28T04:14:25.755Z
 go,gitlab.sharkbay.dk/sharksmedia-public/sharklint,553,random,,,random,v0.7.1,2026-10-01T08:18:23Z,,unavailable: Go has no publisher accounts,https://gitlab.sharkbay.dk/sharksmedia-public/packages/keel-go.git,,,2026-10-28T04:14:33.081Z
-go,github.com/microsoft/wssd-sdk-for-go,554,random,,,random,v1.2.120,2024-10-30T17:00:46Z,,unavailable: Go has no publisher accounts,https://github.com/microsoft/wssd-sdk-for-go,,,2026-10-28T04:14:46.992Z
+go,github.com/microsoft/wssd-sdk-for-go,554,random,,,random,v1.2.120,2024-10-30T17:00:46Z,,unavailable: Go has no publisher accounts,https://github.com/microsoft/wssd-sdk-for-go,,,2026-11-22T10:51:58.835Z
 go,go-micro.dev/v4/registry/nacos/errors,555,random,,,random,v1.18.0,2019-12-08T16:01:46Z,,unavailable: Go has no publisher accounts,https://github.com/micro/go-micro.git,,,2026-10-28T04:15:06.649Z
 go,github.com/ProbiusOfficial/Hello-CTFtime,556,random,,,random,v1.0.0,2024-02-20T13:13:04Z,,unavailable: Go has no publisher accounts,https://github.com/ProbiusOfficial/Hello-CTFtime,,,2026-10-28T04:15:10.114Z
 go,github.com/nkuv/secuscan,557,random,,,random,v2.2.0+incompatible,2026-03-11T12:17:22Z,,unavailable: Go has no publisher accounts,https://github.com/nkuv/secuscan,,,2026-10-28T04:15:14.605Z
@@ -1622,7 +1622,7 @@ go,github.com/matt-dray/jot,620,random,,,random,v0.4.0,2026-09-15T17:16:05Z,,una
 go,github.com/willbritton/gocli,621,random,,,random,v0.0.3,2026-04-22T10:44:40Z,,unavailable: Go has no publisher accounts,https://github.com/willbritton/gocli,,,2026-10-28T04:22:59.542Z
 go,github.com/rajsr357/go_math,622,random,,,random,v1.1.0,2020-03-07T22:23:40Z,,unavailable: Go has no publisher accounts,https://github.com/rajsr357/go_math,,,2026-10-28T04:23:03.278Z
 go,go-micro.dev/v4/auth/plugins/wrapper/ratelimiter/server,623,random,,,random,v1.18.0,2019-12-08T16:01:46Z,,unavailable: Go has no publisher accounts,https://github.com/micro/go-micro.git,,,2026-10-28T04:23:23.982Z
-go,github.com/nochebuenadev/go-kit,624,random,,,random,,,,unavailable: Go has no publisher accounts,https://github.com/nochebuenadev/go-kit,,,
+go,github.com/nochebuenadev/go-kit,624,random,,,random,v0.7.0,,,unavailable: Go has no publisher accounts,https://github.com/nochebuenadev/go-kit,,,2026-11-22T10:43:20.652Z
 go,github.com/raywall/aws-lowcode-lambda-go,625,random,,,random,v0.1.15,2024-02-09T19:53:23Z,,unavailable: Go has no publisher accounts,https://github.com/raywall/aws-lowcode-lambda-go,,,2026-10-28T04:23:38.324Z
 go,github.com/fari-99/aws-presignpost-s3,626,random,,,random,v1.1.0,2023-07-02T04:33:03Z,,unavailable: Go has no publisher accounts,https://github.com/fari-99/aws-presignpost-s3,,,2026-10-28T04:23:42.035Z
 go,github.com/ONSdigital/dp-s3/v2,627,random,,,random,v2.1.0,2023-12-06T13:58:59Z,,unavailable: Go has no publisher accounts,https://github.com/ONSdigital/dp-s3,,,2026-10-28T04:23:45.829Z
@@ -1661,7 +1661,7 @@ go,github.com/anyfetch/create-dataset,659,random,,,random,v1.0.2,2015-04-15T09:4
 go,go.gary.cool/cli,660,random,,,random,v1.18.0,2026-08-29T22:51:20Z,,unavailable: Go has no publisher accounts,https://github.com/ghetzel/cli,,,2026-10-28T04:27:39.878Z
 go,proxy-git.cwkhome.fun/redhat-developer/service-binding-operator,661,random,,,random,v1.4.1,2023-11-01T00:25:33Z,,unavailable: Go has no publisher accounts,https://proxy-git.cwkhome.fun/redhat-developer/service-binding-operator.git,,,2026-10-28T04:27:44.456Z
 go,github.com/codecutout/MockHttpClient,662,random,,,random,v1.11.0,2021-03-31T17:56:04Z,,unavailable: Go has no publisher accounts,https://github.com/codecutout/MockHttpClient,,,2026-10-28T04:27:48.774Z
-go,github.com/Mrcl888/telegram-bot-api-v5-fork,663,random,,,random,v1.5.1,2025-12-10T13:47:42Z,,unavailable: Go has no publisher accounts,https://github.com/Mrcl888/telegram-bot-api-v5-fork,,,2026-10-28T04:27:52.707Z
+go,github.com/Mrcl888/telegram-bot-api-v5-fork,663,random,,,random,v1.5.1,2025-12-10T13:47:42Z,,unavailable: Go has no publisher accounts,https://github.com/Mrcl888/telegram-bot-api-v5-fork,,,2026-11-22T10:51:59.299Z
 go,github.com/megatemik/protos,664,random,,,random,v0.0.2,2026-07-21T06:58:12Z,,unavailable: Go has no publisher accounts,https://github.com/megatemik/protos,,,2026-10-28T04:27:57.526Z
 go,github.com/yangtao596739215/go-bindata,665,random,,,random,v1.0.0,2018-03-04T07:27:17Z,,unavailable: Go has no publisher accounts,https://github.com/yangtao596739215/go-bindata,,,2026-10-28T04:28:01.504Z
 go,github.com/datanoisetv/translator-ai,666,random,,,random,v1.1.0,2025-06-20T19:24:11Z,,unavailable: Go has no publisher accounts,https://github.com/datanoisetv/translator-ai,,,2026-10-28T04:28:06.520Z
@@ -1846,7 +1846,7 @@ go,github.com/poka-IT/brig,844,random,,,random,v0.4.1,2019-03-30T23:14:33Z,,unav
 go,github.com/secmon-as-code/hatchery,845,random,,,random,v0.0.1,2024-11-20T01:18:30Z,,unavailable: Go has no publisher accounts,https://github.com/secmon-as-code/hatchery,,,2026-10-28T04:47:49.617Z
 go,github.com/ConstantRobotics-Ltd/gortsplib/v5,846,random,,,random,v5.0.2-cr.tunnel.1,2026-05-13T15:19:38Z,,unavailable: Go has no publisher accounts,https://github.com/ConstantRobotics-Ltd/gortsplib,,,2026-10-28T04:47:52.866Z
 go,github.com/GentleMan-Programming/engram,847,random,,,random,v1.20.0,2026-07-20T13:45:37Z,,unavailable: Go has no publisher accounts,https://github.com/GentleMan-Programming/engram,,,2026-10-28T04:48:10.743Z
-go,github.com/nomihq/camouflage,848,random,,,random,v1.0.0,2025-11-02T16:13:17Z,,unavailable: Go has no publisher accounts,https://github.com/nomihq/camouflage,,,2026-10-28T04:48:15.711Z
+go,github.com/nomihq/camouflage,848,random,,,random,v1.0.0,2025-11-02T16:13:17Z,,unavailable: Go has no publisher accounts,https://github.com/nomihq/camouflage,,,2026-11-22T10:51:59.616Z
 go,github.com/epikur-io/libdns-netcup,849,random,,,random,v0.1.1,2024-05-02T01:49:58Z,,unavailable: Go has no publisher accounts,https://github.com/epikur-io/libdns-netcup,,,2026-10-28T04:48:19.275Z
 go,github.com/negasus/goval,850,random,,,random,v0.2.5,2024-04-10T15:59:46Z,,unavailable: Go has no publisher accounts,https://github.com/negasus/goval,,,2026-10-28T04:48:23.918Z
 go,github.com/waffleplus/jelly,851,random,,,random,v0.0.1,2026-05-11T16:40:54Z,,unavailable: Go has no publisher accounts,https://github.com/waffleplus/jelly,,,2026-10-28T04:48:27.680Z
@@ -1941,7 +1941,7 @@ go,github.com/vscode-lcode/lcode-hub,939,random,,,random,v0.0.6,2023-07-06T02:45
 go,github.com/aerissecure/convert,940,random,,,random,v0.2.3,2025-05-20T20:27:35Z,,unavailable: Go has no publisher accounts,https://github.com/aerissecure/convert,,,2026-10-28T04:56:57.475Z
 go,github.com/paritytech/staking-miner-v2,941,random,,,random,v1.7.0,2025-01-21T11:46:34Z,,unavailable: Go has no publisher accounts,https://github.com/paritytech/staking-miner-v2,,,2026-10-28T04:57:03.272Z
 go,github.com/MagaluCloud/magalu/mgc/lib,942,random,,,random,v0.33.3,2025-01-23T13:24:21Z,,unavailable: Go has no publisher accounts,https://github.com/MagaluCloud/magalu,,,2026-10-28T04:57:07.606Z
-go,github.com/mwm-io/gapi,943,random,,,random,v0.2.13,2026-04-27T09:30:32Z,,unavailable: Go has no publisher accounts,https://github.com/mwm-io/gapi,,,2026-10-28T04:57:12.927Z
+go,github.com/mwm-io/gapi,943,random,,,random,v0.2.13,2026-04-27T09:30:32Z,,unavailable: Go has no publisher accounts,https://github.com/mwm-io/gapi,,,2026-11-22T10:51:59.980Z
 go,github.com/Intellicode/eslint-plugin-react-native,944,random,,,random,v5.0.0+incompatible,2024-12-30T20:23:13Z,,unavailable: Go has no publisher accounts,https://github.com/Intellicode/eslint-plugin-react-native,,,2026-10-28T04:57:18.854Z
 go,github.com/francisrstokes/arcsecond,945,random,,,random,v4.1.0+incompatible,2021-10-02T08:19:07Z,,unavailable: Go has no publisher accounts,https://github.com/francisrstokes/arcsecond,,,2026-10-28T04:57:23.429Z
 go,github.com/zachleigh/yarak,946,random,,,random,v1.2.0,2018-01-17T13:06:39Z,,unavailable: Go has no publisher accounts,https://github.com/zachleigh/yarak,,,2026-10-28T04:57:28.534Z
@@ -4005,7 +4005,7 @@ packagist,ahmedshaan/filament-approval-workflow,3,random,,,random,v1.0.0,2024-06
 packagist,tourze/captcha-challenge-bundle,4,random,,,random,0.0.3,2025-06-01T06:04:28+00:00,1,packagist maintainers[],https://github.com/tourze/captcha-challenge-bundle,,,2026-10-28T10:08:41.422Z
 packagist,obsidiane/notifuse-symfony-bundle,5,random,,,random,0.13.0,2025-11-14T20:38:04+00:00,1,packagist maintainers[],https://github.com/obsidiane-lab/notifuse-symfony-bundle,,,2026-10-28T10:08:41.947Z
 packagist,html2text/html2text,6,random,,,random,4.3.2,2024-08-20T02:43:29+00:00,2,packagist maintainers[],https://github.com/mtibben/html2text,,,2026-10-28T10:08:42.416Z
-packagist,imagex/recipe-base,7,random,,,random,,,1,packagist maintainers[],https://bitbucket.org/ixm/recipe-base,,,
+packagist,imagex/recipe-base,7,random,,,random,1.0.0-rc2,2026-08-04T15:35:40+00:00,1,packagist maintainers[],https://bitbucket.org/ixm/recipe-base,,,2026-11-22T10:43:21.371Z
 packagist,webexmachina/contao-geodata,8,random,,,random,v3.0.0,2025-07-28T15:07:19+00:00,1,packagist maintainers[],https://github.com/Web-Ex-Machina/contao-geodata,,,2026-10-28T10:08:43.528Z
 packagist,contenir/contenir-tracking,9,random,,,random,v0.2.0,2026-10-21T01:14:56+00:00,1,packagist maintainers[],https://github.com/contenir/contenir-tracking,,,2026-10-28T10:08:44.088Z
 packagist,rammewerk/router,10,random,,,random,1.1.0,2025-11-07T13:37:59+00:00,1,packagist maintainers[],https://github.com/rammewerk/router,,,2026-10-28T10:08:44.524Z
@@ -4172,7 +4172,7 @@ packagist,litespeed/lscache-mediawiki,170,random,,,random,v1.0.4,2025-08-28T11:5
 packagist,wvnderlab-agency/wp-disable-tags,171,random,,,random,0.1.0,2026-04-29T20:49:30+00:00,1,packagist maintainers[],https://github.com/wvnderlab-agency/wp-disable-tags,,,2026-10-28T10:10:06.919Z
 packagist,magento/zend-memory,172,random,,,random,1.16.1,2025-12-11T10:34:55+00:00,1,packagist maintainers[],https://github.com/magento/magento-zend-memory,,,2026-10-28T10:10:07.445Z
 packagist,azaw/tmdb-api,173,random,,,random,v1.2.7,2025-12-21T07:41:48+00:00,1,packagist maintainers[],https://github.com/AlbertZawadzki/tmdb-api,,,2026-10-28T10:10:07.925Z
-packagist,pocketframe/framework,174,random,,,random,,,1,packagist maintainers[],https://github.com/Pocketframe/framework,,,
+packagist,pocketframe/framework,174,random,,,random,v0.2.0-alpha.9,2025-05-16T11:52:19+00:00,1,packagist maintainers[],https://github.com/Pocketframe/framework,,,2026-11-22T10:43:21.654Z
 packagist,rjm/blackhole-framework,175,random,,,random,3.0.0,2026-09-07T23:44:20+00:00,1,packagist maintainers[],https://gitlab.com/rjamessp2003/blackhole-framework,,,2026-10-28T10:10:09.007Z
 packagist,omitsis/redsys-googlepay,176,random,,,random,1.0.0,2024-10-10T17:34:46+00:00,1,packagist maintainers[],https://github.com/MagentoOmitsis/magento2-redsys-googlepay,,,2026-10-28T10:10:09.463Z
 packagist,spryker/stock,177,random,,,random,8.17.2,2026-10-13T09:36:26+00:00,1,packagist maintainers[],https://github.com/spryker/stock,,,2026-10-28T10:10:10.073Z
@@ -4194,7 +4194,7 @@ packagist,horat1us/yii2-sentry,192,random,,,random,2.1.0,2026-10-25T19:26:57+00:
 packagist,xjryanse/prize,193,random,,,random,v0.0.3,2024-08-04T21:33:49+00:00,1,packagist maintainers[],https://github.com/xjryanse/prize,,,2026-10-28T10:10:18.717Z
 packagist,rollerworks/search-api-platform,194,random,,,random,v2.0.0,2026-03-31T09:48:26+00:00,1,packagist maintainers[],https://github.com/rollersearch/search-api-platform,,,2026-10-28T10:10:19.160Z
 packagist,core45/laravel-baselinker,195,random,,,random,2.0.0,2026-01-18T17:04:42+00:00,1,packagist maintainers[],https://github.com/core45/laravel-baselinker,,,2026-10-28T10:10:19.750Z
-packagist,vikchan/chinaums,196,random,,,random,,,1,packagist maintainers[],https://github.com/vikchan/chinaums,,,
+packagist,vikchan/chinaums,196,random,,,random,0.0.1a,2024-01-13T07:42:59+00:00,1,packagist maintainers[],https://github.com/vikchan/chinaums,,,2026-11-22T10:43:21.903Z
 packagist,mstrelan/drupal-contrib,197,random,,,random,1.5.1,2025-05-13T00:23:42+00:00,1,packagist maintainers[],https://github.com/mstrelan/drupal-contrib,,,2026-10-28T10:10:20.733Z
 packagist,kbv-vcos/laravel-webhook-client,198,random,,,random,v3.1.1.2,2026-05-12T01:54:07+00:00,1,packagist maintainers[],https://github.com/kbv-vcos/laravel-webhook-client,,,2026-10-28T10:10:21.087Z
 packagist,liberusoftware/module-genealogy-evidence-filament,199,random,,,random,1.1.0,2026-10-26T23:14:01+00:00,1,packagist maintainers[],https://github.com/liberusoftware/module-genealogy-evidence-filament,,,2026-10-28T10:10:21.638Z
@@ -4226,7 +4226,7 @@ packagist,fern/core,224,random,,,random,2.0.3,2026-10-15T16:14:45+00:00,1,packag
 packagist,shopware/paas-meta,225,random,,,random,6.7.4,2026-03-09T04:18:41+00:00,1,packagist maintainers[],https://github.com/shopware/paas-meta,,,2026-10-28T10:10:34.136Z
 packagist,brigada/guardian,226,random,,,random,v1.3.4,2026-05-14T12:58:41+00:00,1,packagist maintainers[],https://github.com/Brigada-Group/guardian,,,2026-10-28T10:10:34.659Z
 packagist,superbig/craft3-shortcut,227,random,,,random,5.0.1,2025-07-18T14:05:11+00:00,1,packagist maintainers[],https://github.com/sjelfull/craft3-shortcut,,,2026-10-28T10:10:35.156Z
-packagist,drupal/daedalus_recipe,228,random,,,random,,,1,packagist maintainers[],https://git.drupalcode.org/project/daedalus_recipe,,,
+packagist,drupal/daedalus_recipe,228,random,,,random,1.0.0-alpha3,2026-10-11T12:28:42+00:00,1,packagist maintainers[],https://git.drupalcode.org/project/daedalus_recipe,,,2026-11-22T10:43:22.230Z
 packagist,bnnvara/client-akamai,229,random,,,random,2.7.0,2025-03-18T09:08:24+00:00,1,packagist maintainers[],https://bitbucket.org/bnnvara/client-akamai,,,2026-10-28T10:10:36.267Z
 packagist,concept7/hubspot-webhook-client,230,random,,,random,1.2.3,2025-07-07T09:05:00+00:00,1,packagist maintainers[],https://github.com/concept7/hubspot-webhook-client,,,2026-10-28T10:10:36.777Z
 packagist,vulpes/container,231,random,,,random,v3.1.2,2025-04-17T14:12:19+00:00,1,packagist maintainers[],https://github.com/ahtreuw/container,,,2026-10-28T10:10:37.186Z
@@ -4281,7 +4281,7 @@ packagist,preflow/folio,279,random,,,random,v0.42.0,2026-10-27T23:47:47+00:00,1,
 packagist,breadtf/johnlib,280,random,,,random,v1.0.1,2024-03-04T09:39:46+00:00,1,packagist maintainers[],https://github.com/breadtf/johnlib,,,2026-10-28T10:11:02.413Z
 packagist,ez-php/sms,281,random,,,random,2.6.3,2026-10-24T20:57:06+00:00,1,packagist maintainers[],https://github.com/ez-php/sms,,,2026-10-28T10:11:02.721Z
 packagist,jesprna/jaysfi-money,282,random,,,random,v1.0.1,2026-06-18T03:56:18+00:00,1,packagist maintainers[],https://github.com/jesprna/jaysfi-money,,,2026-10-28T10:11:03.403Z
-packagist,hiblaphp/sqlite,283,random,,,random,,,1,packagist maintainers[],https://github.com/hiblaphp/sqlite,,,
+packagist,hiblaphp/sqlite,283,random,,,random,1.0.0-beta.4,2026-06-22T14:27:12+00:00,1,packagist maintainers[],https://github.com/hiblaphp/sqlite,,,2026-11-22T10:43:22.603Z
 packagist,onetoweb/transsmart,284,random,,,random,v2.0.0,2026-09-24T15:13:22+00:00,1,packagist maintainers[],https://github.com/onetoweb/transsmart,,,2026-10-28T10:11:04.410Z
 packagist,kasoft/yii2-jstree,285,random,,,random,v1.0.18,2026-06-06T16:25:40+00:00,1,packagist maintainers[],https://github.com/studio255/yii2-jstree,,,2026-10-28T10:11:04.773Z
 packagist,themismin/laravel-admin-ext-cos,286,random,,,random,2.0.2,2026-08-22T05:48:31+00:00,1,packagist maintainers[],https://github.com/themismin/laravel-admin-ext-cos,,,2026-10-28T10:11:05.297Z
@@ -4379,7 +4379,7 @@ packagist,tyhpdef/symfony-twig-bridge-impl,377,random,,,random,7.4.17.0,2026-10-
 packagist,sulu/messenger,378,random,,,random,1.0.0,2026-02-10T10:25:31+00:00,4,packagist maintainers[],https://github.com/sulu/messenger,,,2026-10-28T10:11:58.251Z
 packagist,kumwe/content-model,379,random,,,random,v0.2.0,2026-09-10T12:07:49+00:00,1,packagist maintainers[],https://github.com/kumwe/content-model,,,2026-10-28T10:11:58.629Z
 packagist,wiser/saml-bundle,380,random,,,random,3.0.0,2025-12-01T17:57:41+00:00,1,packagist maintainers[],https://github.com/wiser/saml-bundle,,,2026-10-28T10:11:59.186Z
-packagist,likeuntomurphy/serverless-ogm-bundle,381,random,,,random,,,1,packagist maintainers[],https://github.com/likeuntomurphy/serverless-ogm-bundle,,,
+packagist,likeuntomurphy/serverless-ogm-bundle,381,random,,,random,v0.1.0-alpha2,2026-04-08T11:56:03+00:00,1,packagist maintainers[],https://github.com/likeuntomurphy/serverless-ogm-bundle,,,2026-11-22T10:43:22.871Z
 packagist,salesrender/component-address,382,random,,,random,2.0.0,2026-06-30T16:48:03+00:00,1,packagist maintainers[],https://github.com/SalesRender/component-address,,,2026-10-28T10:12:00.145Z
 packagist,restrole/laravel-snapshot,383,random,,,random,v1.0.1,2025-10-11T02:08:55+00:00,1,packagist maintainers[],https://github.com/restrole/laravel-snapshot,,,2026-10-28T10:12:00.710Z
 packagist,sofyco/pagination-bundle,384,random,,,random,3.0.0,2025-12-03T17:20:52+00:00,1,packagist maintainers[],https://github.com/sofyco/pagination-bundle,,,2026-10-28T10:12:01.232Z
@@ -4477,7 +4477,7 @@ packagist,lombokclarion/security,475,random,,,random,v2.1.0,2026-08-08T17:25:34+
 packagist,dcsalengue/buscador-cursos,476,random,,,random,v1.1.0,2024-11-19T01:46:42+00:00,1,packagist maintainers[],https://github.com/dcsalengue/curso-composer-alura-buscador-cursos,,,2026-10-28T10:12:52.470Z
 packagist,rohama/koin-core,477,random,,,random,2.3.0,2026-10-24T15:22:38+00:00,1,packagist maintainers[],https://github.com/rohamaa/Koin-Core,,,2026-10-28T10:12:52.905Z
 packagist,cline/globby,478,random,,,random,2.0.3,2026-03-18T16:45:31+00:00,1,packagist maintainers[],https://github.com/faustbrian/globby,,,2026-10-28T10:12:53.618Z
-packagist,waaseyaa/i18n,479,random,,,random,,,1,packagist maintainers[],https://github.com/waaseyaa/i18n,,,
+packagist,waaseyaa/i18n,479,random,,,random,v0.1.0-alpha.308,2026-09-05T04:56:50+00:00,1,packagist maintainers[],https://github.com/waaseyaa/i18n,,,2026-11-22T10:43:23.126Z
 packagist,tagadvance/elephant,480,random,,,random,1.0.0,2026-09-05T21:12:07+00:00,1,packagist maintainers[],https://github.com/tagadvance/Elephant-Encryption,,,2026-10-28T10:12:54.579Z
 packagist,traw/access-rules,481,random,,,random,0.1.1,2026-08-20T13:26:41+00:00,1,packagist maintainers[],https://github.com/thomasrawiel/access-rules,,,2026-10-28T10:12:55.099Z
 packagist,luyadev/luya-mailjet,482,random,,,random,1.9.2,2026-08-13T13:25:22+00:00,1,packagist maintainers[],https://github.com/luyadev/luya-mailjet,,,2026-10-28T10:12:55.653Z
@@ -4724,7 +4724,7 @@ packagist,triginarsa/minio-storage-utils,722,random,,,random,v1.1,2026-08-10T00:
 packagist,php-vcr/php-vcr,723,random,,,random,1.12.0,2026-08-05T22:08:02+00:00,3,packagist maintainers[],https://github.com/php-vcr/php-vcr,,,2026-10-28T10:15:03.598Z
 packagist,fikrimastor/mykad,724,random,,,random,v1.1.0,2024-12-18T15:58:23+00:00,1,packagist maintainers[],https://github.com/fikrimastor/mykad,,,2026-10-28T10:15:04.001Z
 packagist,devletes/filament-progress-bar,725,random,,,random,v1.2.0,2026-09-10T18:58:29+00:00,1,packagist maintainers[],https://github.com/devletes/filament-progress-bar,,,2026-10-28T10:15:04.511Z
-packagist,vanadiphp/currency,726,random,,,random,,,1,packagist maintainers[],https://github.com/vanadiphp/laravel-currency,,,
+packagist,vanadiphp/currency,726,random,,,random,v1.0.0-beta.0,2024-03-25T07:58:15+00:00,1,packagist maintainers[],https://github.com/vanadiphp/laravel-currency,,,2026-11-22T10:43:23.417Z
 packagist,expertskb/telegram_php,727,random,,,random,1.3,2024-05-27T08:32:47+00:00,1,packagist maintainers[],https://github.com/expertskb/telegram_php,,,2026-10-28T10:15:05.469Z
 packagist,voidgraphics/laravel-pageview-counter,728,random,,,random,v0.2.0,2026-05-25T12:17:09+00:00,1,packagist maintainers[],https://github.com/voidgraphics/laravel-pageview-counter,,,2026-10-28T10:15:05.963Z
 packagist,wedevelopnl/silverstripe-staging-warning,729,random,,,random,1.0.1,2024-03-25T13:39:19+00:00,1,packagist maintainers[],https://github.com/wedevelopnl/silverstripe-staging-warning,,,2026-10-28T10:15:06.474Z
@@ -4775,7 +4775,7 @@ packagist,catzprint/catzprint-php,773,random,,,random,v2.1.4,2026-10-20T03:13:23
 packagist,ronanlenouvel/raw-preview-extractor,774,random,,,random,1.2.0,2026-07-19T19:24:46+00:00,1,packagist maintainers[],https://github.com/ronan-develop/raw-preview-extractor,,,2026-10-28T10:15:29.545Z
 packagist,riclep/laravel-storyblok-forms,775,random,,,random,0.4.3,2026-09-03T10:03:30+00:00,1,packagist maintainers[],https://github.com/RicLeP/laravel-storyblok-forms,,,2026-10-28T10:15:29.976Z
 packagist,phpnomad/symfony-translation-integration,776,random,,,random,1.0.0,2026-03-31T11:31:18+00:00,1,packagist maintainers[],https://github.com/phpnomad/symfony-translation-integration,,,2026-10-28T10:15:30.364Z
-packagist,shopthru/module-connector,777,random,,,random,,,1,packagist maintainers[],https://github.com/Shopthru/magento-connector-module,,,
+packagist,shopthru/module-connector,777,random,,,random,v1.3-beta5,2025-07-15T14:40:41+00:00,1,packagist maintainers[],https://github.com/Shopthru/magento-connector-module,,,2026-11-22T10:43:23.679Z
 packagist,tyhpdef/google-apiclient-services-cloudcommercepartnerprocurementservice,778,random,,,random,0.459.0,2026-10-05T15:32:04+00:00,1,packagist maintainers[],https://github.com/tyhpproject-packages/google-apiclient-services-cloudcommercepartnerprocurementservice,,,2026-10-28T10:15:31.437Z
 packagist,julio101290/boilerplatecfdidescargamasiva,779,random,,,random,v1.0.5,2025-12-28T18:38:56+00:00,1,packagist maintainers[],https://github.com/julio101290/boilerplateCFDIDescargaMasiva,,,2026-10-28T10:15:31.955Z
 packagist,czproject/css-tools,780,random,,,random,v1.0.0,2025-06-03T14:59:34+00:00,1,packagist maintainers[],https://github.com/czproject/css-tools,,,2026-10-28T10:15:32.541Z
@@ -4811,7 +4811,7 @@ packagist,vittozich/modulara,809,random,,,random,v0.2.0,2026-03-08T17:21:45+00:0
 packagist,piotrpress/hubspot-form,810,random,,,random,v0.1.3,2024-11-20T10:47:40+00:00,1,packagist maintainers[],https://github.com/PiotrPress/wordpress-hubspot-form,,,2026-10-28T10:15:48.941Z
 packagist,fastbolt/command-scheduler,811,random,,,random,v0.4.3,2026-10-27T11:19:17+00:00,1,packagist maintainers[],https://github.com/fastbolt/command-scheduler,,,2026-10-28T10:15:49.286Z
 packagist,wp-hooks/wordpress-core,812,random,,,random,1.13.0,2026-08-20T19:54:29+00:00,1,packagist maintainers[],https://github.com/wp-hooks/wordpress-core-hooks,,,2026-10-28T10:15:50.016Z
-packagist,chrisreedio/laravel-ai-model-factory,813,random,,,random,,,1,packagist maintainers[],https://github.com/chrisreedio/laravel-ai-model-factory,,,
+packagist,chrisreedio/laravel-ai-model-factory,813,random,,,random,v1.0.0-beta.1,2025-02-03T02:49:42+00:00,1,packagist maintainers[],https://github.com/chrisreedio/laravel-ai-model-factory,,,2026-11-22T10:43:23.978Z
 packagist,thoughtsideas/wp-infrastructure,814,random,,,random,0.3.1,2026-08-14T12:24:09+00:00,1,packagist maintainers[],https://github.com/thoughtsideas/wp-infrastructure,,,2026-10-28T10:15:51.038Z
 packagist,vartroth/upload-file,815,random,,,random,2.0.0,2026-10-09T18:09:23+00:00,1,packagist maintainers[],https://github.com/Vartroth/upload-file,,,2026-10-28T10:15:51.562Z
 packagist,tyhpdef/google-apiclient-services-policytroubleshooter,816,random,,,random,0.459.0,2026-10-05T16:56:09+00:00,1,packagist maintainers[],https://github.com/tyhpproject-packages/google-apiclient-services-policytroubleshooter,,,2026-10-28T10:15:51.931Z
@@ -4900,7 +4900,7 @@ packagist,artemdanilov/flexipic,898,random,,,random,v1.1.1,2024-07-04T11:21:02+0
 packagist,magestyapps/module-web-images,899,random,,,random,1.2.1,2026-01-22T15:49:01+00:00,1,packagist maintainers[],https://github.com/MagestyApps/module-web-images,,,2026-10-28T10:16:37.245Z
 packagist,pmpr-mdl/wp-mdl-woocommerce-variation,900,random,,,random,1.1.18,2024-09-18T14:53:55+00:00,1,packagist maintainers[],https://github.com/pmpr/wp-mdl-woocommerce-variation,,,2026-10-28T10:16:37.771Z
 packagist,mrcnpdlk/lib-configuration,901,random,,,random,0.1.3,2024-01-22T09:56:47+00:00,1,packagist maintainers[],https://github.com/mrcnpdlk/lib-configuration,,,2026-10-28T10:16:38.306Z
-packagist,apie/common,902,random,,,random,,,1,packagist maintainers[],https://github.com/apie-lib/common,,,
+packagist,apie/common,902,random,,,random,1.0.0-RC2,2025-05-03T15:42:00+00:00,1,packagist maintainers[],https://github.com/apie-lib/common,,,2026-11-22T10:43:24.268Z
 packagist,sujonmia/laravel-sms,903,random,,,random,v1.1.1,2025-11-17T08:12:46+00:00,1,packagist maintainers[],https://github.com/sujonmia019/smsbd-laravel,,,2026-10-28T10:16:39.363Z
 packagist,kanopi/saplings_navbar,904,random,,,random,1.0.4,2025-06-10T18:25:27+00:00,1,packagist maintainers[],https://github.com/kanopi/saplings_navbar,,,2026-10-28T10:16:39.909Z
 packagist,thedyingmountain/taxonomee-bundle,905,random,,,random,v1.0.2,2025-03-25T11:10:08+00:00,1,packagist maintainers[],https://github.com/theDyingMountain/taxonomee-bundle,,,2026-10-28T10:16:40.521Z
@@ -4957,7 +4957,7 @@ packagist,dodgeball/dodgeball-sdk-server,955,random,,,random,v1.0.6,2023-11-30T0
 packagist,devkussema/semantica-core,956,random,,,random,v1.0.0,2025-09-28T15:18:55+00:00,1,packagist maintainers[],https://github.com/devkussema/semantica-core,,,2026-10-28T10:17:07.325Z
 packagist,flow-php/symfony-postgresql-cache-bridge,957,random,,,random,0.46.0,2026-09-12T10:07:18+00:00,1,packagist maintainers[],https://github.com/flow-php/symfony-postgresql-cache-bridge,,,2026-10-28T10:17:07.944Z
 packagist,danog/php-rtc-mixin,958,random,,,random,2.0.9,2026-10-06T12:36:35+00:00,1,packagist maintainers[],https://github.com/danog/php-rtc-mixin,,,2026-10-28T10:17:08.633Z
-packagist,boxybird/atomic,959,random,,,random,,,1,packagist maintainers[],https://github.com/boxybird/atomic,,,
+packagist,boxybird/atomic,959,random,,,random,v1.0.0-beta.3,2025-02-20T17:41:47+00:00,1,packagist maintainers[],https://github.com/boxybird/atomic,,,2026-11-22T10:43:24.666Z
 packagist,dev-to-geek/laravel-init,960,random,,,random,v0.2.1,2026-03-18T19:20:34+00:00,1,packagist maintainers[],https://github.com/dev-to-geek/laravel-init,,,2026-10-28T10:17:09.680Z
 packagist,umbrellio/laravel-postgres-driver,961,random,,,random,8.0.0,2026-05-21T08:02:53+00:00,2,packagist maintainers[],https://github.com/umbrellio/laravel-pg-extensions,,,2026-10-28T10:17:10.206Z
 packagist,drupal/drupal_cms_blank,962,random,,,random,2.2.7,2026-10-23T12:39:09+00:00,1,packagist maintainers[],https://git.drupalcode.org/project/drupal_cms_blank,,,2026-10-28T10:17:10.552Z
@@ -5068,7 +5068,7 @@ pypi,nostop,66,random,,,random,0.0.2,2023-10-29T22:32:10.729Z,,unavailable,https
 pypi,aiosqs,67,random,,,random,1.0.6,2024-12-17T10:48:20.062Z,,unavailable,https://github.com/d3QUone/aiosqs,,,2026-10-27T12:17:20.488Z
 pypi,fasthamer,68,random,,,random,0.8.1,2026-10-22T15:38:51.733Z,,unavailable,https://github.com/VimalMollyn/fasterhamer,,,2026-10-27T12:17:20.826Z
 pypi,yadu,69,random,,,random,0.1.0,2025-04-17T16:11:09.868Z,,unavailable,https://github.com/YadurajManu,,,2026-10-27T12:17:21.170Z
-pypi,devlaunch,70,random,,,random,0.64.0,,,unavailable,https://github.com/blooop/devlaunch,,,2026-10-27T12:17:21.537Z
+pypi,devlaunch,70,random,,,random,0.63.2,2026-10-23T09:24:52.451Z,,unavailable,https://github.com/blooop/devlaunch,,,2026-11-22T10:43:24.978Z
 pypi,scnet-cli,71,random,,,random,0.1.0,2026-10-19T03:14:29.405Z,,unavailable,https://github.com/fengyucn/scnet,,,2026-10-27T12:17:21.879Z
 pypi,pip-name-generator,72,random,,,random,2025.9.101449,2025-09-10T13:59:37.848Z,,unavailable,https://github.com/chigwell/pip_name_generator,,,2026-10-27T12:17:22.213Z
 pypi,pytom-match-pick,73,random,,,random,0.14.0,2026-08-04T14:10:08.174Z,,unavailable,https://github.com/SBC-Utrecht/pytom-match-pick,,,2026-10-27T12:17:24.462Z
@@ -5119,7 +5119,7 @@ pypi,ros-ament-lint,117,random,,,random,0.19.2,2025-11-04T18:36:08.419Z,,unavail
 pypi,feast-gridgain,118,random,,,random,1.0.0,2025-01-31T16:24:23.248Z,,unavailable,,,,2026-10-27T12:17:45.463Z
 pypi,pyimport,119,random,,,random,2.0.9,2025-10-29T18:37:03.812Z,,unavailable,,,,2026-10-27T12:17:46.049Z
 pypi,hashub-vector,120,random,,,random,1.0.0,2025-08-03T22:00:03.995Z,,unavailable,https://github.com/hasanbahadir/hashub-vector-sdk,,,2026-10-27T12:17:46.294Z
-pypi,flask-production,121,random,,,random,3.3.0,,,unavailable,https://github.com/shashfrankenstien/Flask_Production,,,2026-10-27T12:17:46.668Z
+pypi,flask-production,121,random,,,random,3.2.7,2026-07-25T23:37:07.996Z,,unavailable,https://github.com/shashfrankenstien/Flask_Production,,,2026-10-27T12:17:46.668Z
 pypi,yagura-state-postgres,122,random,,,random,0.1.0,2026-04-14T13:12:17.102Z,,unavailable,https://github.com/sk-kouta-dev/yagura,,,2026-10-27T12:17:47.174Z
 pypi,fuju-trace-vexdb,123,random,,,random,0.1.11,2026-10-23T06:32:35.704Z,,unavailable,,,,2026-10-27T12:17:47.607Z
 pypi,libdani,124,random,,,random,0.1.0,2025-02-06T23:28:22.597Z,,unavailable,,,,2026-10-27T12:17:57.081Z
@@ -5130,7 +5130,7 @@ pypi,tastehq,128,random,,,random,0.1.0,2026-06-14T07:11:41.843Z,,unavailable,htt
 pypi,rascpy,129,random,,,random,2026.4.2,2026-04-04T14:28:53.444Z,,unavailable,https://github.com/sifuHK/rasc,,,2026-10-27T12:17:58.956Z
 pypi,dreamtest,130,random,,,random,0.0.8,2024-12-10T20:59:01.008Z,,unavailable,https://github.com/DreamFaceAI/dream_api,,,2026-10-27T12:17:59.403Z
 pypi,cot-reports,131,random,,,random,0.1.3,2023-12-29T23:46:33.872Z,,unavailable,https://github.com/NDelventhal/cot_reports/archive/v_013.tar.gz,,,2026-10-27T12:17:59.973Z
-pypi,policyengine-us,132,random,,,random,2.68.0,,,unavailable,,,,2026-10-27T12:18:00.337Z
+pypi,policyengine-us,132,random,,,random,2.63.3,2026-10-25T12:54:07.631Z,,unavailable,,,,2026-11-22T10:43:25.853Z
 pypi,ory-argus,133,random,,,random,1.5.3,2026-10-22T21:26:07.720Z,,unavailable,,,,2026-10-27T12:18:00.725Z
 pypi,kg-mcp,134,random,,,random,0.1.10,2026-01-21T15:40:31.956Z,,unavailable,https://github.com/Hexecu/mcp-neuralmemory,,,2026-10-27T12:18:01.365Z
 pypi,srujan-demopdf,135,random,,,random,1.0,2024-10-07T22:26:40.121Z,,unavailable,,,,2026-10-27T12:18:01.713Z
@@ -5150,7 +5150,7 @@ pypi,promptpalette,148,random,,,random,0.4.0,2024-08-19T11:40:55.931Z,,unavailab
 pypi,scm-memory,149,random,,,random,1.1.0,2026-07-22T04:46:34.256Z,,unavailable,https://github.com/clyrai/SCM_OpenSource/blob/main/CHANGELOG.md,,,2026-10-27T12:18:07.409Z
 pypi,leaone-ble,150,random,,,random,1.0.0,2025-10-11T19:59:07.272Z,,unavailable,https://github.com/bluetooth-devices/leaone-ble,,,2026-10-27T12:18:08.314Z
 pypi,alibabacloud-paielasticdatasetaccelerator20220801-py2,151,random,,,random,1.0.2,2024-02-26T08:11:35.362Z,,unavailable,https://github.com/aliyun/alibabacloud-python2-sdk,,,2026-10-27T12:18:08.644Z
-pypi,uxarray-mcp,152,random,,,random,2026.10.0,,,unavailable,https://github.com/UXARRAY/uxarray-mcp-server,,,2026-10-27T12:18:09.501Z
+pypi,uxarray-mcp,152,random,,,random,2026.9.1,2026-09-26T01:23:18.643Z,,unavailable,https://github.com/UXARRAY/uxarray-mcp-server,,,2026-10-27T12:18:09.501Z
 pypi,rgbdslam,153,random,,,random,0.0.4,2024-08-15T07:52:56.079Z,,unavailable,https://github.com/hugohadfield/rgbdslam,,,2026-10-27T12:18:09.889Z
 pypi,owega,154,random,,,random,5.28.1,2026-08-11T20:34:37.439Z,,unavailable,https://git.pyrokinesis.fr/darkgeem/owega,,,2026-10-27T12:18:10.288Z
 pypi,coalpy,155,random,,,random,0.55,2024-08-04T17:29:12.594Z,,unavailable,https://github.com/kecho/coalpy/issues,,,2026-10-27T12:18:10.633Z
@@ -5239,7 +5239,7 @@ pypi,botocore-a-la-carte-connectcampaigns,237,random,,,random,1.34.144,2024-07-1
 pypi,didww-verification,238,random,,,random,1.2.0,2026-10-22T09:47:38.507Z,,unavailable,https://github.com/didww/didww-verification-python-sdk,,,2026-10-27T12:18:52.579Z
 pypi,mcp-server-vikingdb,239,random,,,random,0.1.2,2024-12-07T03:50:01.033Z,,unavailable,,,,2026-10-27T12:18:52.878Z
 pypi,flask-redis-stream-pubsub,240,random,,,random,0.1.4,2024-12-25T18:08:56.702Z,,unavailable,https://github.com/eininst/flask-redis-stream-pubsub,,,2026-10-27T12:18:53.221Z
-pypi,dash-control,241,random,,,random,0.1.18,,,unavailable,https://github.com/dash-libs/dash-control,,,2026-10-27T12:18:53.926Z
+pypi,dash-control,241,random,,,random,0.1.17,2026-10-19T16:25:18.858Z,,unavailable,https://github.com/dash-libs/dash-control,,,2026-11-22T10:43:26.539Z
 pypi,42towels,242,random,,,random,0.1.1011,2024-07-20T18:19:51.445Z,,unavailable,https://github.com/tolitius/towel,,,2026-10-27T12:18:54.271Z
 pypi,asciify-term,243,random,,,random,0.5.0,2026-01-08T08:17:51.470Z,,unavailable,https://github.com/V33010/asciify/issues,,,2026-10-27T12:18:54.884Z
 pypi,assystem,244,random,,,random,1.0.0,2025-01-27T01:53:36.807Z,,unavailable,,,,2026-10-27T12:18:55.298Z
@@ -5262,7 +5262,7 @@ pypi,example-palacio1212,260,random,,,random,1.0,2025-03-06T20:00:58.930Z,,unava
 pypi,panella,261,random,,,random,0.2.1,2026-07-19T16:27:26.738Z,,unavailable,,,,2026-10-27T12:19:02.925Z
 pypi,sigx,262,random,,,random,0.1.1,2026-08-02T06:51:55.091Z,,unavailable,https://github.com/fengrru/sigx,,,2026-10-27T12:19:03.361Z
 pypi,thebeast,263,random,,,random,0.5.0,2026-02-23T22:20:52.592Z,,unavailable,,,,2026-10-27T12:19:03.698Z
-pypi,ianux,264,random,,,random,0.3.0,,,unavailable,,,,
+pypi,ianux,264,random,,,random,0.2.1,2026-10-17T01:50:05.626Z,,unavailable,,,,2026-11-22T10:43:26.844Z
 pypi,ansys-mechanical-stubs,265,random,,,random,0.1.15,2026-08-18T20:48:33.555Z,,unavailable,https://github.com/ansys/mechanical-stubs,,,2026-10-27T12:19:05.171Z
 pypi,mapel-core,266,random,,,random,2.1.11,2024-05-15T22:13:11.938Z,,unavailable,,,,2026-10-27T12:19:05.522Z
 pypi,pynamics2,267,random,,,random,1.0.0,2024-09-18T21:22:57.878Z,,unavailable,https://github.com/MiguelLoureiro98/pynamics,,,2026-10-27T12:19:05.983Z
@@ -5388,7 +5388,7 @@ pypi,exceljet-client,386,random,,,random,0.1.6,2025-11-05T01:12:59.473Z,,unavail
 pypi,siliq,387,random,,,random,0.1.3,2026-04-01T05:50:22.176Z,,unavailable,https://github.com/Euda1mon1a/siliq,,,2026-10-27T12:20:00.412Z
 pypi,miniqa,388,random,,,random,0.2.0,2026-04-15T15:22:50.765Z,,unavailable,,,,2026-10-27T12:20:01.077Z
 pypi,auto-smart-commit,389,random,,,random,0.1.0,2025-05-23T07:27:18.173Z,,unavailable,,,,2026-10-27T12:20:01.434Z
-pypi,graphlay,390,random,,,random,0.3.1,,,unavailable,https://github.com/aarkue/graphlay,,,
+pypi,graphlay,390,random,,,random,0.3.0,2026-10-16T12:34:03.110Z,,unavailable,https://github.com/aarkue/graphlay,,,2026-11-22T10:43:27.479Z
 pypi,abstract-api,391,random,,,random,1.0.0,2024-01-19T03:02:55.880Z,,unavailable,https://github.com/ebram96/AbstractAPI-Python-SDK,,,2026-10-27T12:20:01.988Z
 pypi,tensorshield-ext-axon,392,random,,,random,0.0.2,2025-03-31T16:01:28.597Z,,unavailable,https://github.com/tensorshield/python-tensorshield,,,2026-10-27T12:20:02.415Z
 pypi,sncheck,393,random,,,random,0.1.0,2026-06-16T08:22:45.583Z,,unavailable,https://github.com/sncheck/sncheck-cli,,,2026-10-27T12:20:02.828Z
@@ -5504,7 +5504,7 @@ pypi,tree-sitter-gcode,502,random,,,random,0.1.1,2025-06-15T17:54:10.481Z,,unava
 pypi,physlib,503,random,,,random,0.1,2025-05-16T13:58:48.266Z,,unavailable,,,,2026-10-27T12:20:55.772Z
 pypi,honeypotllm,504,random,,,random,0.1.3,2026-04-04T07:07:28.708Z,,unavailable,https://github.com/viveks-codes/honeypotllm,,,2026-10-27T12:20:56.141Z
 pypi,polaris-agent,505,random,,,random,0.1.0,2026-04-01T07:50:10.354Z,,unavailable,,,,2026-10-27T12:20:56.481Z
-pypi,jodie,506,random,,,random,0.1.4,,,unavailable,https://github.com/austinogilvie/jodie,,,2026-10-27T12:20:56.877Z
+pypi,jodie,506,random,,,random,0.1.3,2026-07-23T16:26:21.807Z,,unavailable,https://github.com/austinogilvie/jodie,,,2026-10-27T12:20:56.877Z
 pypi,fmc-openapi,507,random,,,random,0.1.3,2025-05-15T01:59:55.275Z,,unavailable,https://github.com/isrferna/fmc_openapi,,,2026-10-27T12:20:57.233Z
 pypi,netbox-plugin-dns-bridge,508,random,,,random,1.7.0,2026-09-22T22:00:51.020Z,,unavailable,https://github.com/Suraxius/netbox-plugin-bind-provisioner,,,2026-10-27T12:20:58.184Z
 pypi,pycupra,509,random,,,random,0.2.39,2026-10-16T16:27:34.660Z,,unavailable,,,,2026-10-27T12:20:58.577Z
@@ -5824,7 +5824,7 @@ pypi,x402mail,822,random,,,random,0.2.5,2026-02-09T16:10:32.101Z,,unavailable,,,
 pypi,javainspect,823,random,,,random,1.1.0,2026-08-19T00:59:56.335Z,,unavailable,,,,2026-10-27T12:23:30.259Z
 pypi,r6-stats,824,random,,,random,1.0.2,2023-11-04T01:54:08.663Z,,unavailable,,,,2026-10-27T12:23:30.596Z
 pypi,tutorial-sdk,825,random,,,random,0.1.2,2026-10-19T19:38:37.852Z,,unavailable,https://github.com/BNL-PESO-Hub/tutorial-sdk,,,2026-10-27T12:23:31.533Z
-pypi,finanfut-watchtower-sdk,826,random,,,random,0.3.1,,,unavailable,,,,2026-10-27T12:23:31.915Z
+pypi,finanfut-watchtower-sdk,826,random,,,random,0.3.0,2026-06-24T21:06:56.101Z,,unavailable,,,,2026-10-27T12:23:31.915Z
 pypi,anti-resonance,827,random,,,random,0.2.0,2026-03-25T03:35:24.545Z,,unavailable,https://github.com/mnemox-ai/anti-resonance,,,2026-10-27T12:23:32.561Z
 pypi,nira-repl,828,random,,,random,1.0.1,2026-05-28T06:11:19.020Z,,unavailable,https://github.com/pachote/nira-repl,,,2026-10-27T12:23:32.896Z
 pypi,autocheck-json,829,random,,,random,0.1.0,2024-10-27T07:33:17.596Z,,unavailable,,,,2026-10-27T12:23:33.235Z
@@ -5890,7 +5890,7 @@ pypi,pelican-minify,888,random,,,random,2.0.2,2026-04-18T06:20:43.862Z,,unavaila
 pypi,git-archaeologist,889,random,,,random,1.0.1,2026-09-01T23:53:31.553Z,,unavailable,,,,2026-10-27T12:24:01.805Z
 pypi,mslisa-lildeng-test,890,random,,,random,20260513.1rc1,2026-05-13T06:39:34.588Z,,unavailable,https://github.com/microsoft/lisa,,,2026-10-27T12:24:02.421Z
 pypi,vrpc,891,random,,,random,3.0.3,2026-06-08T11:02:38.131Z,,unavailable,https://github.com/heisenware/vrpc-py,,,2026-10-27T12:24:02.783Z
-pypi,diraccommon,892,random,,,random,9.1.22,,,unavailable,https://github.com/DIRACGrid/DIRAC,,,2026-10-27T12:24:04.307Z
+pypi,diraccommon,892,random,,,random,9.1.21,2026-10-05T15:53:51.630Z,,unavailable,https://github.com/DIRACGrid/DIRAC,,,2026-11-22T10:43:28.114Z
 pypi,mcp-server-ida,893,random,,,random,0.3.4,2025-03-28T03:25:11.487Z,,unavailable,,,,2026-10-27T12:24:04.568Z
 pypi,easgen-remastered,894,random,,,random,0.1.14.1,2025-03-16T20:42:46.956Z,,unavailable,https://github.com/Newton-Communications/EG,,,2026-10-27T12:24:04.898Z
 pypi,anydeploy,895,random,,,random,0.2.4,2026-04-09T07:32:59.993Z,,unavailable,https://github.com/vietanhdev/anydeploy,,,2026-10-27T12:24:05.243Z
@@ -5935,7 +5935,7 @@ pypi,metergraph-agent,933,random,,,random,0.0.1,2026-10-08T18:40:26.846Z,,unavai
 pypi,pvbat,934,random,,,random,1.0.2,2026-05-06T19:54:54.774Z,,unavailable,https://github.com/Picovoice/bat,,,2026-10-27T12:24:26.148Z
 pypi,pyfbsdspi-tspspi,935,random,,,random,0.0.1,2023-11-12T23:35:47.216Z,,unavailable,https://github.com/tspspi/fbsdspiwrapper,,,2026-10-27T12:24:26.552Z
 pypi,pymididefs,936,random,,,random,0.6.0,2026-10-01T17:59:52.998Z,,unavailable,https://github.com/simonholliday/PyMidiDefs,,,2026-10-27T12:24:27.376Z
-pypi,langbot-plugin,937,random,,,random,0.7.18,,,unavailable,https://github.com/langbot-app/langbot-plugin-sdk,,,2026-10-27T12:24:27.800Z
+pypi,langbot-plugin,937,random,,,random,0.7.16,2026-10-20T15:38:30.004Z,,unavailable,https://github.com/langbot-app/langbot-plugin-sdk,,,2026-11-22T10:43:28.465Z
 pypi,porepilot,938,random,,,random,0.0.1,2026-06-16T09:34:47.230Z,,unavailable,,,,2026-10-27T12:24:28.222Z
 pypi,aider-chat,939,random,,,random,0.86.2,2026-02-12T00:42:52.678Z,,unavailable,https://github.com/Aider-AI/aider,,,2026-10-27T12:24:28.557Z
 pypi,datadog-mcache,940,random,,,random,0.0.1,2024-05-17T15:48:19.567Z,,unavailable,,,,2026-10-27T12:24:29.844Z
@@ -5971,7 +5971,7 @@ pypi,milknado,969,random,,,random,0.2.2,2026-10-10T01:45:59.844Z,,unavailable,,,
 pypi,django-authx,970,random,,,random,1.0.0,2024-07-25T16:31:43.121Z,,unavailable,https://github.com/kiannaquines/Django-AuthX,,,2026-10-27T12:24:46.499Z
 pypi,dynamic-leftpad,971,random,,,random,1.0.1,2025-05-17T01:52:35.707Z,,unavailable,,,,2026-10-27T12:24:46.845Z
 pypi,asm-sql-python-crud,972,random,,,random,1.0.0,2024-08-06T16:56:20.191Z,,unavailable,,,,2026-10-27T12:24:47.180Z
-pypi,cosmergon-pet,973,random,,,random,0.8.17,,,unavailable,https://github.com/rkocosmergon/cosmergon-pet,,,2026-10-27T12:24:48.063Z
+pypi,cosmergon-pet,973,random,,,random,0.8.16,2026-10-24T09:57:19.847Z,,unavailable,https://github.com/rkocosmergon/cosmergon-pet,,,2026-11-22T10:43:28.937Z
 pypi,ggtmoni,974,random,,,random,1.0.0,2026-07-31T15:58:34.117Z,,unavailable,,,,2026-10-27T12:24:48.411Z
 pypi,eks-logs,975,random,,,random,0.1,2024-05-30T11:37:20.008Z,,unavailable,https://github.com/your_username/your_package,,,2026-10-27T12:24:48.759Z
 pypi,trytoncalidae-authentication-dummy,976,random,,,random,7.4.0,2025-02-10T09:18:52.419Z,,unavailable,https://github.com/calidae/authentication_dummy,,,2026-10-27T12:24:49.182Z

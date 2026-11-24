@@ -5828,6 +5828,13 @@
     },
     {
       "type": "library",
+      "name": "roave/security-advisories",
+      "version": "dev-latest",
+      "bom-ref": "pkg:composer/roave/security-advisories@dev-latest",
+      "purl": "pkg:composer/roave/security-advisories@dev-latest"
+    },
+    {
+      "type": "library",
       "name": "robrichards/xmlseclibs",
       "version": "4.0.1",
       "bom-ref": "pkg:composer/robrichards/xmlseclibs@4.0.1",
@@ -27000,6 +27007,9 @@
     },
     {
       "ref": "pkg:composer/rize/uri-template@0.4.2"
+    },
+    {
+      "ref": "pkg:composer/roave/security-advisories@dev-latest"
     },
     {
       "ref": "pkg:composer/robrichards/xmlseclibs@4.0.1"

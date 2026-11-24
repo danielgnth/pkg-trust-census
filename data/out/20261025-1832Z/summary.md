@@ -1,8 +1,8 @@
 # Run summary — snapshot 20261025-1832Z
 
-As of 2026-10-25T18:32:16.601Z · generated 2026-10-28T13:45:23.634Z
+As of 2026-10-25T18:32:16.601Z · generated 2026-11-22T10:52:17.758Z
 
-**3499/3500 packages extracted · error rate 0.0%** (within the < 5% target)
+**3500/3500 packages extracted · error rate 0.0%** (within the < 5% target)
 
 ## Coverage
 
@@ -14,7 +14,7 @@ As of 2026-10-25T18:32:16.601Z · generated 2026-10-28T13:45:23.634Z
 | RubyGems | downloads | 500 | 500 | 0 | 500 | 0 |
 | Go | dependents | 500 | 500 | 0 | 500 | 0 |
 | Maven Central | dependents | 500 | 500 | 0 | 500 | 0 |
-| Packagist | downloads | 500 | 500 | 0 | 499 | 0 |
+| Packagist | downloads | 500 | 500 | 0 | 500 | 0 |
 
 ### Trust summary per platform (snapshot 20261025-1832Z)
 
@@ -126,7 +126,7 @@ history. Per-package rows, with the version numbers, are in `withdrawals.csv`.
 | **RubyGems** | 0% (0/500) | 0 | 0 | 0% → 9% (n=500) |
 | **Go** | 3% (16/500) | 40 | 0 | 1% → 10% (n=477) |
 | **Maven Central** | 3% (15/500) | 42 | 0 | 2% → 14% (n=500) |
-| **Packagist** | 0% (1/499) | 4 | 0 | 0% → 12% (n=471) |
+| **Packagist** | 0% (1/500) | 4 | 0 | 0% → 12% (n=471) |
 
 A vulnerability listed by several databases (GHSA, PYSEC, RUSTSEC, GO, …) counts once, and counts as known from
 its first publication in any of them. The last column is about a different, older release of each package: the one
@@ -271,7 +271,7 @@ Latest version, against the 2024Q1 quarter anchor. Cells with no mechanism or no
 | **RubyGems** | ≥ 22% (112/500) [19–26%] | ≥ 16% (78/500) [13–19%] | — no mechanism | 0% (0/500) [0–1%] | 16% (78/500) [13–19%] | 16% (78/500) [13–19%] | 24% (121/500) [21–28%] |
 | **Go** | — no mechanism | — no mechanism | 100% (500/500) [99–100%] · mandatory | — no mechanism | ≥ 68% (341/500) [64–72%] | 100% (500/500) [99–100%] · mandatory | — no mechanism |
 | **Maven Central** | — no mechanism | 95% (476/500) [93–97%] · mandatory | — no mechanism | 0% (0/500) [0–1%] | 0% (2/500) [0–1%] | 0% (2/500) [0–1%] | — no mechanism |
-| **Packagist** | — no mechanism | — no mechanism | — no mechanism | — no mechanism | 100% (498/499) [99–100%] | — no mechanism | — no mechanism |
+| **Packagist** | — no mechanism | — no mechanism | — no mechanism | — no mechanism | 100% (499/500) [99–100%] | — no mechanism | — no mechanism |
 
 Percentages are true / all sampled packages with an extracted latest version, so `unknown` counts as not adopted.
 Brackets give the 95% Wilson interval.

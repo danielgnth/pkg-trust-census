@@ -59,5 +59,5 @@ export async function probeAnchorDates(
     }),
   );
 
-  return probed;
+  return new Map(ordered.filter((v) => probed.has(v)).map((v) => [v, probed.get(v)!]));
 }

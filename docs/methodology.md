@@ -150,9 +150,12 @@ agree on which releases to read.
 For every package we store two kinds of version:
 
 - **Latest**: the registry's own notion of the current release (PyPI `info.version`, npm
-  `dist-tags.latest`, crates.io `default_version`, RubyGems `version`, Go `@latest`). Maven Central uses
-  the newest stable entry in `maven-metadata.xml`, because its `<release>` element can name an alpha.
-  Packagist uses the newest stable tag, because it has no "current" field.
+  `dist-tags.latest`, crates.io `default_version`, RubyGems `version`, Go `@latest`; when a cached
+  index predates a newly published release, or `@latest` returns 404 while `@v/list` has tags,
+  extraction falls back to the newest dated or listed release). Maven Central uses the newest stable
+  entry in `maven-metadata.xml`, because its `<release>` element can name an alpha. Packagist uses
+  the newest stable tag, because it has no "current" field, falling back to the newest tagged
+  pre-release when no stable tag exists or the default branch when a package tags no releases.
 - **Quarter anchors**: for each quarter from 2024Q1 to the last completed quarter, the newest release
   published *at or before the quarter's end*. This is the release a default install would have resolved at
   that moment. Pre-releases and yanked releases are excluded, since a default install skips them. A release

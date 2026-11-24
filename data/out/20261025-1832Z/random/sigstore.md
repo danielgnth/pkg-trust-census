@@ -5,7 +5,7 @@ public Rekor instance. In the trust matrix each bundle counts as a publisher sig
 
 | | Sigstore | Since | Latest releases with a bundle | Registry verifies on upload | Best install client | Nearest equivalent |
 |---|---|---|---:|---|---|---|
-| **PyPI** | ✓ yes | 2024-11 | 21% (209/988) | yes | no (pip 26) | None left: PGP signature uploads were removed in 2023. |
+| **PyPI** | ✓ yes | 2024-11 | 22% (215/1000) | yes | no (pip 26) | None left: PGP signature uploads were removed in 2023. |
 | **npm** | ✓ yes | 2023-04 | 12% (122/1000) | yes | opt-in (npm 12) | Registry-applied ECDSA signatures on every tarball (dist.signatures), also checked only by `npm audit signatures`. |
 | **crates.io** | ✗ no | – | – | n/a | n/a | None deployed. A TUF signing experiment exists; trusted publishing records the commit from the CI's OIDC token, but nothing is signed for consumers. |
 | **RubyGems** | ✓ yes | 2024-12 | 6% (55/1000) | yes | no (gem / Bundler 4) | Legacy X.509 `gem cert` signatures: opt-in to verify, rarely used, not exposed by the API. |

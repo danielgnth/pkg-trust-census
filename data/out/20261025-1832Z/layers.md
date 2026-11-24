@@ -8,37 +8,39 @@ the difference is larger than sampling error. `≥` marks an inferred share, a l
 
 Full reports: [top sample](README.md) · [random sample](random/README.md).
 
+![Top vs. random sample adoption](charts/layers.svg)
+
 ## Latest release, per signal
 
 | Signal | Platform | Top | Random |
 |---|---|---:|---:|
-| Identity-bound publish | PyPI | ≥ 44% [40–49%] (n=500) | ≥ 21% [19–24%] (n=988) |
+| Identity-bound publish | PyPI | ≥ 44% [40–49%] (n=500) | ≥ 22% [19–24%] (n=1000) |
 | Identity-bound publish | npm | 34% [30–38%] (n=500) | 11% [9–13%] (n=1000) |
 | Identity-bound publish | crates.io | 16% [13–19%] (n=500) | 7% [6–9%] (n=1000) |
 | Identity-bound publish | RubyGems | ≥ 22% [19–26%] (n=500) | ≥ 12% [10–14%] (n=1000) |
-| Publisher signature | PyPI | 44% [40–49%] (n=500) | 21% [19–24%] (n=988) |
+| Publisher signature | PyPI | 44% [40–49%] (n=500) | 22% [19–24%] (n=1000) |
 | Publisher signature | npm | 34% [30–38%] (n=500) | 12% [10–14%] (n=1000) |
 | Publisher signature | RubyGems | ≥ 16% [13–19%] (n=500) | ≥ 6% [4–7%] (n=1000) |
 | Publisher signature | Maven Central | 95% [93–97%] (n=500) | 99% [99–100%] (n=1000) |
 | Registry integrity | npm | 100% [99–100%] (n=500) | 100% [100–100%] (n=1000) |
-| Registry integrity | Go | 100% [99–100%] (n=500) | 100% [100–100%] (n=999) |
-| SLSA provenance | PyPI | 0% [0–1%] (n=500) | 0% [0–0%] (n=988) |
+| Registry integrity | Go | 100% [99–100%] (n=500) | 100% [100–100%] (n=1000) |
+| SLSA provenance | PyPI | 0% [0–1%] (n=500) | 0% [0–0%] (n=1000) |
 | SLSA provenance | npm | 34% [30–38%] (n=500) | 12% [10–14%] (n=1000) |
 | SLSA provenance | RubyGems | 0% [0–1%] (n=500) | 0% [0–0%] (n=1000) |
 | SLSA provenance | Maven Central | 0% [0–1%] (n=500) | 0% [0–0%] (n=1000) |
-| Source link | PyPI | 41% [37–45%] (n=500) | 21% [19–24%] (n=988) |
+| Source link | PyPI | 41% [37–45%] (n=500) | 22% [19–24%] (n=1000) |
 | Source link | npm | 34% [30–38%] (n=500) | 12% [10–14%] (n=1000) |
 | Source link | crates.io | 16% [13–19%] (n=500) | 7% [6–9%] (n=1000) |
 | Source link | RubyGems | 16% [13–19%] (n=500) | 6% [4–7%] (n=1000) |
-| Source link | Go | ≥ 68% [64–72%] (n=500) | ≥ 99% [98–99%] (n=999) |
+| Source link | Go | ≥ 68% [64–72%] (n=500) | ≥ 99% [98–99%] (n=1000) |
 | Source link | Maven Central | 0% [0–1%] (n=500) | 0% [0–0%] (n=1000) |
-| Source link | Packagist | 100% [99–100%] (n=499) | 100% [100–100%] (n=988) |
-| Transparency log | PyPI | 44% [40–49%] (n=500) | 21% [19–24%] (n=988) |
+| Source link | Packagist | 100% [99–100%] (n=500) | 100% [100–100%] (n=1000) |
+| Transparency log | PyPI | 44% [40–49%] (n=500) | 22% [19–24%] (n=1000) |
 | Transparency log | npm | 34% [30–38%] (n=500) | 12% [10–14%] (n=1000) |
 | Transparency log | RubyGems | 16% [13–19%] (n=500) | 6% [4–7%] (n=1000) |
-| Transparency log | Go | 100% [99–100%] (n=500) | 100% [100–100%] (n=999) |
+| Transparency log | Go | 100% [99–100%] (n=500) | 100% [100–100%] (n=1000) |
 | Transparency log | Maven Central | 0% [0–1%] (n=500) | 0% [0–0%] (n=1000) |
-| MFA enforced | PyPI | ≥ 94% [92–96%] (n=500) | ≥ 97% [95–98%] (n=988) |
+| MFA enforced | PyPI | ≥ 94% [92–96%] (n=500) | ≥ 97% [95–98%] (n=1000) |
 | MFA enforced | npm | ≥ 79% [75–82%] (n=500) | ≥ 0% [0–1%] (n=1000) |
 | MFA enforced | RubyGems | 24% [21–28%] (n=500) | 31% [28–34%] (n=1000) |
 
@@ -46,13 +48,13 @@ Full reports: [top sample](README.md) · [random sample](random/README.md).
 
 | Platform | Top | Random |
 |---|---:|---:|
-| PyPI | 45%–55% (n=500) | 30%–44% (n=988) |
+| PyPI | 45%–55% (n=500) | 30%–44% (n=1000) |
 | npm | 53%–56% (n=500) | 26%–41% (n=1000) |
 | crates.io | 8% (n=500) | 4% (n=1000) |
 | RubyGems | 18%–49% (n=500) | 11%–42% (n=1000) |
-| Go | 28%–33% (n=500) | 33% (n=999) |
+| Go | 28%–33% (n=500) | 33% (n=1000) |
 | Maven Central | 32% (n=500) | 33% (n=1000) |
-| Packagist | 17% (n=499) | 17% (n=988) |
+| Packagist | 17% (n=500) | 17% (n=1000) |
 
 ## Overlap
 

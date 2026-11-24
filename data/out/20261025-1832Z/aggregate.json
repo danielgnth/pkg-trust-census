@@ -2,7 +2,7 @@
   "snapshotId": "20261025-1832Z",
   "layer": "top",
   "asOf": "2026-10-25T18:32:16.601Z",
-  "generatedAt": "2026-10-28T13:45:23.634Z",
+  "generatedAt": "2026-11-22T10:52:17.758Z",
   "quarters": [
     "2024Q1",
     "2024Q2",
@@ -77,7 +77,7 @@
       "sampled": 500,
       "fetched": 500,
       "fetchErrors": 0,
-      "extracted": 499,
+      "extracted": 500,
       "extractErrors": 0
     }
   ],
@@ -675,98 +675,98 @@
       "signal": "identity_publish",
       "availability": "no_mechanism",
       "mandatory": false,
-      "n": 499,
+      "n": 500,
       "t": 0,
-      "f": 499,
+      "f": 500,
       "u": 0,
       "pct": 0,
       "pctKnown": 0,
       "lo": 0,
-      "hi": 0.0076395030947574265
+      "hi": 0.007624340580914839
     },
     {
       "ecosystem": "packagist",
       "signal": "artifact_signature",
       "availability": "no_mechanism",
       "mandatory": false,
-      "n": 499,
+      "n": 500,
       "t": 0,
-      "f": 499,
+      "f": 500,
       "u": 0,
       "pct": 0,
       "pctKnown": 0,
       "lo": 0,
-      "hi": 0.0076395030947574265
+      "hi": 0.007624340580914839
     },
     {
       "ecosystem": "packagist",
       "signal": "registry_integrity",
       "availability": "no_mechanism",
       "mandatory": false,
-      "n": 499,
+      "n": 500,
       "t": 0,
-      "f": 499,
+      "f": 500,
       "u": 0,
       "pct": 0,
       "pctKnown": 0,
       "lo": 0,
-      "hi": 0.0076395030947574265
+      "hi": 0.007624340580914839
     },
     {
       "ecosystem": "packagist",
       "signal": "build_provenance",
       "availability": "no_mechanism",
       "mandatory": false,
-      "n": 499,
+      "n": 500,
       "t": 0,
-      "f": 499,
+      "f": 500,
       "u": 0,
       "pct": 0,
       "pctKnown": 0,
       "lo": 0,
-      "hi": 0.0076395030947574265
+      "hi": 0.007624340580914839
     },
     {
       "ecosystem": "packagist",
       "signal": "source_link",
       "availability": "observable",
       "mandatory": false,
-      "n": 499,
-      "t": 498,
+      "n": 500,
+      "t": 499,
       "f": 1,
       "u": 0,
-      "pct": 0.9979959919839679,
-      "pctKnown": 0.9979959919839679,
-      "lo": 0.9887369443782345,
-      "hi": 0.999646155745825
+      "pct": 0.998,
+      "pctKnown": 0.998,
+      "lo": 0.9887592931720683,
+      "hi": 0.9996468636093407
     },
     {
       "ecosystem": "packagist",
       "signal": "transparency_log",
       "availability": "no_mechanism",
       "mandatory": false,
-      "n": 499,
+      "n": 500,
       "t": 0,
-      "f": 499,
+      "f": 500,
       "u": 0,
       "pct": 0,
       "pctKnown": 0,
       "lo": 0,
-      "hi": 0.0076395030947574265
+      "hi": 0.007624340580914839
     },
     {
       "ecosystem": "packagist",
       "signal": "mfa_enforced",
       "availability": "no_mechanism",
       "mandatory": false,
-      "n": 499,
+      "n": 500,
       "t": 0,
-      "f": 499,
+      "f": 500,
       "u": 0,
       "pct": 0,
       "pctKnown": 0,
       "lo": 0,
-      "hi": 0.0076395030947574265
+      "hi": 0.007624340580914839
     }
   ],
   "series": [
@@ -8136,9 +8136,9 @@
       "ecosystem": "packagist",
       "capability": 0.16666666666666666,
       "auditable": 0.16666666666666666,
-      "assuranceLow": 0.16633266533066132,
-      "assuranceHigh": 0.16633266533066132,
-      "n": 499,
+      "assuranceLow": 0.16633333333333333,
+      "assuranceHigh": 0.16633333333333333,
+      "n": 500,
       "categories": [
         {
           "category": "publisher_auth",
@@ -8151,7 +8151,7 @@
             "weak": 0,
             "weakOrStrong": 0,
             "unknown": 0,
-            "none": 499
+            "none": 500
           }
         },
         {
@@ -8165,18 +8165,18 @@
             "weak": 0,
             "weakOrStrong": 0,
             "unknown": 0,
-            "none": 499
+            "none": 500
           }
         },
         {
           "category": "source_provenance",
           "capability": 0.5,
           "auditable": 0.5,
-          "assuranceLow": 0.49899799599198397,
-          "assuranceHigh": 0.49899799599198397,
+          "assuranceLow": 0.499,
+          "assuranceHigh": 0.499,
           "counts": {
             "strong": 0,
-            "weak": 498,
+            "weak": 499,
             "weakOrStrong": 0,
             "unknown": 0,
             "none": 1
@@ -8771,7 +8771,7 @@
   ],
   "advisories": {
     "queriedFrom": "2026-10-27T12:02:37.211Z",
-    "queriedTo": "2026-10-28T10:08:39.381Z",
+    "queriedTo": "2026-11-22T10:51:57.201Z",
     "exposure": [
       {
         "ecosystem": "pypi",
@@ -8817,7 +8817,7 @@
       },
       {
         "ecosystem": "packagist",
-        "checked": 499,
+        "checked": 500,
         "affected": 1,
         "malicious": 0,
         "vulnerabilities": 4

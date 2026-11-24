@@ -10,6 +10,10 @@
  * Keeping this behind an interface also makes the client testable without a network.
  */
 
+import { rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
 export interface Transport {
   readonly name: string;
   fetch(request: Request): Promise<Response>;
@@ -54,22 +58,41 @@ export class CurlTransport implements Transport {
       String.raw`\n` + SENTINEL + String.raw`\n%{http_code}\n%{header_json}`,
     ];
     if (request.method === "HEAD") args.push("--head", "-o", "/dev/null");
-    // A body goes through stdin, so it never appears in the process list or hits ARG_MAX.
+    // Write body, stdout and stderr to temp files rather than pipes/argv so payloads stay
+    // off `ps`, avoid ARG_MAX, and avoid Bun.spawn pipe bugs under `bun test`.
+    const id = crypto.randomUUID();
     const payload = request.body ? await request.text() : null;
-    if (payload !== null) args.push("-X", request.method, "--data-binary", "@-");
+    const bodyFile = payload !== null ? join(tmpdir(), `pkg-trust-curl-in-${id}`) : null;
+    const outFile = join(tmpdir(), `pkg-trust-curl-out-${id}`);
+    const errFile = join(tmpdir(), `pkg-trust-curl-err-${id}`);
+    if (bodyFile !== null) {
+      await writeFile(bodyFile, payload!);
+      args.push("-X", request.method, "--data-binary", `@${bodyFile}`);
+    }
     request.headers.forEach((v, k) => args.push("-H", `${k}: ${v}`));
     args.push("--url", url);
 
-    const proc = Bun.spawn(["curl", ...args], {
-      stdin: payload !== null ? new Blob([payload]) : "ignore",
-      stdout: "pipe",
-      stderr: "pipe",
-    });
-    const [out, err] = await Promise.all([
-      new Response(proc.stdout).text(),
-      new Response(proc.stderr).text(),
-    ]);
-    const code = await proc.exited;
+    let out: string;
+    let err: string;
+    let code: number;
+    try {
+      const proc = Bun.spawn(["curl", ...args], {
+        stdin: "ignore",
+        stdout: Bun.file(outFile),
+        stderr: Bun.file(errFile),
+      });
+      code = await proc.exited;
+      [out, err] = await Promise.all([
+        Bun.file(outFile).text().catch(() => ""),
+        Bun.file(errFile).text().catch(() => ""),
+      ]);
+    } finally {
+      await Promise.all([
+        bodyFile ? rm(bodyFile, { force: true }) : Promise.resolve(),
+        rm(outFile, { force: true }),
+        rm(errFile, { force: true }),
+      ]);
+    }
     if (code !== 0) throw new Error(`curl exit ${code}: ${err.trim() || "no stderr"}`);
 
     const marker = `\n${SENTINEL}\n`;

@@ -7221,6 +7221,13 @@
     },
     {
       "type": "library",
+      "name": "apie/common",
+      "version": "1.0.0-RC2",
+      "bom-ref": "pkg:composer/apie/common@1.0.0-RC2",
+      "purl": "pkg:composer/apie/common@1.0.0-RC2"
+    },
+    {
+      "type": "library",
       "name": "apiprods/many-integrations",
       "version": "0.0.1",
       "bom-ref": "pkg:composer/apiprods/many-integrations@0.0.1",
@@ -7578,6 +7585,13 @@
     },
     {
       "type": "library",
+      "name": "boxybird/atomic",
+      "version": "v1.0.0-beta.3",
+      "bom-ref": "pkg:composer/boxybird/atomic@v1.0.0-beta.3",
+      "purl": "pkg:composer/boxybird/atomic@v1.0.0-beta.3"
+    },
+    {
+      "type": "library",
       "name": "brash/websocket",
       "version": "v1.0.0",
       "bom-ref": "pkg:composer/brash/websocket@v1.0.0",
@@ -7764,6 +7778,13 @@
       "version": "0.2.0",
       "bom-ref": "pkg:composer/chr15k/laravel-schema-audit@0.2.0",
       "purl": "pkg:composer/chr15k/laravel-schema-audit@0.2.0"
+    },
+    {
+      "type": "library",
+      "name": "chrisreedio/laravel-ai-model-factory",
+      "version": "v1.0.0-beta.1",
+      "bom-ref": "pkg:composer/chrisreedio/laravel-ai-model-factory@v1.0.0-beta.1",
+      "purl": "pkg:composer/chrisreedio/laravel-ai-model-factory@v1.0.0-beta.1"
     },
     {
       "type": "library",
@@ -8324,6 +8345,13 @@
       "version": "1.3.1",
       "bom-ref": "pkg:composer/drupal/amazeeio_umami_search@1.3.1",
       "purl": "pkg:composer/drupal/amazeeio_umami_search@1.3.1"
+    },
+    {
+      "type": "library",
+      "name": "drupal/daedalus_recipe",
+      "version": "1.0.0-alpha3",
+      "bom-ref": "pkg:composer/drupal/daedalus_recipe@1.0.0-alpha3",
+      "purl": "pkg:composer/drupal/daedalus_recipe@1.0.0-alpha3"
     },
     {
       "type": "library",
@@ -9216,6 +9244,13 @@
     },
     {
       "type": "library",
+      "name": "hiblaphp/sqlite",
+      "version": "1.0.0-beta.4",
+      "bom-ref": "pkg:composer/hiblaphp/sqlite@1.0.0-beta.4",
+      "purl": "pkg:composer/hiblaphp/sqlite@1.0.0-beta.4"
+    },
+    {
+      "type": "library",
       "name": "horat1us/yii2-sentry",
       "version": "2.1.0",
       "bom-ref": "pkg:composer/horat1us/yii2-sentry@2.1.0",
@@ -9318,6 +9353,13 @@
       "version": "3.0.1",
       "bom-ref": "pkg:composer/ilmlv/lcobucci-clock@3.0.1",
       "purl": "pkg:composer/ilmlv/lcobucci-clock@3.0.1"
+    },
+    {
+      "type": "library",
+      "name": "imagex/recipe-base",
+      "version": "1.0.0-rc2",
+      "bom-ref": "pkg:composer/imagex/recipe-base@1.0.0-rc2",
+      "purl": "pkg:composer/imagex/recipe-base@1.0.0-rc2"
     },
     {
       "type": "library",
@@ -10144,6 +10186,13 @@
       "version": "2.0.0",
       "bom-ref": "pkg:composer/libriciel/ls-message-wrapper@2.0.0",
       "purl": "pkg:composer/libriciel/ls-message-wrapper@2.0.0"
+    },
+    {
+      "type": "library",
+      "name": "likeuntomurphy/serverless-ogm-bundle",
+      "version": "v0.1.0-alpha2",
+      "bom-ref": "pkg:composer/likeuntomurphy/serverless-ogm-bundle@v0.1.0-alpha2",
+      "purl": "pkg:composer/likeuntomurphy/serverless-ogm-bundle@v0.1.0-alpha2"
     },
     {
       "type": "library",
@@ -11533,6 +11582,13 @@
     },
     {
       "type": "library",
+      "name": "pocketframe/framework",
+      "version": "v0.2.0-alpha.9",
+      "bom-ref": "pkg:composer/pocketframe/framework@v0.2.0-alpha.9",
+      "purl": "pkg:composer/pocketframe/framework@v0.2.0-alpha.9"
+    },
+    {
+      "type": "library",
       "name": "polatdev/net-mqtt-client-react",
       "version": "1.0.0",
       "bom-ref": "pkg:composer/polatdev/net-mqtt-client-react@1.0.0",
@@ -12153,6 +12209,13 @@
       "version": "2.1.0",
       "bom-ref": "pkg:composer/shirne/think-testing@2.1.0",
       "purl": "pkg:composer/shirne/think-testing@2.1.0"
+    },
+    {
+      "type": "library",
+      "name": "shopthru/module-connector",
+      "version": "v1.3-beta5",
+      "bom-ref": "pkg:composer/shopthru/module-connector@v1.3-beta5",
+      "purl": "pkg:composer/shopthru/module-connector@v1.3-beta5"
     },
     {
       "type": "library",
@@ -13283,6 +13346,13 @@
     },
     {
       "type": "library",
+      "name": "vanadiphp/currency",
+      "version": "v1.0.0-beta.0",
+      "bom-ref": "pkg:composer/vanadiphp/currency@v1.0.0-beta.0",
+      "purl": "pkg:composer/vanadiphp/currency@v1.0.0-beta.0"
+    },
+    {
+      "type": "library",
       "name": "vanilla/garden-schema",
       "version": "v5.3.3",
       "bom-ref": "pkg:composer/vanilla/garden-schema@v5.3.3",
@@ -13343,6 +13413,13 @@
       "version": "5.4.24",
       "bom-ref": "pkg:composer/vielhuber/aihelper@5.4.24",
       "purl": "pkg:composer/vielhuber/aihelper@5.4.24"
+    },
+    {
+      "type": "library",
+      "name": "vikchan/chinaums",
+      "version": "0.0.1a",
+      "bom-ref": "pkg:composer/vikchan/chinaums@0.0.1a",
+      "purl": "pkg:composer/vikchan/chinaums@0.0.1a"
     },
     {
       "type": "library",
@@ -13413,6 +13490,13 @@
       "version": "v3.1.2",
       "bom-ref": "pkg:composer/vulpes/container@v3.1.2",
       "purl": "pkg:composer/vulpes/container@v3.1.2"
+    },
+    {
+      "type": "library",
+      "name": "waaseyaa/i18n",
+      "version": "v0.1.0-alpha.308",
+      "bom-ref": "pkg:composer/waaseyaa/i18n@v0.1.0-alpha.308",
+      "purl": "pkg:composer/waaseyaa/i18n@v0.1.0-alpha.308"
     },
     {
       "type": "library",
@@ -25166,6 +25250,13 @@
       "version": "v0.4.0",
       "bom-ref": "pkg:golang/github.com/nnutter/go-constable@v0.4.0",
       "purl": "pkg:golang/github.com/nnutter/go-constable@v0.4.0"
+    },
+    {
+      "type": "library",
+      "name": "github.com/nochebuenadev/go-kit",
+      "version": "v0.7.0",
+      "bom-ref": "pkg:golang/github.com/nochebuenadev/go-kit@v0.7.0",
+      "purl": "pkg:golang/github.com/nochebuenadev/go-kit@v0.7.0"
     },
     {
       "type": "library",
@@ -43103,6 +43194,13 @@
     },
     {
       "type": "library",
+      "name": "cosmergon-pet",
+      "version": "0.8.16",
+      "bom-ref": "pkg:pypi/cosmergon-pet@0.8.16",
+      "purl": "pkg:pypi/cosmergon-pet@0.8.16"
+    },
+    {
+      "type": "library",
       "name": "cot-config",
       "version": "0.2.0",
       "bom-ref": "pkg:pypi/cot-config@0.2.0",
@@ -43236,6 +43334,13 @@
     },
     {
       "type": "library",
+      "name": "dash-control",
+      "version": "0.1.17",
+      "bom-ref": "pkg:pypi/dash-control@0.1.17",
+      "purl": "pkg:pypi/dash-control@0.1.17"
+    },
+    {
+      "type": "library",
       "name": "data-toolkit",
       "version": "2.0.4",
       "bom-ref": "pkg:pypi/data-toolkit@2.0.4",
@@ -43355,6 +43460,13 @@
     },
     {
       "type": "library",
+      "name": "devlaunch",
+      "version": "0.63.2",
+      "bom-ref": "pkg:pypi/devlaunch@0.63.2",
+      "purl": "pkg:pypi/devlaunch@0.63.2"
+    },
+    {
+      "type": "library",
       "name": "dictionary-mcp-server",
       "version": "0.1.0",
       "bom-ref": "pkg:pypi/dictionary-mcp-server@0.1.0",
@@ -43394,6 +43506,13 @@
       "version": "1.2",
       "bom-ref": "pkg:pypi/digitalocean-access-spaces@1.2",
       "purl": "pkg:pypi/digitalocean-access-spaces@1.2"
+    },
+    {
+      "type": "library",
+      "name": "diraccommon",
+      "version": "9.1.21",
+      "bom-ref": "pkg:pypi/diraccommon@9.1.21",
+      "purl": "pkg:pypi/diraccommon@9.1.21"
     },
     {
       "type": "library",
@@ -43999,6 +44118,13 @@
     },
     {
       "type": "library",
+      "name": "finanfut-watchtower-sdk",
+      "version": "0.3.0",
+      "bom-ref": "pkg:pypi/finanfut-watchtower-sdk@0.3.0",
+      "purl": "pkg:pypi/finanfut-watchtower-sdk@0.3.0"
+    },
+    {
+      "type": "library",
       "name": "firenze",
       "version": "0.1.4",
       "bom-ref": "pkg:pypi/firenze@0.1.4",
@@ -44031,6 +44157,13 @@
       "version": "0.10.0",
       "bom-ref": "pkg:pypi/flashgate@0.10.0",
       "purl": "pkg:pypi/flashgate@0.10.0"
+    },
+    {
+      "type": "library",
+      "name": "flask-production",
+      "version": "3.2.7",
+      "bom-ref": "pkg:pypi/flask-production@3.2.7",
+      "purl": "pkg:pypi/flask-production@3.2.7"
     },
     {
       "type": "library",
@@ -44335,6 +44468,13 @@
     },
     {
       "type": "library",
+      "name": "graphlay",
+      "version": "0.3.0",
+      "bom-ref": "pkg:pypi/graphlay@0.3.0",
+      "purl": "pkg:pypi/graphlay@0.3.0"
+    },
+    {
+      "type": "library",
       "name": "graphrag-chunking",
       "version": "3.3.0",
       "bom-ref": "pkg:pypi/graphrag-chunking@3.3.0",
@@ -44507,6 +44647,13 @@
       "version": "0.2.0",
       "bom-ref": "pkg:pypi/hypertrees-forecasting@0.2.0",
       "purl": "pkg:pypi/hypertrees-forecasting@0.2.0"
+    },
+    {
+      "type": "library",
+      "name": "ianux",
+      "version": "0.2.1",
+      "bom-ref": "pkg:pypi/ianux@0.2.1",
+      "purl": "pkg:pypi/ianux@0.2.1"
     },
     {
       "type": "library",
@@ -44755,6 +44902,13 @@
     },
     {
       "type": "library",
+      "name": "jodie",
+      "version": "0.1.3",
+      "bom-ref": "pkg:pypi/jodie@0.1.3",
+      "purl": "pkg:pypi/jodie@0.1.3"
+    },
+    {
+      "type": "library",
       "name": "johan",
       "version": "0.1.0",
       "bom-ref": "pkg:pypi/johan@0.1.0",
@@ -44948,6 +45102,13 @@
       "version": "2.4.0",
       "bom-ref": "pkg:pypi/kurmann-plex-downloader@2.4.0",
       "purl": "pkg:pypi/kurmann-plex-downloader@2.4.0"
+    },
+    {
+      "type": "library",
+      "name": "langbot-plugin",
+      "version": "0.7.16",
+      "bom-ref": "pkg:pypi/langbot-plugin@0.7.16",
+      "purl": "pkg:pypi/langbot-plugin@0.7.16"
     },
     {
       "type": "library",
@@ -46341,6 +46502,13 @@
       "version": "0.1.1",
       "bom-ref": "pkg:pypi/polars-vol@0.1.1",
       "purl": "pkg:pypi/polars-vol@0.1.1"
+    },
+    {
+      "type": "library",
+      "name": "policyengine-us",
+      "version": "2.63.3",
+      "bom-ref": "pkg:pypi/policyengine-us@2.63.3",
+      "purl": "pkg:pypi/policyengine-us@2.63.3"
     },
     {
       "type": "library",
@@ -48497,6 +48665,13 @@
       "version": "0.3.1",
       "bom-ref": "pkg:pypi/uvnote@0.3.1",
       "purl": "pkg:pypi/uvnote@0.3.1"
+    },
+    {
+      "type": "library",
+      "name": "uxarray-mcp",
+      "version": "2026.9.1",
+      "bom-ref": "pkg:pypi/uxarray-mcp@2026.9.1",
+      "purl": "pkg:pypi/uxarray-mcp@2026.9.1"
     },
     {
       "type": "library",
@@ -51931,6 +52106,9 @@
       "ref": "pkg:composer/antstudiocz/presenter-factory@v2.1.0"
     },
     {
+      "ref": "pkg:composer/apie/common@1.0.0-RC2"
+    },
+    {
       "ref": "pkg:composer/apiprods/many-integrations@0.0.1"
     },
     {
@@ -52084,6 +52262,9 @@
       "ref": "pkg:composer/borschphp/httpmessage@2.1.0"
     },
     {
+      "ref": "pkg:composer/boxybird/atomic@v1.0.0-beta.3"
+    },
+    {
       "ref": "pkg:composer/brash/websocket@v1.0.0"
     },
     {
@@ -52163,6 +52344,9 @@
     },
     {
       "ref": "pkg:composer/chr15k/laravel-schema-audit@0.2.0"
+    },
+    {
+      "ref": "pkg:composer/chrisreedio/laravel-ai-model-factory@v1.0.0-beta.1"
     },
     {
       "ref": "pkg:composer/christianoerick/base-2026@1.0.14"
@@ -52403,6 +52587,9 @@
     },
     {
       "ref": "pkg:composer/drupal/amazeeio_umami_search@1.3.1"
+    },
+    {
+      "ref": "pkg:composer/drupal/daedalus_recipe@1.0.0-alpha3"
     },
     {
       "ref": "pkg:composer/drupal/drupal_cms_blank@2.2.7"
@@ -52786,6 +52973,9 @@
       "ref": "pkg:composer/heycart/storefront@v6.7.2.3"
     },
     {
+      "ref": "pkg:composer/hiblaphp/sqlite@1.0.0-beta.4"
+    },
+    {
       "ref": "pkg:composer/horat1us/yii2-sentry@2.1.0"
     },
     {
@@ -52829,6 +53019,9 @@
     },
     {
       "ref": "pkg:composer/ilmlv/lcobucci-clock@3.0.1"
+    },
+    {
+      "ref": "pkg:composer/imagex/recipe-base@1.0.0-rc2"
     },
     {
       "ref": "pkg:composer/imaginationmedia/module-xml-validator@0.3.0"
@@ -53183,6 +53376,9 @@
     },
     {
       "ref": "pkg:composer/libriciel/ls-message-wrapper@2.0.0"
+    },
+    {
+      "ref": "pkg:composer/likeuntomurphy/serverless-ogm-bundle@v0.1.0-alpha2"
     },
     {
       "ref": "pkg:composer/lindemannrock/craft-formie-sms@3.11.3"
@@ -53779,6 +53975,9 @@
       "ref": "pkg:composer/pocketarc/laravel-integrations@6.5.1"
     },
     {
+      "ref": "pkg:composer/pocketframe/framework@v0.2.0-alpha.9"
+    },
+    {
       "ref": "pkg:composer/polatdev/net-mqtt-client-react@1.0.0"
     },
     {
@@ -54044,6 +54243,9 @@
     },
     {
       "ref": "pkg:composer/shirne/think-testing@2.1.0"
+    },
+    {
+      "ref": "pkg:composer/shopthru/module-connector@v1.3-beta5"
     },
     {
       "ref": "pkg:composer/shopware/paas-meta@6.7.4"
@@ -54529,6 +54731,9 @@
       "ref": "pkg:composer/valinteca-test/localization@1.0.4"
     },
     {
+      "ref": "pkg:composer/vanadiphp/currency@v1.0.0-beta.0"
+    },
+    {
       "ref": "pkg:composer/vanilla/garden-schema@v5.3.3"
     },
     {
@@ -54554,6 +54759,9 @@
     },
     {
       "ref": "pkg:composer/vielhuber/aihelper@5.4.24"
+    },
+    {
+      "ref": "pkg:composer/vikchan/chinaums@0.0.1a"
     },
     {
       "ref": "pkg:composer/vipps/module-payment-hyva@1.0.0"
@@ -54584,6 +54792,9 @@
     },
     {
       "ref": "pkg:composer/vulpes/container@v3.1.2"
+    },
+    {
+      "ref": "pkg:composer/waaseyaa/i18n@v0.1.0-alpha.308"
     },
     {
       "ref": "pkg:composer/waazdakka/users-map-location-osm@v1.0.0"
@@ -59621,6 +59832,9 @@
     },
     {
       "ref": "pkg:golang/github.com/nnutter/go-constable@v0.4.0"
+    },
+    {
+      "ref": "pkg:golang/github.com/nochebuenadev/go-kit@v0.7.0"
     },
     {
       "ref": "pkg:golang/github.com/nodejayes/gin-embedd-fs-middleware@v1.0.1"
@@ -67309,6 +67523,9 @@
       "ref": "pkg:pypi/corpus-lens@0.1.0"
     },
     {
+      "ref": "pkg:pypi/cosmergon-pet@0.8.16"
+    },
+    {
       "ref": "pkg:pypi/cot-config@0.2.0"
     },
     {
@@ -67366,6 +67583,9 @@
       "ref": "pkg:pypi/darq@0.11.3"
     },
     {
+      "ref": "pkg:pypi/dash-control@0.1.17"
+    },
+    {
       "ref": "pkg:pypi/data-toolkit@2.0.4"
     },
     {
@@ -67417,6 +67637,9 @@
       "ref": "pkg:pypi/devart-netsuite-connector@1.3.0"
     },
     {
+      "ref": "pkg:pypi/devlaunch@0.63.2"
+    },
+    {
       "ref": "pkg:pypi/dictionary-mcp-server@0.1.0"
     },
     {
@@ -67433,6 +67656,9 @@
     },
     {
       "ref": "pkg:pypi/digitalocean-access-spaces@1.2"
+    },
+    {
+      "ref": "pkg:pypi/diraccommon@9.1.21"
     },
     {
       "ref": "pkg:pypi/django-admin-honeypot-killua8p@1.0.0"
@@ -67693,6 +67919,9 @@
       "ref": "pkg:pypi/financial-compass@0.1.0"
     },
     {
+      "ref": "pkg:pypi/finanfut-watchtower-sdk@0.3.0"
+    },
+    {
       "ref": "pkg:pypi/firenze@0.1.4"
     },
     {
@@ -67706,6 +67935,9 @@
     },
     {
       "ref": "pkg:pypi/flashgate@0.10.0"
+    },
+    {
+      "ref": "pkg:pypi/flask-production@3.2.7"
     },
     {
       "ref": "pkg:pypi/flask-redis-stream-pubsub@0.1.4"
@@ -67837,6 +68069,9 @@
       "ref": "pkg:pypi/gradnet@0.5.0"
     },
     {
+      "ref": "pkg:pypi/graphlay@0.3.0"
+    },
+    {
       "ref": "pkg:pypi/graphrag-chunking@3.3.0"
     },
     {
@@ -67910,6 +68145,9 @@
     },
     {
       "ref": "pkg:pypi/hypertrees-forecasting@0.2.0"
+    },
+    {
+      "ref": "pkg:pypi/ianux@0.2.1"
     },
     {
       "ref": "pkg:pypi/ibind@0.2.2"
@@ -68017,6 +68255,9 @@
       "ref": "pkg:pypi/jinja2-mermaid-extension@1.5.3"
     },
     {
+      "ref": "pkg:pypi/jodie@0.1.3"
+    },
+    {
       "ref": "pkg:pypi/johan@0.1.0"
     },
     {
@@ -68099,6 +68340,9 @@
     },
     {
       "ref": "pkg:pypi/kurmann-plex-downloader@2.4.0"
+    },
+    {
+      "ref": "pkg:pypi/langbot-plugin@0.7.16"
     },
     {
       "ref": "pkg:pypi/langchain-flask@0.1.1"
@@ -68696,6 +68940,9 @@
     },
     {
       "ref": "pkg:pypi/polars-vol@0.1.1"
+    },
+    {
+      "ref": "pkg:pypi/policyengine-us@2.63.3"
     },
     {
       "ref": "pkg:pypi/polyplug-loaders-js@0.1.3"
@@ -69620,6 +69867,9 @@
     },
     {
       "ref": "pkg:pypi/uvnote@0.3.1"
+    },
+    {
+      "ref": "pkg:pypi/uxarray-mcp@2026.9.1"
     },
     {
       "ref": "pkg:pypi/vachanatts@0.0.7"

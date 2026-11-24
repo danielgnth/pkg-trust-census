@@ -40,8 +40,14 @@ export function selectKeptVersions<T extends VersionRecord>(
   const eligible = records.filter((r) => !r.prerelease && !r.yanked);
   const labels = anchorLabelsByVersion(selectQuarterAnchors(eligible, asOf));
 
-  // When the registry names no current version, fall back to the newest stable release.
-  const latestVersion = latest ?? newestByDate(eligible)?.version ?? null;
+  // When the registry names no current version (or names one missing from the version list),
+  // fall back to the newest dated stable release, or the newest dated non-yanked pre-release.
+  const knownLatest = latest != null && records.some((r) => r.version === latest) ? latest : null;
+  const latestVersion =
+    knownLatest ??
+    newestByDate(eligible)?.version ??
+    newestByDate(records.filter((r) => !r.yanked))?.version ??
+    null;
 
   return records
     .filter((r) => r.version === latestVersion || labels.has(r.version))

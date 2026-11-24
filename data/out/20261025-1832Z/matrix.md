@@ -8,7 +8,7 @@
 | **RubyGems** | ≥ 22% (112/500) [19–26%] | ≥ 16% (78/500) [13–19%] | — no mechanism | 0% (0/500) [0–1%] | 16% (78/500) [13–19%] | 16% (78/500) [13–19%] | 24% (121/500) [21–28%] |
 | **Go** | — no mechanism | — no mechanism | 100% (500/500) [99–100%] · mandatory | — no mechanism | ≥ 68% (341/500) [64–72%] | 100% (500/500) [99–100%] · mandatory | — no mechanism |
 | **Maven Central** | — no mechanism | 95% (476/500) [93–97%] · mandatory | — no mechanism | 0% (0/500) [0–1%] | 0% (2/500) [0–1%] | 0% (2/500) [0–1%] | — no mechanism |
-| **Packagist** | — no mechanism | — no mechanism | — no mechanism | — no mechanism | 100% (498/499) [99–100%] | — no mechanism | — no mechanism |
+| **Packagist** | — no mechanism | — no mechanism | — no mechanism | — no mechanism | 100% (499/500) [99–100%] | — no mechanism | — no mechanism |
 
 Percentages are true / all sampled packages with an extracted latest version, so `unknown` counts as not adopted.
 Brackets give the 95% Wilson interval.

@@ -8,7 +8,7 @@
 | **RubyGems** | 0% (0/500) | 0 | 0 | 0% → 9% (n=500) |
 | **Go** | 3% (16/500) | 40 | 0 | 1% → 10% (n=477) |
 | **Maven Central** | 3% (15/500) | 42 | 0 | 2% → 14% (n=500) |
-| **Packagist** | 0% (1/499) | 4 | 0 | 0% → 12% (n=471) |
+| **Packagist** | 0% (1/500) | 4 | 0 | 0% → 12% (n=471) |
 
 A vulnerability listed by several databases (GHSA, PYSEC, RUSTSEC, GO, …) counts once, and counts as known from
 its first publication in any of them. The last column is about a different, older release of each package: the one

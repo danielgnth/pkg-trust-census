@@ -40,6 +40,20 @@ describe("selectKeptVersions", () => {
     expect(selectKeptVersions(records, null, AS_OF).find((k) => k.isLatest)?.record.version).toBe("1.3");
   });
 
+  test("falls back to the newest stable release when the named latest is absent from records", () => {
+    expect(selectKeptVersions(records, "1.4", AS_OF).find((k) => k.isLatest)?.record.version).toBe("1.3");
+  });
+
+  test("falls back to the newest dated non-yanked pre-release when only pre-releases exist", () => {
+    const preOnly = [
+      { version: "1.0.0-alpha.1", publishedAt: "2024-04-01T00:00:00Z", prerelease: true },
+      { version: "1.0.0-beta.1", publishedAt: "2024-06-01T00:00:00Z", prerelease: true },
+      { version: "1.0.0-beta.2", publishedAt: "2024-07-01T00:00:00Z", prerelease: true, yanked: true },
+    ];
+    const kept = selectKeptVersions(preOnly, null, AS_OF);
+    expect(kept.map((k) => [k.record.version, k.isLatest, k.quarterAnchor])).toEqual([["1.0.0-beta.1", true, null]]);
+  });
+
   test("a package first released after the backfill start anchors only later quarters", () => {
     const kept = selectKeptVersions([{ version: "0.1", publishedAt: "2024-06-01T00:00:00Z" }], "0.1", AS_OF);
     expect(kept[0]!.quarterAnchor).toBe("2024Q2,2024Q3");

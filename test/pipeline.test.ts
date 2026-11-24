@@ -183,6 +183,11 @@ describe("pipeline", () => {
     expect((await Bun.file(join(dir, "advisories.csv")).text()).split("\n")).toHaveLength(5);
     expect(await Bun.file(join(dir, "charts/advisories.svg")).text()).toContain("Known vulnerabilities in sampled releases (OSV)");
     expect(files).toContain("charts/matrix.svg");
+    const matrixSvgText = await Bun.file(join(dir, "charts/matrix.svg")).text();
+    expect(matrixSvgText).toContain("Publisher opt-in (cryptographic / observed)");
+    expect(matrixSvgText).toContain("Registry-enforced / policy-inferred");
+    expect(matrixSvgText).toContain("Unsigned VCS metadata");
+    expect(matrixSvgText).toContain("1 mechanism: PEP 740 provenance");
     const matrix = await Bun.file(join(dir, "matrix.md")).text();
     expect(matrix).toContain("≥ 50% (1/2)");
     expect(matrix).toContain("Inferred cells");
@@ -202,9 +207,10 @@ describe("pipeline", () => {
     const scoresChart = await Bun.file(join(dir, "charts/scores.svg")).text();
     expect(scoresChart).toMatch(/snapshot \d{1,2} [A-Z][a-z]{2} \d{4}, \d{2}:\d{2} UTC/);
     expect(scoresChart).not.toContain("snap-e2e");
-    // The chart prints its own arithmetic: attested is strong, plain's identity is unknown.
-    expect(scoresChart).toContain("(1 × 1 + 0 × ½) ÷ 2 · 1 unknown");
-    expect(scoresChart).toContain("(50 + 50 + 0) ÷ 3");
+    // The chart summarises level shares and category means on a 0-100% scale.
+    expect(scoresChart).toContain("50% strong · 50% unknown");
+    expect(scoresChart).toContain("cap. 3/3 · mean of 50%, 50%, 0%");
+    expect(await Bun.file(join(dir, "charts/adoption.svg")).text()).toContain("Trust-mechanism adoption over time");
     const baselineChart = await Bun.file(join(dir, "charts/baseline.svg")).text();
     expect(baselineChart).toContain("Registry baseline");
     expect(baselineChart).toContain("since Jul 2026");
@@ -312,6 +318,8 @@ describe("pipeline", () => {
     expect(draw.draws[0].files[0]).toMatchObject({ url: "https://pypi.org/simple/" });
     expect(draw.draws[0].files[0].path).toBeUndefined();
     expect(await Bun.file(join(compared!.dir, "README.md")).text()).toContain("[compared](layers.md)");
+    expect(await Bun.file(join(compared!.dir, "charts", "layers.svg")).text()).toContain("Top packages vs. random active packages");
+    expect(layers).toContain("charts/layers.svg");
     closeDb(db);
   });
 

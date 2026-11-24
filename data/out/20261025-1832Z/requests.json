@@ -1,19 +1,19 @@
 {
   "snapshot_id": "20261025-1832Z",
   "manifest": {
-    "sha256": "8db88a13516ab32fdabcf9e08a9f64f9d4f5dc969adbd29d60bb997078b8af65",
-    "entries": 105670,
-    "bytes": 2101667489
+    "sha256": "6cf5167e2378fcdd7bf3a51f36e54e69308b317262ad80a90d97e8c0598b4c86",
+    "entries": 105711,
+    "bytes": 2101719724
   },
   "first_fetched": "2026-10-25T18:32:17.226Z",
-  "last_fetched": "2026-10-28T13:39:09.711Z",
+  "last_fetched": "2026-11-22T10:51:59.980Z",
   "hosts": {
     "api.npmjs.org": {
       "200": 4050,
       "404": 1
     },
     "api.osv.dev": {
-      "200": 13364
+      "200": 13397
     },
     "crates.io": {
       "200": 4522
@@ -29,7 +29,7 @@
       "404": 158
     },
     "pypi.org": {
-      "200": 5019
+      "200": 5024
     },
     "raw.githubusercontent.com": {
       "200": 1
@@ -49,7 +49,7 @@
       "404": 826
     },
     "sum.golang.org": {
-      "200": 4180
+      "200": 4183
     }
   }
 }

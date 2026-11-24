@@ -89,6 +89,8 @@ export function layersMarkdown(top: Aggregate, random: Aggregate, overlaps: Over
     "",
     "Full reports: [top sample](README.md) · [random sample](random/README.md).",
     "",
+    "![Top vs. random sample adoption](charts/layers.svg)",
+    "",
     "## Latest release, per signal",
     "",
     "| Signal | Platform | Top | Random |",

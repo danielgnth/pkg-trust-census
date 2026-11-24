@@ -2,13 +2,13 @@
 
 | | Identity-bound publish | Publisher signature | Registry integrity | SLSA provenance | Source link | Transparency log | MFA enforced |
 |---|---|---|---|---|---|---|---|
-| **PyPI** | ≥ 21% (209/988) [19–24%] | 21% (209/988) [19–24%] | — no mechanism | 0% (0/988) [0–0%] | 21% (209/988) [19–24%] | 21% (209/988) [19–24%] | ≥ 97% (955/988) [95–98%] · mandatory |
+| **PyPI** | ≥ 22% (215/1000) [19–24%] | 22% (215/1000) [19–24%] | — no mechanism | 0% (0/1000) [0–0%] | 22% (215/1000) [19–24%] | 22% (215/1000) [19–24%] | ≥ 97% (967/1000) [95–98%] · mandatory |
 | **npm** | 11% (105/1000) [9–13%] | 12% (122/1000) [10–14%] | 100% (1000/1000) [100–100%] · mandatory | 12% (122/1000) [10–14%] | 12% (122/1000) [10–14%] | 12% (122/1000) [10–14%] | ≥ 0% (3/1000) [0–1%] |
 | **crates.io** | 7% (72/1000) [6–9%] | — no mechanism | — no mechanism | — no mechanism | 7% (72/1000) [6–9%] | — no mechanism | — no mechanism |
 | **RubyGems** | ≥ 12% (115/1000) [10–14%] | ≥ 6% (55/1000) [4–7%] | — no mechanism | 0% (0/1000) [0–0%] | 6% (55/1000) [4–7%] | 6% (55/1000) [4–7%] | 31% (310/1000) [28–34%] |
-| **Go** | — no mechanism | — no mechanism | 100% (999/999) [100–100%] · mandatory | — no mechanism | ≥ 99% (985/999) [98–99%] | 100% (999/999) [100–100%] · mandatory | — no mechanism |
+| **Go** | — no mechanism | — no mechanism | 100% (1000/1000) [100–100%] · mandatory | — no mechanism | ≥ 99% (985/1000) [98–99%] | 100% (1000/1000) [100–100%] · mandatory | — no mechanism |
 | **Maven Central** | — no mechanism | 99% (994/1000) [99–100%] · mandatory | — no mechanism | 0% (0/1000) [0–0%] | 0% (0/1000) [0–0%] | 0% (0/1000) [0–0%] | — no mechanism |
-| **Packagist** | — no mechanism | — no mechanism | — no mechanism | — no mechanism | 100% (988/988) [100–100%] | — no mechanism | — no mechanism |
+| **Packagist** | — no mechanism | — no mechanism | — no mechanism | — no mechanism | 100% (1000/1000) [100–100%] | — no mechanism | — no mechanism |
 
 Percentages are true / all sampled packages with an extracted latest version, so `unknown` counts as not adopted.
 Brackets give the 95% Wilson interval.
