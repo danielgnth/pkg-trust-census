@@ -1,57 +1,55 @@
 # Run summary — snapshot 20261025-1832Z
 
-As of 2026-10-25T18:32:16.601Z · generated 2026-11-22T10:52:17.758Z
+As of 2026-10-25T18:32:16.601Z · generated 2026-11-26T10:29:40.832Z
 
 **3500/3500 packages extracted · error rate 0.0%** (within the < 5% target)
 
 ## Coverage
 
-| Ecosystem | Ranked by | Sampled | Fetched | Fetch errors | Extracted | Extract errors |
-|---|---|---:|---:|---:|---:|---:|
-| PyPI | downloads | 500 | 500 | 0 | 500 | 0 |
-| npm | downloads | 500 | 500 | 0 | 500 | 0 |
-| crates.io | downloads | 500 | 500 | 0 | 500 | 0 |
-| RubyGems | downloads | 500 | 500 | 0 | 500 | 0 |
-| Go | dependents | 500 | 500 | 0 | 500 | 0 |
-| Maven Central | dependents | 500 | 500 | 0 | 500 | 0 |
-| Packagist | downloads | 500 | 500 | 0 | 500 | 0 |
+| Ecosystem | Ranked by | Sampled | No package | Fetched | Fetch errors | Extracted | Extract errors |
+|---|---|---:|---:|---:|---:|---:|---:|
+| PyPI | downloads | 500 | 0 | 500 | 0 | 500 | 0 |
+| npm | downloads | 500 | 0 | 500 | 0 | 500 | 0 |
+| crates.io | downloads | 500 | 0 | 500 | 0 | 500 | 0 |
+| RubyGems | downloads | 500 | 0 | 500 | 0 | 500 | 0 |
+| Go | dependents | 500 | 0 | 500 | 0 | 500 | 0 |
+| Maven Central | dependents | 500 | 0 | 500 | 0 | 500 | 0 |
+| Packagist | downloads | 500 | 0 | 500 | 0 | 500 | 0 |
 
-### Trust summary per platform (snapshot 20261025-1832Z)
+### Publishing credential of the latest releases (snapshot 20261025-1832Z)
 
-| Platform | Capability | Auditable | Assurance (latest) | Assurance (2024Q1) | Publisher authentication | Artifact authenticity | Source provenance |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| **npm** | 3/3 | 3/3 | 53%–56% | 29%–36% | 56%–67% | 67% | 34% |
-| **PyPI** | 3/3 | 3/3 | 45%–55% | 9%–33% | 69%–100% | 44% | 21% |
-| **Maven Central** | 2/3 | 2/3 | 32% | 32% | — no mechanism | 95% | 0% |
-| **Go** | 1/3 | 1/3 | 28%–33% | 27%–33% | — no mechanism | 50% | 34%–50% |
-| **RubyGems** | 3/3 | 3/3 | 18%–49% | 2%–40% | 30%–40% | 16%–100% | 8% |
-| **Packagist** | ½/3 | ½/3 | 17% | 17% | — no mechanism | — no mechanism | 50% |
-| **crates.io** | 1½/3 | 1½/3 | 8% | 0% | 16% | — no mechanism | 8% |
+The trusted-publishing field read the other way round, not a separate signal.
 
-Three categories, each answered by the strongest signal a release has: 1 point for the strong level, ½ for
-the weak one. *Publisher authentication*: identity-bound publish (1) or enforced MFA (½). *Artifact
-authenticity*: publisher signature (1) or registry signature (½). *Source provenance*: SLSA provenance (1)
-or source link (½). Transparency log is reported in the matrix but not scored, because every Sigstore
-signature is logged and would count twice.
-
-*Capability*: the points the platform offers at all. *Auditable*: those the public API lets an outsider
-check. *Assurance*: the average share of the points a sampled package's release actually has; a range
-means some signals are unknown (low end counts them as absent, high end as present).
-
-### How the latest releases were published (snapshot 20261025-1832Z)
-
-| Platform | Trusted publishing (OIDC) | Account credential | Unknown | Credential used otherwise |
+| Platform | Trusted publisher | Account credential | Unknown | Account credential means |
 |---|---:|---:|---:|---|
-| **PyPI** | ≥ 44% (222) | 0% (0) | 56% (278) | API token (not distinguishable from trusted publishing without attestations) |
-| **npm** | 34% (170) | 66% (330) | 0% (0) | granular token or login session |
-| **crates.io** | 16% (79) | 84% (421) | 0% (0) | API token |
-| **RubyGems** | ≥ 22% (112) | 68% (340) | 10% (48) | user API key |
-| **Go** | – | – | – | none: releases are VCS tags |
-| **Maven Central** | 0% (0) | 100% (500) | 0% (0) | Portal user token (no OIDC path exists) |
-| **Packagist** | – | – | – | none: releases are VCS tags |
+| **PyPI** | ≥ 44% (222) | 0% (0) | 56% (278) | account credential (API token); not distinguishable from trusted publishing without an attestation |
+| **npm** | 34% (170) | 66% (330) | 0% (0) | account credential (which kind is not shown) |
+| **crates.io** | 16% (79) | 84% (421) | 0% (0) | account credential (API token) |
+| **RubyGems** | ≥ 22% (112) | 68% (340) | 10% (48) | account credential (user API key) |
+| **Go** | – | – | – | not applicable: the forge account publishes (VCS tags) |
+| **Maven Central** | 0% (0) | 100% (500) | 0% (0) | account credential (Portal user token); no trusted publishing exists |
+| **Packagist** | – | – | – | not applicable: the forge account publishes (VCS tags) |
 
-No registry reveals whether a credential was long-lived, so "account credential" covers expiring tokens too
-(npm write tokens expire after at most 90 days since 2025-11).
+No response shows whether an account credential was a token or a login session, or whether it was long-lived or
+expiring, so the census does not tell them apart. PyPI and RubyGems uploads without an attestation are unknown, so
+their trusted-publisher cells are lower bounds.
+
+### Trust downgrades of the latest release (snapshot 20261025-1832Z)
+
+| Platform | History | Latest release weaker than an earlier one | Packages with earlier trust evidence | Transitions |
+|---|---|---:|---:|---|
+| **PyPI** | all releases | 2% (12/500) [1–4%] | 213 | trusted publisher + source named → none: 12 |
+| **npm** | all releases | 0% (0/500) [0–1%] | 151 | – |
+| **crates.io** | all releases | 0% (2/500) [0–1%] | 63 | trusted publisher (unsigned) → none: 2 |
+| **RubyGems** | all releases | 1% (7/500) [1–3%] | 66 | trusted publisher + source named → none: 7 |
+| **Maven Central** | stored releases | ≥ 0% (0/500) [0–1%] | 361 | – |
+
+The ladder: none < signed < source named < trusted publisher with source named < staged publish, compared by publish
+date; for a stable release, pre-releases are left out of its history. npm's levels are pnpm's `trustPolicy:
+no-downgrade`. crates.io's trusted publishing is an unsigned registry record, its own level above none. On PyPI and
+RubyGems a downgrade means the attestation was lost. Maven's history is its stored quarter anchors only (a lower bound).
+Left out, one level only: Go (one level only: modules carry no signature and no publisher identity (the checksum database records every version alike)); Packagist (one level only: nothing is signed and nothing is uploaded).
+The packages are in `trust_downgrades.csv`.
 
 ### Registry baseline (default toolchain, verified 2026-10-14)
 
@@ -74,31 +72,37 @@ What each column asks:
 - **Scoped, expiring tokens**: Can publish credentials be limited to specific packages and made to expire?
 - **No code at install**: Does installing or building leave dependency code unexecuted by default?
 
-Protections against tampering and bad releases, complementing the trust score, which measures whether
-an outsider can verify who published a release and from what source. Not part of the score: these
-describe ecosystem defaults, not the sampled packages. *since* marks a value that changed recently,
-so the backfill quarters predate it.
+Protections against tampering and bad releases, complementing the per-release signals, which measure whether
+an outsider can verify who published a release and from what source. These describe ecosystem defaults, not the
+sampled packages. *since* marks a value that changed recently, so the backfill quarters predate it. The threat
+coverage matrix maps them to the attacker entry points they address.
 
-### Registry governance and containment (verified 2026-10-14)
+### Registry governance and containment (verified 2026-10-21)
 
-| | Owned namespaces | Confusable names blocked | Uploads scanned | Withdraw, keep lockfiles | Deletion restricted | Client acts on advisories |
-|---|---|---|---|---|---|---|
-| **PyPI** | ✗ no | ◐ partial | ◐ partial | ✓ yes | ✗ no | ✗ no |
-| **npm** | ◐ partial | ◐ partial | ◐ partial | ◐ partial | ✓ yes | ◐ partial |
-| **crates.io** | ✗ no | ◐ partial | ◐ partial | ✓ yes | ✓ yes | ✗ no |
-| **RubyGems** | ✗ no | ◐ partial | ✓ yes | ✗ no | ✗ no | ✗ no |
-| **Go** | ✓ yes | – n/a | ✗ no | ✓ yes | ✓ yes | ✗ no |
-| **Maven Central** | ✓ yes | – n/a | ✗ no | ✗ no | ✓ yes | ✗ no |
-| **Packagist** | ✓ yes | ◐ partial | ✓ yes (since 2026-03) | ◐ partial (since 2026-07) | ◐ partial (since 2026-07) | ✓ yes |
+| | MFA required | Token lockout | Owned namespaces | Confusable names blocked | Uploads scanned | Withdraw, keep lockfiles | Deletion restricted | Client acts on advisories |
+|---|---|---|---|---|---|---|---|---|
+| **PyPI** | ✓ yes (since 2024-01) | ✗ no | ✗ no | ◐ partial | ◐ partial | ✓ yes | ✗ no | ✗ no |
+| **npm** | ◐ partial (since 2022-11) | ✓ yes | ◐ partial | ◐ partial | ◐ partial | ◐ partial | ✓ yes | ◐ partial |
+| **crates.io** | ✗ no | ✓ yes (since 2026-01) | ✗ no | ◐ partial | ◐ partial | ✓ yes | ✓ yes | ✗ no |
+| **RubyGems** | ◐ partial (since 2022-08) | ✗ no | ✗ no | ◐ partial | ✓ yes | ✗ no | ✗ no | ✗ no |
+| **Go** | – n/a | – n/a | ✓ yes | – n/a | ✗ no | ✓ yes | ✓ yes | ✗ no |
+| **Maven Central** | ✗ no | ✗ no | ✓ yes | – n/a | ✗ no | ✗ no | ✓ yes | ✗ no |
+| **Packagist** | ✗ no | – n/a | ✓ yes | ◐ partial | ✓ yes (since 2026-03) | ◐ partial (since 2026-07) | ◐ partial (since 2026-07) | ✓ yes |
 
 What each column asks:
 
+- **MFA required** (accounts): Must the accounts that can publish use a second factor, by registry rule rather than the owner's choice?
+- **Token lockout** (accounts): Can a package's owners lock out account tokens, so that only trusted publishing can publish it?
 - **Owned namespaces** (governance): Can a publisher own a name prefix that nobody else can publish into?
 - **Confusable names blocked** (governance): Does registration reject a name confusable with an existing package?
 - **Uploads scanned** (governance): Are new uploads analysed for malware automatically, by the registry or a feed it acts on?
 - **Withdraw, keep lockfiles** (containment): Can a version be withdrawn from new resolution while existing lockfiles still install it (yank)?
 - **Deletion restricted** (containment): Are authors prevented from deleting a published version after the fact?
 - **Client acts on advisories** (containment): Does the default client warn about or block known-vulnerable versions without extra tools?
+
+RubyGems only: 24% (121/500) [21–28%] of the sampled latest releases (top packages) set
+`metadata.rubygems_mfa_required`, so they and later versions can be pushed only by an owner with MFA. No other
+registry shows an MFA requirement per release, so this is not compared across registries.
 
 ### Withdrawn versions since 2024-04-01 (snapshot 20261025-1832Z)
 
@@ -125,7 +129,7 @@ history. Per-package rows, with the version numbers, are in `withdrawals.csv`.
 | **crates.io** | 1% (4/500) | 4 | 0 | 0% → 8% (n=480) |
 | **RubyGems** | 0% (0/500) | 0 | 0 | 0% → 9% (n=500) |
 | **Go** | 3% (16/500) | 40 | 0 | 1% → 10% (n=477) |
-| **Maven Central** | 3% (15/500) | 42 | 0 | 2% → 14% (n=500) |
+| **Maven Central** | 3% (16/500) | 44 | 0 | 2% → 15% (n=500) |
 | **Packagist** | 0% (1/500) | 4 | 0 | 0% → 12% (n=471) |
 
 A vulnerability listed by several databases (GHSA, PYSEC, RUSTSEC, GO, …) counts once, and counts as known from
@@ -179,7 +183,7 @@ Withdrawn versions with a malware report:
 | RubyGems | GHSA | 164 | 164 | – |
 | Go | GO | 227 | 81 | 8 |
 | Go | GHSA | 194 | 161 | 34 |
-| Maven Central | GHSA | 283 | 282 | 1 h |
+| Maven Central | GHSA | 289 | 288 | 1 h |
 | Maven Central | PYSEC | 2 | 1 | 45 |
 | Packagist | GHSA | 218 | 218 | – |
 | Packagist | PYSEC | 1 | 0 | 194 |
@@ -190,20 +194,41 @@ Over the vulnerabilities affecting any sampled or withdrawn version. A database 
 ### Sigstore across registries (verified 2026-10-14)
 
 4 of 7 registries accept Sigstore bundles (npm, PyPI, RubyGems, Maven Central), all logged in the
-public Rekor instance. In the trust matrix each bundle counts as a publisher signature and a transparency-log entry.
+public Rekor instance. In the adoption matrix each bundle counts as a publisher signature (the share below is the
+per-release transparency-log signal, which on these four registries is the bundle itself).
 
-| | Sigstore | Since | Latest releases with a bundle | Registry verifies on upload | Best install client | Nearest equivalent |
-|---|---|---|---:|---|---|---|
-| **PyPI** | ✓ yes | 2024-11 | 44% (222/500) | yes | no (pip 26) | None left: PGP signature uploads were removed in 2023. |
-| **npm** | ✓ yes | 2023-04 | 34% (170/500) | yes | opt-in (npm 12) | Registry-applied ECDSA signatures on every tarball (dist.signatures), also checked only by `npm audit signatures`. |
-| **crates.io** | ✗ no | – | – | n/a | n/a | None deployed. A TUF signing experiment exists; trusted publishing records the commit from the CI's OIDC token, but nothing is signed for consumers. |
-| **RubyGems** | ✓ yes | 2024-12 | 16% (78/500) | yes | no (gem / Bundler 4) | Legacy X.509 `gem cert` signatures: opt-in to verify, rarely used, not exposed by the API. |
-| **Go** | ✗ no | – | – | n/a | n/a | sum.golang.org, Google's own append-only Merkle log of module hashes with signed tree heads, checked by the go command by default. A transparency log like Rekor, but of hashes, not publisher identities. |
-| **Maven Central** | ✓ yes | 2025-01 | 0% (2/500) | yes | no (Maven 3/4) | Mandatory PGP signatures on every file: long-lived publisher keys, not logged, not checked by Maven by default. |
-| **Packagist** | ◐ planned | – | – | n/a | n/a | A login-gated log of security events (ownership, maintainers, version references); not a log of artifacts. |
+| | Sigstore | Since | Latest releases with a bundle | Registry verifies on upload | Best install client | Source binding | Nearest equivalent |
+|---|---|---|---:|---|---|---|---|
+| **PyPI** | ✓ yes | 2024-11 | 44% (222/500) | yes | no (pip 26) | signed claim (?) | None left: PGP signature uploads were removed in 2023. |
+| **npm** | ✓ yes | 2023-04 | 34% (170/500) | yes | opt-in (npm 12) | signed claim | Registry-applied ECDSA signatures on every tarball (dist.signatures), also checked only by `npm audit signatures`. |
+| **crates.io** | ✗ no | – | – | n/a | n/a | registry record (?) | None deployed. A TUF signing experiment exists; trusted publishing records the commit from the CI's OIDC token, but nothing is signed for consumers. |
+| **RubyGems** | ✓ yes | 2024-12 | 16% (78/500) | yes | no (gem / Bundler 4) | signed claim (?) | Legacy X.509 `gem cert` signatures: opt-in to verify, rarely used, not exposed by the API. |
+| **Go** | ✗ no | – | – | n/a | n/a | by construction | sum.golang.org, Google's own append-only Merkle log of module hashes with signed tree heads, checked by the go command by default. A transparency log like Rekor, but of hashes, not publisher identities. |
+| **Maven Central** | ✓ yes | 2025-01 | 0% (2/500) | yes | no (Maven 3/4) | signed claim (?) | Mandatory PGP signatures on every file: long-lived publisher keys, not logged, not checked by Maven by default. |
+| **Packagist** | ◐ planned | – | – | n/a | n/a | by construction | A login-gated log of security events (ownership, maintainers, version references); not a log of artifacts. |
+
+Latest releases with a Sigstore attestation, by what it carries (top packages):
+
+| | With an attestation | SLSA provenance predicate | Other predicate or bare signature | Names the source commit | Names none |
+|---|---:|---:|---:|---:|---:|
+| **PyPI** | 222 | 0 | 222 | 205 | 17 |
+| **npm** | 170 | 170 | 0 | 170 | 0 |
+| **RubyGems** | 78 | 0 | 78 | 78 | 0 |
+| **Maven Central** | 2 | 0 | 2 | 2 | 0 |
+
+In this snapshot's cache, every PyPI attestation uses PyPI's publish predicate (`https://docs.pypi.org/attestations/publish/v1`),
+every RubyGems one is a bare message signature, and npm accepts only SLSA provenance; a commit is named by the Fulcio
+certificate's source repository digest (PyPI, RubyGems, Maven; Google Cloud publishers on PyPI name none) or by npm's SLSA
+statement (its certificate is not read).
 
 No install client checks Sigstore bundles by default, including newer ones (uv, pnpm, Yarn, Bun, Gradle).
 The only check is npm's opt-in `npm audit signatures`, run after install.
+
+*Source binding*: how a release is bound to the commit it was built from. *Signed claim*: the build workflow signs a
+statement naming repository and commit that a consumer can verify (opt-in per release). *Registry record*: the registry
+stores the commit from the CI's OIDC token, which a consumer cannot verify. *By construction*: there is no separate build
+artifact; the registry or proxy serves the repository content at the tagged commit. (?) marks a binding the curated
+sources do not state outright; the notes say what the data shows.
 
 ### Post-quantum exposure (verified 2026-10-14, TLS measured live)
 
@@ -231,47 +256,30 @@ Latest version, against the 2024Q1 quarter anchor. Cells with no mechanism or no
 
 | Signal | Ecosystem | Availability | Latest | Unknown | 2024Q1 |
 |---|---|---|---:|---:|---:|
-| Identity-bound publish | PyPI | inferred | 44% | 278 | 0% (n=463) |
-| Identity-bound publish | npm | observable | 34% | 0 | 0% (n=475) |
-| Identity-bound publish | crates.io | observable | 16% | 0 | 0% (n=480) |
-| Identity-bound publish | RubyGems | inferred | 22% | 48 | 1% (n=500) |
-| Publisher signature | PyPI | observable | 44% | 0 | 0% (n=463) |
-| Publisher signature | npm | observable | 34% | 0 | 5% (n=475) |
-| Publisher signature | RubyGems | inferred | 16% | 422 | 0% (n=500) |
-| Publisher signature | Maven Central | observable | 95% | 0 | 95% (n=500) |
-| Registry integrity | npm | observable | 100% | 0 | 100% (n=475) |
-| Registry integrity | Go | observable | 100% | 0 | 100% (n=477) |
-| SLSA provenance | PyPI | observable | 0% | 0 | 0% (n=463) |
-| SLSA provenance | npm | observable | 34% | 0 | 5% (n=475) |
-| SLSA provenance | RubyGems | observable | 0% | 0 | 0% (n=500) |
-| SLSA provenance | Maven Central | observable | 0% | 0 | 0% (n=500) |
-| Source link | PyPI | observable | 41% | 0 | 0% (n=463) |
-| Source link | npm | observable | 34% | 0 | 5% (n=475) |
-| Source link | crates.io | observable | 16% | 0 | 0% (n=480) |
-| Source link | RubyGems | observable | 16% | 0 | 0% (n=500) |
-| Source link | Go | inferred | 68% | 159 | 60% (n=477) |
-| Source link | Maven Central | observable | 0% | 0 | 0% (n=500) |
-| Source link | Packagist | observable | 100% | 0 | 100% (n=471) |
-| Transparency log | PyPI | inferred | 44% | 0 | 0% (n=463) |
-| Transparency log | npm | inferred | 34% | 0 | 5% (n=475) |
-| Transparency log | RubyGems | observable | 16% | 0 | 0% (n=500) |
-| Transparency log | Go | observable | 100% | 0 | 100% (n=477) |
-| Transparency log | Maven Central | observable | 0% | 0 | 0% (n=500) |
-| MFA enforced | PyPI | inferred | 94% | 30 | 54% (n=463) |
-| MFA enforced | npm | inferred | 79% | 105 | 60% (n=475) |
-| MFA enforced | RubyGems | observable | 24% | 0 | 12% (n=500) |
+| Trusted publishing | PyPI | inferred | 44% | 278 | 0% (n=463) |
+| Trusted publishing | npm | observable | 34% | 0 | 0% (n=475) |
+| Trusted publishing | crates.io | observable | 16% | 0 | 0% (n=480) |
+| Trusted publishing | RubyGems | inferred | 22% | 48 | 1% (n=500) |
+| Signed | PyPI | observable | 44% | 0 | 0% (n=463) |
+| Signed | npm | observable | 34% | 0 | 5% (n=475) |
+| Signed | RubyGems | inferred | 16% | 422 | 0% (n=500) |
+| Signed | Maven Central | observable | 96% | 0 | 95% (n=500) |
+| Source named | PyPI | observable | 41% | 0 | 0% (n=463) |
+| Source named | npm | observable | 34% | 0 | 5% (n=475) |
+| Source named | RubyGems | inferred | 16% | 422 | 0% (n=500) |
+| Source named | Maven Central | observable | 0% | 0 | 0% (n=500) |
 
 ### Trust-signal adoption among top packages, latest version (snapshot 20261025-1832Z)
 
-| | Identity-bound publish | Publisher signature | Registry integrity | SLSA provenance | Source link | Transparency log | MFA enforced |
-|---|---|---|---|---|---|---|---|
-| **PyPI** | ≥ 44% (222/500) [40–49%] | 44% (222/500) [40–49%] | — no mechanism | 0% (0/500) [0–1%] | 41% (205/500) [37–45%] | 44% (222/500) [40–49%] | ≥ 94% (470/500) [92–96%] · mandatory |
-| **npm** | 34% (170/500) [30–38%] | 34% (170/500) [30–38%] | 100% (500/500) [99–100%] · mandatory | 34% (170/500) [30–38%] | 34% (170/500) [30–38%] | 34% (170/500) [30–38%] | ≥ 79% (395/500) [75–82%] |
-| **crates.io** | 16% (79/500) [13–19%] | — no mechanism | — no mechanism | — no mechanism | 16% (79/500) [13–19%] | — no mechanism | — no mechanism |
-| **RubyGems** | ≥ 22% (112/500) [19–26%] | ≥ 16% (78/500) [13–19%] | — no mechanism | 0% (0/500) [0–1%] | 16% (78/500) [13–19%] | 16% (78/500) [13–19%] | 24% (121/500) [21–28%] |
-| **Go** | — no mechanism | — no mechanism | 100% (500/500) [99–100%] · mandatory | — no mechanism | ≥ 68% (341/500) [64–72%] | 100% (500/500) [99–100%] · mandatory | — no mechanism |
-| **Maven Central** | — no mechanism | 95% (476/500) [93–97%] · mandatory | — no mechanism | 0% (0/500) [0–1%] | 0% (2/500) [0–1%] | 0% (2/500) [0–1%] | — no mechanism |
-| **Packagist** | — no mechanism | — no mechanism | — no mechanism | — no mechanism | 100% (499/500) [99–100%] | — no mechanism | — no mechanism |
+| | Trusted publishing | Signed | Source named |
+|---|---|---|---|
+| **PyPI** | ≥ 44% (222/500) [40–49%] ⇄ | 44% (222/500) [40–49%] ⇄ | 41% (205/500) [37–45%] |
+| **npm** | 34% (170/500) [30–38%] | 34% (170/500) [30–38%] | 34% (170/500) [30–38%] |
+| **crates.io** | 16% (79/500) [13–19%] | — no mechanism | — no mechanism |
+| **RubyGems** | ≥ 22% (112/500) [19–26%] | ≥ 16% (78/500) [13–19%] | ≥ 16% (78/500) [13–19%] |
+| **Go** | n/a — the forge account publishes | — no mechanism | — no mechanism |
+| **Maven Central** | — no mechanism | 96% (481/500) [94–98%] · mandatory | 0% (2/500) [0–1%] |
+| **Packagist** | n/a — the forge account publishes | — no mechanism | — no mechanism |
 
 Percentages are true / all sampled packages with an extracted latest version, so `unknown` counts as not adopted.
 Brackets give the 95% Wilson interval.
@@ -281,19 +289,18 @@ feature. *Not exposed*: the feature exists but the registry's public API does no
 
 Inferred cells, and what they are inferred from:
 
-- **PyPI · Identity-bound publish**: PEP 740 provenance present ⇒ Trusted Publishing. Attestations are issued only via Trusted Publishing, but Trusted Publishing need not emit them; absence is unknown.
-- **PyPI · Transparency log**: PEP 740 attestations are Rekor-logged Sigstore bundles.
-- **PyPI · MFA enforced**: registry policy: 2FA mandatory for all accounts from 2024-01-01.
-- **npm · Transparency log**: dist.attestations present ⇒ Sigstore bundle logged in public Rekor.
-- **npm · MFA enforced**: registry policy: >1M downloads in the week ending 15 days before publish, on/after 2022-11-01 (api.npmjs.org/downloads/point). High-impact rule: 2FA required for maintainers of packages above 1M weekly downloads or 500 dependents. Dependents are not in a public API, the 2022 top-100/top-500 cohorts cannot be reconstructed, and the per-package 'require 2FA' setting is not in the packument, so anything below the download threshold is unknown.
-- **RubyGems · Identity-bound publish**: version page "Pushed by": trusted publisher ⇒ true, user (API key) ⇒ false; or attestations present ⇒ true. The pusher is shown on /gems/{g}/versions/{v} but in no JSON endpoint. Versions pushed before rubygems.org recorded pushers show none and stay unknown, so the share is a lower bound. Attestations are accepted only from trusted-publishing pushes (Pusher#verify_sigstore).
-- **RubyGems · Publisher signature**: /api/v1/attestations/{g}-{v}.json non-empty ⇒ Sigstore signature. Legacy `gem cert` X.509 signatures are not exposed, so an empty attestation list is unknown, not false.
-- **Go · Source link**: proxy /@v/{v}.info Origin {VCS, URL, Ref, Hash}. The proxy's own record of the commit it fetched. Absent for versions cached before Origin was recorded, hence unknown.
+- **PyPI · Trusted publishing**: PEP 740 provenance present ⇒ Trusted Publishing. Attestations are issued only via Trusted Publishing, but Trusted Publishing need not emit them; absence is unknown.
+- **RubyGems · Trusted publishing**: version page "Pushed by": trusted publisher ⇒ true, user (API key) ⇒ false; or attestations present ⇒ true. The pusher is shown on /gems/{g}/versions/{v} but in no JSON endpoint. Versions pushed before rubygems.org recorded pushers show none and stay unknown, so the share is a lower bound. Attestations are accepted only from trusted-publishing pushes (Pusher#verify_sigstore).
+- **RubyGems · Signed**: /api/v1/attestations/{g}-{v}.json non-empty ⇒ signed; a bundle's Fulcio certificate names repository and commit ⇒ source named; empty ⇒ unknown. Legacy gem-cert signatures are not exposed, so a release without an attestation is unknown, not unsigned.
+- **RubyGems · Source named**: /api/v1/attestations/{g}-{v}.json non-empty ⇒ signed; a bundle's Fulcio certificate names repository and commit ⇒ source named; empty ⇒ unknown. Legacy gem-cert signatures are not exposed, so a release without an attestation is unknown, not unsigned.
 
-Columns read from one mechanism move together and are not independent evidence. The trust score therefore
-groups signals into categories and counts each category once:
+⇄ marks columns read from one mechanism. They move together and are one piece of evidence, not two:
 
-- **npm**: Publisher signature, SLSA provenance, Source link, Transparency log are all read from `dist.attestations`, which npm accepts only with an SLSA predicate, so the four columns are identical.
-- **PyPI**: Identity-bound publish, Publisher signature, Transparency log are all read from a PEP 740 attestation on any file of the release.
-- **RubyGems**: Publisher signature, Transparency log are both read from a non-empty attestation list.
-- **Go**: Registry integrity, Transparency log are both read from the sum.golang.org lookup.
+- **PyPI**: Trusted publishing and Signed are both read from a PEP 740 attestation on any file of the release (trusted publishing is inferred from it).
+
+*Signed* and *Source named* are the signed-claim ladder (none < signed < source named), derived from the stored signals
+and claim columns when aggregating ([methodology](../../../docs/methodology.md#census-dimensions)): *Signed* is any signature, whatever
+its content names (Maven's PGP `.asc`, present but not verified, included); *Source named* is a Sigstore certificate or
+npm SLSA statement naming repository and commit. MFA is a registry policy (governance table; RubyGems' per-gem flag is
+footnote data there), and registry integrity is entry point (F) of the threat coverage matrix. The stored signals stay
+in `signals.csv` with their evidence, and each release's claim in `claims.csv`.

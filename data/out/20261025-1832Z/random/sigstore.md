@@ -1,20 +1,40 @@
 ### Sigstore across registries (verified 2026-10-14)
 
 4 of 7 registries accept Sigstore bundles (npm, PyPI, RubyGems, Maven Central), all logged in the
-public Rekor instance. In the trust matrix each bundle counts as a publisher signature and a transparency-log entry.
+public Rekor instance. In the adoption matrix each bundle counts as a publisher signature (the share below is the
+per-release transparency-log signal, which on these four registries is the bundle itself).
 
-| | Sigstore | Since | Latest releases with a bundle | Registry verifies on upload | Best install client | Nearest equivalent |
-|---|---|---|---:|---|---|---|
-| **PyPI** | ✓ yes | 2024-11 | 22% (215/1000) | yes | no (pip 26) | None left: PGP signature uploads were removed in 2023. |
-| **npm** | ✓ yes | 2023-04 | 12% (122/1000) | yes | opt-in (npm 12) | Registry-applied ECDSA signatures on every tarball (dist.signatures), also checked only by `npm audit signatures`. |
-| **crates.io** | ✗ no | – | – | n/a | n/a | None deployed. A TUF signing experiment exists; trusted publishing records the commit from the CI's OIDC token, but nothing is signed for consumers. |
-| **RubyGems** | ✓ yes | 2024-12 | 6% (55/1000) | yes | no (gem / Bundler 4) | Legacy X.509 `gem cert` signatures: opt-in to verify, rarely used, not exposed by the API. |
-| **Go** | ✗ no | – | – | n/a | n/a | sum.golang.org, Google's own append-only Merkle log of module hashes with signed tree heads, checked by the go command by default. A transparency log like Rekor, but of hashes, not publisher identities. |
-| **Maven Central** | ✓ yes | 2025-01 | 0% (0/1000) | yes | no (Maven 3/4) | Mandatory PGP signatures on every file: long-lived publisher keys, not logged, not checked by Maven by default. |
-| **Packagist** | ◐ planned | – | – | n/a | n/a | A login-gated log of security events (ownership, maintainers, version references); not a log of artifacts. |
+| | Sigstore | Since | Latest releases with a bundle | Registry verifies on upload | Best install client | Source binding | Nearest equivalent |
+|---|---|---|---:|---|---|---|---|
+| **PyPI** | ✓ yes | 2024-11 | 22% (215/1000) | yes | no (pip 26) | signed claim (?) | None left: PGP signature uploads were removed in 2023. |
+| **npm** | ✓ yes | 2023-04 | 13% (128/1000) | yes | opt-in (npm 12) | signed claim | Registry-applied ECDSA signatures on every tarball (dist.signatures), also checked only by `npm audit signatures`. |
+| **crates.io** | ✗ no | – | – | n/a | n/a | registry record (?) | None deployed. A TUF signing experiment exists; trusted publishing records the commit from the CI's OIDC token, but nothing is signed for consumers. |
+| **RubyGems** | ✓ yes | 2024-12 | 6% (55/1000) | yes | no (gem / Bundler 4) | signed claim (?) | Legacy X.509 `gem cert` signatures: opt-in to verify, rarely used, not exposed by the API. |
+| **Go** | ✗ no | – | – | n/a | n/a | by construction | sum.golang.org, Google's own append-only Merkle log of module hashes with signed tree heads, checked by the go command by default. A transparency log like Rekor, but of hashes, not publisher identities. |
+| **Maven Central** | ✓ yes | 2025-01 | 0% (0/1000) | yes | no (Maven 3/4) | signed claim (?) | Mandatory PGP signatures on every file: long-lived publisher keys, not logged, not checked by Maven by default. |
+| **Packagist** | ◐ planned | – | – | n/a | n/a | by construction | A login-gated log of security events (ownership, maintainers, version references); not a log of artifacts. |
+
+Latest releases with a Sigstore attestation, by what it carries (random active packages):
+
+| | With an attestation | SLSA provenance predicate | Other predicate or bare signature | Names the source commit | Names none |
+|---|---:|---:|---:|---:|---:|
+| **PyPI** | 215 | 0 | 215 | 215 | 0 |
+| **npm** | 128 | 128 | 0 | 128 | 0 |
+| **RubyGems** | 55 | 0 | 55 | 55 | 0 |
+
+In this snapshot's cache, every PyPI attestation uses PyPI's publish predicate (`https://docs.pypi.org/attestations/publish/v1`),
+every RubyGems one is a bare message signature, and npm accepts only SLSA provenance; a commit is named by the Fulcio
+certificate's source repository digest (PyPI, RubyGems, Maven; Google Cloud publishers on PyPI name none) or by npm's SLSA
+statement (its certificate is not read).
 
 No install client checks Sigstore bundles by default, including newer ones (uv, pnpm, Yarn, Bun, Gradle).
 The only check is npm's opt-in `npm audit signatures`, run after install.
+
+*Source binding*: how a release is bound to the commit it was built from. *Signed claim*: the build workflow signs a
+statement naming repository and commit that a consumer can verify (opt-in per release). *Registry record*: the registry
+stores the commit from the CI's OIDC token, which a consumer cannot verify. *By construction*: there is no separate build
+artifact; the registry or proxy serves the repository content at the tagged commit. (?) marks a binding the curated
+sources do not state outright; the notes say what the data shows.
 
 #### What is signed, and sources
 
@@ -26,6 +46,16 @@ The only check is npm's opt-in `npm audit signatures`, run after install.
 - **Maven Central**: Any deployed file, as an optional .sigstore.json next to the mandatory PGP .asc. [1](https://central.sonatype.org/news/20250128_sigstore_signature_validation_via_portal/ "“we have rolled out an update to the Central Publisher Portal that validates Sigstore signature files.” … “Sigstore signature files are not required to publish at this time.” (accessed 2026-10-14)") [2](https://central.sonatype.org/publish/requirements/gpg/ "“One of the requirements for publishing your artifacts to the Central Repository, is that they have been signed with PGP.” (accessed 2026-10-14)")
 - **Packagist**: Nothing yet: hosted artifacts with SLSA provenance and Sigstore attestations verified by Composer are a stated direction (2026-05), with news promised 2026-09-29. [1](https://blog.packagist.com/an-update-on-composer-packagist-supply-chain-security/ "“Further out, we want Packagist.org to begin hosting immutable build artifacts directly, alongside SLSA build provenance and Sigstore attestations” … “Packagist.org has a public transparency log (login required) that records security-relevant events across the repository.” (accessed 2026-10-14)") [2](https://blog.packagist.com/15-years-of-packagist-over-200-billion-package-installs/ "“We have some good news to share on that last point in a separate blog post in the next few days.” (accessed 2026-10-14)")
 
+#### Source binding
+
+- **PyPI: signed claim.** A PEP 740 attestation's certificate names repository, workflow and commit; opt-in per release (with trusted publishing). *Uncertain:* Google Cloud trusted publishers sign with an identity that names no repository: in this snapshot's cache, 58 of 1,268 PyPI attestations (all Google) carry no commit; the 1,210 GitHub and GitLab ones do. [1](https://blog.pypi.org/posts/2024-11-14-pypi-now-supports-digital-attestations/ "“PyPI's support for digital attestations defines a strong and verifiable association between a file on PyPI and the source repository, workflow, and even the commit hash that produced and uploaded the file.” (accessed 2026-10-14)")
+- **npm: signed claim.** The SLSA provenance in dist.attestations names repository and commit, signed by the CI identity; opt-in per release. [1](https://github.blog/changelog/2023-09-26-npm-provenance-general-availability/ "“Publishing with provenance verifiably links the package back to its source repository and build instructions.” (accessed 2026-10-14)")
+- **crates.io: registry record.** With trusted publishing, crates.io keeps the commit from the CI's OIDC token (trustpub_data.sha); nothing a consumer can verify. Token publishes record none. *Uncertain:* The curated source documents the OIDC claims, not that the commit is stored; the commit is read from the API's trustpub_data.sha. [1](https://rust-lang.github.io/rfcs/3691-trusted-publishing-cratesio.html "“Claims can be associated to a specific GitHub organization, repository, workflow, and environment.” (accessed 2026-10-14)")
+- **RubyGems: signed claim.** A Sigstore attestation from the CI identity, whose Fulcio certificate names repository and commit; opt-in per release. *Uncertain:* No curated source says the certificate names the commit; it is read from the data: all 315 RubyGems attestations in this snapshot's cache carry the source repository digest. [1](https://blog.rubygems.org/2025/01/24/december-rubygems-updates.html "“adding a `--attestation` option to `gem push` for improved security” (accessed 2026-10-14)")
+- **Go: by construction.** There is no separate build artifact: the proxy serves the module as the repository holds it at the tag, and the checksum database pins it. [1](https://go.dev/blog/supply-chain "“The import path of a package embeds the information that `go mod download` needs in order to fetch its module directly from the VCS, where tags define versions.” (accessed 2026-10-14)")
+- **Maven Central: signed claim.** Only through the optional Sigstore bundle (or an SLSA file); the mandatory PGP signature names no commit. *Uncertain:* No curated source says the certificate names the commit; it is read from the data (the bundles' Fulcio source repository digest). [1](https://central.sonatype.org/news/20250128_sigstore_signature_validation_via_portal/ "“Sigstore signature files are not required to publish at this time.” (accessed 2026-10-14)")
+- **Packagist: by construction.** There is no separate build artifact: Composer installs the repository content at the commit the tag resolved to; since 2026-07 a stable version keeps that commit. [1](https://packagist.org/about "“New versions of your package are automatically fetched from tags you create in your VCS repository.” (accessed 2026-10-14)") [2](https://blog.packagist.com/immutable-versions-on-packagist/ "“Stable version metadata on Packagist.org is now immutable.” (accessed 2026-10-14)")
+
 #### Install clients
 
 | Ecosystem | Client | Checks bundles | Note |
@@ -33,7 +63,7 @@ The only check is npm's opt-in `npm audit signatures`, run after install.
 | PyPI | pip 26 | no | Checks file hashes only; no attestation verification. [1](https://pip.pypa.io/en/stable/topics/secure-installs/ "“By default, pip does not perform any checks to protect against remote tampering” (accessed 2026-10-14)") |
 | PyPI | uv 0.12 | no | Uploads attestations by default when publishing (since 0.9.12); does not verify them on install. [1](https://docs.astral.sh/uv/reference/cli/#uv-publish "“By default, uv attempts to upload matching PEP 740 attestations with each distribution that is published.” (accessed 2026-10-14)") |
 | npm | npm 12 | opt-in | `npm audit signatures` checks attestations and registry signatures of an installed tree; `npm install` itself does not. [1](https://docs.npmjs.com/generating-provenance-statements "“You can verify the provenance attestations of downloaded packages with the following `audit` command: `npm audit signatures`” (accessed 2026-10-14)") |
-| npm | pnpm 12 | no | `trustPolicy: no-downgrade` (opt-in, since 10.21) refuses a version whose trusted-publisher/provenance metadata is weaker than an earlier one's, but reads the packument fields without verifying the bundle. `pnpm audit signatures` checks registry ECDSA signatures only. [1](https://pnpm.io/settings/dependency-resolution#trustpolicy "“When set to `no-downgrade`, pnpm will fail if a package's trust level has decreased compared to previous releases.” (accessed 2026-10-14)") [2](https://github.com/pnpm/pnpm/blob/main/pnpm11/resolving/npm-resolver/src/trustChecks.ts "“if (manifest._npmUser?.trustedPublisher && manifest.dist?.attestations?.provenance) { return 'trustedPublisher' }” (accessed 2026-10-14)") [3](https://github.com/pnpm/pnpm/blob/main/pnpm11/deps/security/signatures/README.md "“`verifySignatures()` verifies ECDSA registry signatures for installed package versions.” (accessed 2026-10-14)") |
+| npm | pnpm 12 | no | `trustPolicy: no-downgrade` (opt-in, since 10.21) refuses a version whose trusted-publisher/provenance metadata is weaker than an earlier one's, but reads the packument fields without verifying the bundle. `pnpm audit signatures` checks registry ECDSA signatures only. [1](https://pnpm.io/settings/dependency-resolution#trustpolicy "“When set to `no-downgrade`, pnpm will fail if a package's trust level has decreased compared to previous releases.” … “Added in: v10.21.0” (accessed 2026-10-14)") [2](https://github.com/pnpm/pnpm/blob/main/pnpm11/resolving/npm-resolver/src/trustChecks.ts "“if (manifest._npmUser?.trustedPublisher && manifest.dist?.attestations?.provenance) { return 'trustedPublisher' }” (accessed 2026-10-14)") [3](https://github.com/pnpm/pnpm/blob/main/pnpm11/deps/security/signatures/README.md "“`verifySignatures()` verifies ECDSA registry signatures for installed package versions.” (accessed 2026-10-14)") |
 | npm | Yarn 4 | no | Generates provenance on publish; does not verify on install. [1](https://github.com/yarnpkg/berry/blob/master/packages/plugin-npm/sources/npmProvenance.ts "“export const generateProvenance = async (subject: any, opts?: sigstore.SignOptions) => {” (accessed 2026-10-14)") |
 | npm | Bun | no | No attestation handling. [1](https://bun.sh/docs/cli/install "“Skip verifying integrity of newly downloaded packages” (accessed 2026-10-14)") |
 | crates.io | cargo | n/a | No bundles to check; checks the index's sha256. [1](https://github.com/rust-lang/cargo/blob/master/src/sources/registry/download.rs "“anyhow::bail!('failed to verify the checksum of `{}`', pkg)” (accessed 2026-10-14)") |

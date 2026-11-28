@@ -9,15 +9,23 @@ The top packages of each registry. A random sample of active packages is reporte
 > read from, and every curated claim quotes an archived source, so results can be checked independently.
 > Please verify findings before relying on them.
 
-## Trust summary
+## Threat coverage
 
-![Trust summary per platform](charts/scores.svg)
+![Threat coverage per attacker entry point](charts/coverage.svg)
 
-## Signal adoption
+Mechanisms, levels, who has to act, measured adoption and sources for every cell: [threat coverage](coverage.md).
 
-![Trust-signal adoption matrix](charts/matrix.svg)
+Every number the paper uses, top and random side by side: [paper dimensions](paper.md) (pgfplots tables in [`paper/`](paper/)).
+
+## Trusted publishing and signed claim strength
+
+![Census adoption matrix](charts/matrix.svg)
 
 The [adoption matrix](matrix.md) as a table, with what each inferred cell is inferred from.
+
+![Signed claim strength, top and random](charts/claims.svg)
+
+![Trust downgrades, top and random](charts/downgrades.svg)
 
 ## Top vs. random active packages
 
@@ -25,27 +33,19 @@ The [adoption matrix](matrix.md) as a table, with what each inferred cell is inf
 
 Full table, 95% Wilson intervals and draw record: [top and random samples](layers.md).
 
-## How releases were published
+## Publishing credential
 
-![Publish authentication](charts/publish-auth.svg)
+![Trusted publishing and the publishing credential](charts/publish-auth.svg)
 
 ## Adoption over time
 
 ![Trust-mechanism adoption over time](charts/adoption.svg)
 
-![Identity-bound publish adoption per quarter](charts/adoption-identity_publish.svg)
+![Trusted publishing adoption per quarter](charts/adoption-identity_publish.svg)
 
-![Publisher signature adoption per quarter](charts/adoption-artifact_signature.svg)
+![Signed adoption per quarter](charts/adoption-signed_claim.svg)
 
-![Registry integrity adoption per quarter](charts/adoption-registry_integrity.svg)
-
-![SLSA provenance adoption per quarter](charts/adoption-build_provenance.svg)
-
-![Source link adoption per quarter](charts/adoption-source_link.svg)
-
-![Transparency log adoption per quarter](charts/adoption-transparency_log.svg)
-
-![MFA enforced adoption per quarter](charts/adoption-mfa_enforced.svg)
+![Source named adoption per quarter](charts/adoption-source_named.svg)
 
 ## Registry baseline
 
@@ -91,7 +91,9 @@ Notes and sources for every cell: [post-quantum exposure](pqc.md).
 | [signals.csv](signals.csv) | Every signal with its evidence, rule and the responses it was read from |
 | [matrix.csv](matrix.csv) | Ecosystem × signal adoption |
 | [timeseries.csv](timeseries.csv) | Signal adoption per quarter |
-| [scores.csv](scores.csv), [score_series.csv](score_series.csv) | Trust summary per ecosystem, overall and per quarter |
+| [coverage.csv](coverage.csv) | Threat coverage: every mechanism per ecosystem and entry point, with its level, measured adoption and sources |
+| [trust_downgrades.csv](trust_downgrades.csv) | Packages whose latest release has weaker trust evidence than an earlier one |
+| [claims.csv](claims.csv) | Every stored release's signed claim level, with the repository, commit and workflow its claim names |
 | [baseline.csv](baseline.csv), [policies.csv](policies.csv), [sigstore.csv](sigstore.csv), [pqc.csv](pqc.csv) | The curated tables, with their sources |
 | [withdrawals.csv](withdrawals.csv) | Versions yanked, unpublished, deprecated or retracted, per package |
 | [advisories.csv](advisories.csv) | Every OSV record matched to a sampled or withdrawn version, with its purl and dates |

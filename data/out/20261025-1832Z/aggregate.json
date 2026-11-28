@@ -2,7 +2,7 @@
   "snapshotId": "20261025-1832Z",
   "layer": "top",
   "asOf": "2026-10-25T18:32:16.601Z",
-  "generatedAt": "2026-11-22T10:52:17.758Z",
+  "generatedAt": "2026-11-26T10:29:40.832Z",
   "quarters": [
     "2024Q1",
     "2024Q2",
@@ -21,6 +21,7 @@
       "ecosystem": "pypi",
       "rankFrame": "downloads",
       "sampled": 500,
+      "notPackages": 0,
       "fetched": 500,
       "fetchErrors": 0,
       "extracted": 500,
@@ -30,6 +31,7 @@
       "ecosystem": "npm",
       "rankFrame": "downloads",
       "sampled": 500,
+      "notPackages": 0,
       "fetched": 500,
       "fetchErrors": 0,
       "extracted": 500,
@@ -39,6 +41,7 @@
       "ecosystem": "crates",
       "rankFrame": "downloads",
       "sampled": 500,
+      "notPackages": 0,
       "fetched": 500,
       "fetchErrors": 0,
       "extracted": 500,
@@ -48,6 +51,7 @@
       "ecosystem": "rubygems",
       "rankFrame": "downloads",
       "sampled": 500,
+      "notPackages": 0,
       "fetched": 500,
       "fetchErrors": 0,
       "extracted": 500,
@@ -57,6 +61,7 @@
       "ecosystem": "go",
       "rankFrame": "dependents",
       "sampled": 500,
+      "notPackages": 0,
       "fetched": 500,
       "fetchErrors": 0,
       "extracted": 500,
@@ -66,6 +71,7 @@
       "ecosystem": "maven",
       "rankFrame": "dependents",
       "sampled": 500,
+      "notPackages": 0,
       "fetched": 500,
       "fetchErrors": 0,
       "extracted": 500,
@@ -75,6 +81,7 @@
       "ecosystem": "packagist",
       "rankFrame": "downloads",
       "sampled": 500,
+      "notPackages": 0,
       "fetched": 500,
       "fetchErrors": 0,
       "extracted": 500,
@@ -169,16 +176,72 @@
     {
       "ecosystem": "pypi",
       "signal": "mfa_enforced",
-      "availability": "inferred",
-      "mandatory": true,
+      "availability": "not_exposed",
+      "mandatory": false,
       "n": 500,
-      "t": 470,
+      "t": 0,
       "f": 0,
-      "u": 30,
-      "pct": 0.94,
-      "pctKnown": 1,
-      "lo": 0.9156389366536348,
-      "hi": 0.9576516436351601
+      "u": 500,
+      "pct": 0,
+      "pctKnown": null,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "ecosystem": "pypi",
+      "signal": "sigstore_attestation",
+      "availability": "observable",
+      "mandatory": false,
+      "n": 500,
+      "t": 222,
+      "f": 278,
+      "u": 0,
+      "pct": 0.444,
+      "pctKnown": 0.444,
+      "lo": 0.40104081884845594,
+      "hi": 0.4878131072966066
+    },
+    {
+      "ecosystem": "pypi",
+      "signal": "pgp_signature",
+      "availability": "no_mechanism",
+      "mandatory": false,
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "ecosystem": "pypi",
+      "signal": "signed_claim",
+      "availability": "observable",
+      "mandatory": false,
+      "n": 500,
+      "t": 222,
+      "f": 278,
+      "u": 0,
+      "pct": 0.444,
+      "pctKnown": 0.444,
+      "lo": 0.40104081884845594,
+      "hi": 0.4878131072966066
+    },
+    {
+      "ecosystem": "pypi",
+      "signal": "source_named",
+      "availability": "observable",
+      "mandatory": false,
+      "n": 500,
+      "t": 205,
+      "f": 295,
+      "u": 0,
+      "pct": 0.41,
+      "pctKnown": 0.41,
+      "lo": 0.36773506908212333,
+      "hi": 0.45363731222244136
     },
     {
       "ecosystem": "npm",
@@ -267,16 +330,72 @@
     {
       "ecosystem": "npm",
       "signal": "mfa_enforced",
-      "availability": "inferred",
+      "availability": "not_exposed",
       "mandatory": false,
       "n": 500,
-      "t": 395,
+      "t": 0,
       "f": 0,
-      "u": 105,
-      "pct": 0.79,
-      "pctKnown": 1,
-      "lo": 0.7521551527260814,
-      "hi": 0.8234227297369882
+      "u": 500,
+      "pct": 0,
+      "pctKnown": null,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "ecosystem": "npm",
+      "signal": "sigstore_attestation",
+      "availability": "observable",
+      "mandatory": false,
+      "n": 500,
+      "t": 170,
+      "f": 330,
+      "u": 0,
+      "pct": 0.34,
+      "pctKnown": 0.34,
+      "lo": 0.299838858148611,
+      "hi": 0.38260093083728186
+    },
+    {
+      "ecosystem": "npm",
+      "signal": "pgp_signature",
+      "availability": "no_mechanism",
+      "mandatory": false,
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "ecosystem": "npm",
+      "signal": "signed_claim",
+      "availability": "observable",
+      "mandatory": false,
+      "n": 500,
+      "t": 170,
+      "f": 330,
+      "u": 0,
+      "pct": 0.34,
+      "pctKnown": 0.34,
+      "lo": 0.299838858148611,
+      "hi": 0.38260093083728186
+    },
+    {
+      "ecosystem": "npm",
+      "signal": "source_named",
+      "availability": "observable",
+      "mandatory": false,
+      "n": 500,
+      "t": 170,
+      "f": 330,
+      "u": 0,
+      "pct": 0.34,
+      "pctKnown": 0.34,
+      "lo": 0.299838858148611,
+      "hi": 0.38260093083728186
     },
     {
       "ecosystem": "crates",
@@ -365,6 +484,62 @@
     {
       "ecosystem": "crates",
       "signal": "mfa_enforced",
+      "availability": "no_mechanism",
+      "mandatory": false,
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "ecosystem": "crates",
+      "signal": "sigstore_attestation",
+      "availability": "no_mechanism",
+      "mandatory": false,
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "ecosystem": "crates",
+      "signal": "pgp_signature",
+      "availability": "no_mechanism",
+      "mandatory": false,
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "ecosystem": "crates",
+      "signal": "signed_claim",
+      "availability": "no_mechanism",
+      "mandatory": false,
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "ecosystem": "crates",
+      "signal": "source_named",
       "availability": "no_mechanism",
       "mandatory": false,
       "n": 500,
@@ -475,6 +650,62 @@
       "hi": 0.28141635145177957
     },
     {
+      "ecosystem": "rubygems",
+      "signal": "sigstore_attestation",
+      "availability": "observable",
+      "mandatory": false,
+      "n": 500,
+      "t": 78,
+      "f": 422,
+      "u": 0,
+      "pct": 0.156,
+      "pctKnown": 0.156,
+      "lo": 0.12683079119435292,
+      "hi": 0.19041475512531653
+    },
+    {
+      "ecosystem": "rubygems",
+      "signal": "pgp_signature",
+      "availability": "no_mechanism",
+      "mandatory": false,
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "ecosystem": "rubygems",
+      "signal": "signed_claim",
+      "availability": "inferred",
+      "mandatory": false,
+      "n": 500,
+      "t": 78,
+      "f": 0,
+      "u": 422,
+      "pct": 0.156,
+      "pctKnown": 1,
+      "lo": 0.12683079119435292,
+      "hi": 0.19041475512531653
+    },
+    {
+      "ecosystem": "rubygems",
+      "signal": "source_named",
+      "availability": "inferred",
+      "mandatory": false,
+      "n": 500,
+      "t": 78,
+      "f": 0,
+      "u": 422,
+      "pct": 0.156,
+      "pctKnown": 1,
+      "lo": 0.12683079119435292,
+      "hi": 0.19041475512531653
+    },
+    {
       "ecosystem": "go",
       "signal": "identity_publish",
       "availability": "no_mechanism",
@@ -573,6 +804,62 @@
       "hi": 0.007624340580914839
     },
     {
+      "ecosystem": "go",
+      "signal": "sigstore_attestation",
+      "availability": "no_mechanism",
+      "mandatory": false,
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "ecosystem": "go",
+      "signal": "pgp_signature",
+      "availability": "no_mechanism",
+      "mandatory": false,
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "ecosystem": "go",
+      "signal": "signed_claim",
+      "availability": "no_mechanism",
+      "mandatory": false,
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "ecosystem": "go",
+      "signal": "source_named",
+      "availability": "no_mechanism",
+      "mandatory": false,
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
       "ecosystem": "maven",
       "signal": "identity_publish",
       "availability": "no_mechanism",
@@ -592,13 +879,13 @@
       "availability": "observable",
       "mandatory": true,
       "n": 500,
-      "t": 476,
-      "f": 24,
+      "t": 481,
+      "f": 19,
       "u": 0,
-      "pct": 0.952,
-      "pctKnown": 0.952,
-      "lo": 0.9295728029566821,
-      "hi": 0.9675347931581708
+      "pct": 0.962,
+      "pctKnown": 0.962,
+      "lo": 0.941415227274959,
+      "hi": 0.9755398820282757
     },
     {
       "ecosystem": "maven",
@@ -669,6 +956,62 @@
       "pctKnown": 0,
       "lo": 0,
       "hi": 0.007624340580914839
+    },
+    {
+      "ecosystem": "maven",
+      "signal": "sigstore_attestation",
+      "availability": "observable",
+      "mandatory": false,
+      "n": 500,
+      "t": 2,
+      "f": 498,
+      "u": 0,
+      "pct": 0.004,
+      "pctKnown": 0.004,
+      "lo": 0.001097630512817676,
+      "hi": 0.014465715343449847
+    },
+    {
+      "ecosystem": "maven",
+      "signal": "pgp_signature",
+      "availability": "observable",
+      "mandatory": true,
+      "n": 500,
+      "t": 481,
+      "f": 19,
+      "u": 0,
+      "pct": 0.962,
+      "pctKnown": 0.962,
+      "lo": 0.941415227274959,
+      "hi": 0.9755398820282757
+    },
+    {
+      "ecosystem": "maven",
+      "signal": "signed_claim",
+      "availability": "observable",
+      "mandatory": true,
+      "n": 500,
+      "t": 481,
+      "f": 19,
+      "u": 0,
+      "pct": 0.962,
+      "pctKnown": 0.962,
+      "lo": 0.941415227274959,
+      "hi": 0.9755398820282757
+    },
+    {
+      "ecosystem": "maven",
+      "signal": "source_named",
+      "availability": "observable",
+      "mandatory": false,
+      "n": 500,
+      "t": 2,
+      "f": 498,
+      "u": 0,
+      "pct": 0.004,
+      "pctKnown": 0.004,
+      "lo": 0.001097630512817676,
+      "hi": 0.014465715343449847
     },
     {
       "ecosystem": "packagist",
@@ -767,6 +1110,62 @@
       "pctKnown": 0,
       "lo": 0,
       "hi": 0.007624340580914839
+    },
+    {
+      "ecosystem": "packagist",
+      "signal": "sigstore_attestation",
+      "availability": "no_mechanism",
+      "mandatory": false,
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "ecosystem": "packagist",
+      "signal": "pgp_signature",
+      "availability": "no_mechanism",
+      "mandatory": false,
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "ecosystem": "packagist",
+      "signal": "signed_claim",
+      "availability": "no_mechanism",
+      "mandatory": false,
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "ecosystem": "packagist",
+      "signal": "source_named",
+      "availability": "no_mechanism",
+      "mandatory": false,
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
     }
   ],
   "series": [
@@ -853,13 +1252,65 @@
       "ecosystem": "pypi",
       "signal": "mfa_enforced",
       "n": 463,
-      "t": 252,
+      "t": 0,
       "f": 0,
-      "u": 211,
-      "pct": 0.5442764578833693,
-      "pctKnown": 1,
-      "lo": 0.4987329782315971,
-      "hi": 0.5890912696367249
+      "u": 463,
+      "pct": 0,
+      "pctKnown": null,
+      "lo": 0,
+      "hi": 0.008228615535778215
+    },
+    {
+      "quarter": "2024Q1",
+      "ecosystem": "pypi",
+      "signal": "sigstore_attestation",
+      "n": 463,
+      "t": 0,
+      "f": 463,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.008228615535778215
+    },
+    {
+      "quarter": "2024Q1",
+      "ecosystem": "pypi",
+      "signal": "pgp_signature",
+      "n": 463,
+      "t": 0,
+      "f": 463,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.008228615535778215
+    },
+    {
+      "quarter": "2024Q1",
+      "ecosystem": "pypi",
+      "signal": "signed_claim",
+      "n": 463,
+      "t": 0,
+      "f": 463,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.008228615535778215
+    },
+    {
+      "quarter": "2024Q1",
+      "ecosystem": "pypi",
+      "signal": "source_named",
+      "n": 463,
+      "t": 0,
+      "f": 463,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.008228615535778215
     },
     {
       "quarter": "2024Q1",
@@ -944,13 +1395,65 @@
       "ecosystem": "npm",
       "signal": "mfa_enforced",
       "n": 475,
-      "t": 287,
+      "t": 0,
       "f": 0,
-      "u": 188,
-      "pct": 0.6042105263157894,
-      "pctKnown": 1,
-      "lo": 0.5595660885185899,
-      "hi": 0.6471829265547725
+      "u": 475,
+      "pct": 0,
+      "pctKnown": null,
+      "lo": 0,
+      "hi": 0.008022402425785549
+    },
+    {
+      "quarter": "2024Q1",
+      "ecosystem": "npm",
+      "signal": "sigstore_attestation",
+      "n": 475,
+      "t": 22,
+      "f": 453,
+      "u": 0,
+      "pct": 0.04631578947368421,
+      "pctKnown": 0.04631578947368421,
+      "lo": 0.030782487883033942,
+      "hi": 0.06912836568646832
+    },
+    {
+      "quarter": "2024Q1",
+      "ecosystem": "npm",
+      "signal": "pgp_signature",
+      "n": 475,
+      "t": 0,
+      "f": 475,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.008022402425785549
+    },
+    {
+      "quarter": "2024Q1",
+      "ecosystem": "npm",
+      "signal": "signed_claim",
+      "n": 475,
+      "t": 22,
+      "f": 453,
+      "u": 0,
+      "pct": 0.04631578947368421,
+      "pctKnown": 0.04631578947368421,
+      "lo": 0.030782487883033942,
+      "hi": 0.06912836568646832
+    },
+    {
+      "quarter": "2024Q1",
+      "ecosystem": "npm",
+      "signal": "source_named",
+      "n": 475,
+      "t": 22,
+      "f": 453,
+      "u": 0,
+      "pct": 0.04631578947368421,
+      "pctKnown": 0.04631578947368421,
+      "lo": 0.030782487883033942,
+      "hi": 0.06912836568646832
     },
     {
       "quarter": "2024Q1",
@@ -1034,6 +1537,58 @@
       "quarter": "2024Q1",
       "ecosystem": "crates",
       "signal": "mfa_enforced",
+      "n": 480,
+      "t": 0,
+      "f": 480,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007939499211535013
+    },
+    {
+      "quarter": "2024Q1",
+      "ecosystem": "crates",
+      "signal": "sigstore_attestation",
+      "n": 480,
+      "t": 0,
+      "f": 480,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007939499211535013
+    },
+    {
+      "quarter": "2024Q1",
+      "ecosystem": "crates",
+      "signal": "pgp_signature",
+      "n": 480,
+      "t": 0,
+      "f": 480,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007939499211535013
+    },
+    {
+      "quarter": "2024Q1",
+      "ecosystem": "crates",
+      "signal": "signed_claim",
+      "n": 480,
+      "t": 0,
+      "f": 480,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007939499211535013
+    },
+    {
+      "quarter": "2024Q1",
+      "ecosystem": "crates",
+      "signal": "source_named",
       "n": 480,
       "t": 0,
       "f": 480,
@@ -1136,6 +1691,58 @@
     },
     {
       "quarter": "2024Q1",
+      "ecosystem": "rubygems",
+      "signal": "sigstore_attestation",
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2024Q1",
+      "ecosystem": "rubygems",
+      "signal": "pgp_signature",
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2024Q1",
+      "ecosystem": "rubygems",
+      "signal": "signed_claim",
+      "n": 500,
+      "t": 0,
+      "f": 0,
+      "u": 500,
+      "pct": 0,
+      "pctKnown": null,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2024Q1",
+      "ecosystem": "rubygems",
+      "signal": "source_named",
+      "n": 500,
+      "t": 0,
+      "f": 0,
+      "u": 500,
+      "pct": 0,
+      "pctKnown": null,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2024Q1",
       "ecosystem": "go",
       "signal": "identity_publish",
       "n": 477,
@@ -1227,6 +1834,58 @@
     },
     {
       "quarter": "2024Q1",
+      "ecosystem": "go",
+      "signal": "sigstore_attestation",
+      "n": 477,
+      "t": 0,
+      "f": 477,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007989034244745378
+    },
+    {
+      "quarter": "2024Q1",
+      "ecosystem": "go",
+      "signal": "pgp_signature",
+      "n": 477,
+      "t": 0,
+      "f": 477,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007989034244745378
+    },
+    {
+      "quarter": "2024Q1",
+      "ecosystem": "go",
+      "signal": "signed_claim",
+      "n": 477,
+      "t": 0,
+      "f": 477,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007989034244745378
+    },
+    {
+      "quarter": "2024Q1",
+      "ecosystem": "go",
+      "signal": "source_named",
+      "n": 477,
+      "t": 0,
+      "f": 477,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007989034244745378
+    },
+    {
+      "quarter": "2024Q1",
       "ecosystem": "maven",
       "signal": "identity_publish",
       "n": 500,
@@ -1243,13 +1902,13 @@
       "ecosystem": "maven",
       "signal": "artifact_signature",
       "n": 500,
-      "t": 474,
-      "f": 26,
+      "t": 477,
+      "f": 23,
       "u": 0,
-      "pct": 0.948,
-      "pctKnown": 0.948,
-      "lo": 0.9248988558499484,
-      "hi": 0.964269734989552
+      "pct": 0.954,
+      "pctKnown": 0.954,
+      "lo": 0.9319222070267744,
+      "hi": 0.969154891725755
     },
     {
       "quarter": "2024Q1",
@@ -1307,6 +1966,58 @@
       "quarter": "2024Q1",
       "ecosystem": "maven",
       "signal": "mfa_enforced",
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2024Q1",
+      "ecosystem": "maven",
+      "signal": "sigstore_attestation",
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2024Q1",
+      "ecosystem": "maven",
+      "signal": "pgp_signature",
+      "n": 500,
+      "t": 477,
+      "f": 23,
+      "u": 0,
+      "pct": 0.954,
+      "pctKnown": 0.954,
+      "lo": 0.9319222070267744,
+      "hi": 0.969154891725755
+    },
+    {
+      "quarter": "2024Q1",
+      "ecosystem": "maven",
+      "signal": "signed_claim",
+      "n": 500,
+      "t": 477,
+      "f": 23,
+      "u": 0,
+      "pct": 0.954,
+      "pctKnown": 0.954,
+      "lo": 0.9319222070267744,
+      "hi": 0.969154891725755
+    },
+    {
+      "quarter": "2024Q1",
+      "ecosystem": "maven",
+      "signal": "source_named",
       "n": 500,
       "t": 0,
       "f": 500,
@@ -1408,6 +2119,58 @@
       "hi": 0.008089982054950078
     },
     {
+      "quarter": "2024Q1",
+      "ecosystem": "packagist",
+      "signal": "sigstore_attestation",
+      "n": 471,
+      "t": 0,
+      "f": 471,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.008089982054950078
+    },
+    {
+      "quarter": "2024Q1",
+      "ecosystem": "packagist",
+      "signal": "pgp_signature",
+      "n": 471,
+      "t": 0,
+      "f": 471,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.008089982054950078
+    },
+    {
+      "quarter": "2024Q1",
+      "ecosystem": "packagist",
+      "signal": "signed_claim",
+      "n": 471,
+      "t": 0,
+      "f": 471,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.008089982054950078
+    },
+    {
+      "quarter": "2024Q1",
+      "ecosystem": "packagist",
+      "signal": "source_named",
+      "n": 471,
+      "t": 0,
+      "f": 471,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.008089982054950078
+    },
+    {
       "quarter": "2024Q2",
       "ecosystem": "pypi",
       "signal": "identity_publish",
@@ -1490,13 +2253,65 @@
       "ecosystem": "pypi",
       "signal": "mfa_enforced",
       "n": 468,
-      "t": 326,
+      "t": 0,
       "f": 0,
-      "u": 142,
-      "pct": 0.6965811965811965,
-      "pctKnown": 1,
-      "lo": 0.6534681248849803,
-      "hi": 0.7364933686138138
+      "u": 468,
+      "pct": 0,
+      "pctKnown": null,
+      "lo": 0,
+      "hi": 0.008141418709589102
+    },
+    {
+      "quarter": "2024Q2",
+      "ecosystem": "pypi",
+      "signal": "sigstore_attestation",
+      "n": 468,
+      "t": 0,
+      "f": 468,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.008141418709589102
+    },
+    {
+      "quarter": "2024Q2",
+      "ecosystem": "pypi",
+      "signal": "pgp_signature",
+      "n": 468,
+      "t": 0,
+      "f": 468,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.008141418709589102
+    },
+    {
+      "quarter": "2024Q2",
+      "ecosystem": "pypi",
+      "signal": "signed_claim",
+      "n": 468,
+      "t": 0,
+      "f": 468,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.008141418709589102
+    },
+    {
+      "quarter": "2024Q2",
+      "ecosystem": "pypi",
+      "signal": "source_named",
+      "n": 468,
+      "t": 0,
+      "f": 468,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.008141418709589102
     },
     {
       "quarter": "2024Q2",
@@ -1581,13 +2396,65 @@
       "ecosystem": "npm",
       "signal": "mfa_enforced",
       "n": 478,
-      "t": 306,
+      "t": 0,
       "f": 0,
-      "u": 172,
-      "pct": 0.6401673640167364,
-      "pctKnown": 1,
-      "lo": 0.5961811523490413,
-      "hi": 0.6819186199518131
+      "u": 478,
+      "pct": 0,
+      "pctKnown": null,
+      "lo": 0,
+      "hi": 0.00797245403127995
+    },
+    {
+      "quarter": "2024Q2",
+      "ecosystem": "npm",
+      "signal": "sigstore_attestation",
+      "n": 478,
+      "t": 26,
+      "f": 452,
+      "u": 0,
+      "pct": 0.05439330543933055,
+      "pctKnown": 0.05439330543933055,
+      "lo": 0.03738666768543367,
+      "hi": 0.07850510097005851
+    },
+    {
+      "quarter": "2024Q2",
+      "ecosystem": "npm",
+      "signal": "pgp_signature",
+      "n": 478,
+      "t": 0,
+      "f": 478,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.00797245403127995
+    },
+    {
+      "quarter": "2024Q2",
+      "ecosystem": "npm",
+      "signal": "signed_claim",
+      "n": 478,
+      "t": 26,
+      "f": 452,
+      "u": 0,
+      "pct": 0.05439330543933055,
+      "pctKnown": 0.05439330543933055,
+      "lo": 0.03738666768543367,
+      "hi": 0.07850510097005851
+    },
+    {
+      "quarter": "2024Q2",
+      "ecosystem": "npm",
+      "signal": "source_named",
+      "n": 478,
+      "t": 26,
+      "f": 452,
+      "u": 0,
+      "pct": 0.05439330543933055,
+      "pctKnown": 0.05439330543933055,
+      "lo": 0.03738666768543367,
+      "hi": 0.07850510097005851
     },
     {
       "quarter": "2024Q2",
@@ -1671,6 +2538,58 @@
       "quarter": "2024Q2",
       "ecosystem": "crates",
       "signal": "mfa_enforced",
+      "n": 483,
+      "t": 0,
+      "f": 483,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007890574664949895
+    },
+    {
+      "quarter": "2024Q2",
+      "ecosystem": "crates",
+      "signal": "sigstore_attestation",
+      "n": 483,
+      "t": 0,
+      "f": 483,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007890574664949895
+    },
+    {
+      "quarter": "2024Q2",
+      "ecosystem": "crates",
+      "signal": "pgp_signature",
+      "n": 483,
+      "t": 0,
+      "f": 483,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007890574664949895
+    },
+    {
+      "quarter": "2024Q2",
+      "ecosystem": "crates",
+      "signal": "signed_claim",
+      "n": 483,
+      "t": 0,
+      "f": 483,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007890574664949895
+    },
+    {
+      "quarter": "2024Q2",
+      "ecosystem": "crates",
+      "signal": "source_named",
       "n": 483,
       "t": 0,
       "f": 483,
@@ -1773,6 +2692,58 @@
     },
     {
       "quarter": "2024Q2",
+      "ecosystem": "rubygems",
+      "signal": "sigstore_attestation",
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2024Q2",
+      "ecosystem": "rubygems",
+      "signal": "pgp_signature",
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2024Q2",
+      "ecosystem": "rubygems",
+      "signal": "signed_claim",
+      "n": 500,
+      "t": 0,
+      "f": 0,
+      "u": 500,
+      "pct": 0,
+      "pctKnown": null,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2024Q2",
+      "ecosystem": "rubygems",
+      "signal": "source_named",
+      "n": 500,
+      "t": 0,
+      "f": 0,
+      "u": 500,
+      "pct": 0,
+      "pctKnown": null,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2024Q2",
       "ecosystem": "go",
       "signal": "identity_publish",
       "n": 478,
@@ -1864,6 +2835,58 @@
     },
     {
       "quarter": "2024Q2",
+      "ecosystem": "go",
+      "signal": "sigstore_attestation",
+      "n": 478,
+      "t": 0,
+      "f": 478,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.00797245403127995
+    },
+    {
+      "quarter": "2024Q2",
+      "ecosystem": "go",
+      "signal": "pgp_signature",
+      "n": 478,
+      "t": 0,
+      "f": 478,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.00797245403127995
+    },
+    {
+      "quarter": "2024Q2",
+      "ecosystem": "go",
+      "signal": "signed_claim",
+      "n": 478,
+      "t": 0,
+      "f": 478,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.00797245403127995
+    },
+    {
+      "quarter": "2024Q2",
+      "ecosystem": "go",
+      "signal": "source_named",
+      "n": 478,
+      "t": 0,
+      "f": 478,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.00797245403127995
+    },
+    {
+      "quarter": "2024Q2",
       "ecosystem": "maven",
       "signal": "identity_publish",
       "n": 500,
@@ -1880,13 +2903,13 @@
       "ecosystem": "maven",
       "signal": "artifact_signature",
       "n": 500,
-      "t": 474,
-      "f": 26,
+      "t": 477,
+      "f": 23,
       "u": 0,
-      "pct": 0.948,
-      "pctKnown": 0.948,
-      "lo": 0.9248988558499484,
-      "hi": 0.964269734989552
+      "pct": 0.954,
+      "pctKnown": 0.954,
+      "lo": 0.9319222070267744,
+      "hi": 0.969154891725755
     },
     {
       "quarter": "2024Q2",
@@ -1944,6 +2967,58 @@
       "quarter": "2024Q2",
       "ecosystem": "maven",
       "signal": "mfa_enforced",
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2024Q2",
+      "ecosystem": "maven",
+      "signal": "sigstore_attestation",
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2024Q2",
+      "ecosystem": "maven",
+      "signal": "pgp_signature",
+      "n": 500,
+      "t": 477,
+      "f": 23,
+      "u": 0,
+      "pct": 0.954,
+      "pctKnown": 0.954,
+      "lo": 0.9319222070267744,
+      "hi": 0.969154891725755
+    },
+    {
+      "quarter": "2024Q2",
+      "ecosystem": "maven",
+      "signal": "signed_claim",
+      "n": 500,
+      "t": 477,
+      "f": 23,
+      "u": 0,
+      "pct": 0.954,
+      "pctKnown": 0.954,
+      "lo": 0.9319222070267744,
+      "hi": 0.969154891725755
+    },
+    {
+      "quarter": "2024Q2",
+      "ecosystem": "maven",
+      "signal": "source_named",
       "n": 500,
       "t": 0,
       "f": 500,
@@ -2045,6 +3120,58 @@
       "hi": 0.00805605051689158
     },
     {
+      "quarter": "2024Q2",
+      "ecosystem": "packagist",
+      "signal": "sigstore_attestation",
+      "n": 473,
+      "t": 0,
+      "f": 473,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.00805605051689158
+    },
+    {
+      "quarter": "2024Q2",
+      "ecosystem": "packagist",
+      "signal": "pgp_signature",
+      "n": 473,
+      "t": 0,
+      "f": 473,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.00805605051689158
+    },
+    {
+      "quarter": "2024Q2",
+      "ecosystem": "packagist",
+      "signal": "signed_claim",
+      "n": 473,
+      "t": 0,
+      "f": 473,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.00805605051689158
+    },
+    {
+      "quarter": "2024Q2",
+      "ecosystem": "packagist",
+      "signal": "source_named",
+      "n": 473,
+      "t": 0,
+      "f": 473,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.00805605051689158
+    },
+    {
       "quarter": "2024Q3",
       "ecosystem": "pypi",
       "signal": "identity_publish",
@@ -2127,13 +3254,65 @@
       "ecosystem": "pypi",
       "signal": "mfa_enforced",
       "n": 470,
-      "t": 359,
+      "t": 0,
       "f": 0,
-      "u": 111,
-      "pct": 0.7638297872340426,
-      "pctKnown": 1,
-      "lo": 0.7233889767931418,
-      "hi": 0.7999928323577699
+      "u": 470,
+      "pct": 0,
+      "pctKnown": null,
+      "lo": 0,
+      "hi": 0.008107055238191684
+    },
+    {
+      "quarter": "2024Q3",
+      "ecosystem": "pypi",
+      "signal": "sigstore_attestation",
+      "n": 470,
+      "t": 0,
+      "f": 470,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.008107055238191684
+    },
+    {
+      "quarter": "2024Q3",
+      "ecosystem": "pypi",
+      "signal": "pgp_signature",
+      "n": 470,
+      "t": 0,
+      "f": 470,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.008107055238191684
+    },
+    {
+      "quarter": "2024Q3",
+      "ecosystem": "pypi",
+      "signal": "signed_claim",
+      "n": 470,
+      "t": 0,
+      "f": 470,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.008107055238191684
+    },
+    {
+      "quarter": "2024Q3",
+      "ecosystem": "pypi",
+      "signal": "source_named",
+      "n": 470,
+      "t": 0,
+      "f": 470,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.008107055238191684
     },
     {
       "quarter": "2024Q3",
@@ -2218,13 +3397,65 @@
       "ecosystem": "npm",
       "signal": "mfa_enforced",
       "n": 483,
-      "t": 327,
+      "t": 0,
       "f": 0,
-      "u": 156,
-      "pct": 0.6770186335403726,
-      "pctKnown": 1,
-      "lo": 0.6340605892672587,
-      "hi": 0.717183120323411
+      "u": 483,
+      "pct": 0,
+      "pctKnown": null,
+      "lo": 0,
+      "hi": 0.007890574664949895
+    },
+    {
+      "quarter": "2024Q3",
+      "ecosystem": "npm",
+      "signal": "sigstore_attestation",
+      "n": 483,
+      "t": 33,
+      "f": 450,
+      "u": 0,
+      "pct": 0.06832298136645963,
+      "pctKnown": 0.06832298136645963,
+      "lo": 0.04906032327941584,
+      "hi": 0.09439799894684525
+    },
+    {
+      "quarter": "2024Q3",
+      "ecosystem": "npm",
+      "signal": "pgp_signature",
+      "n": 483,
+      "t": 0,
+      "f": 483,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007890574664949895
+    },
+    {
+      "quarter": "2024Q3",
+      "ecosystem": "npm",
+      "signal": "signed_claim",
+      "n": 483,
+      "t": 33,
+      "f": 450,
+      "u": 0,
+      "pct": 0.06832298136645963,
+      "pctKnown": 0.06832298136645963,
+      "lo": 0.04906032327941584,
+      "hi": 0.09439799894684525
+    },
+    {
+      "quarter": "2024Q3",
+      "ecosystem": "npm",
+      "signal": "source_named",
+      "n": 483,
+      "t": 33,
+      "f": 450,
+      "u": 0,
+      "pct": 0.06832298136645963,
+      "pctKnown": 0.06832298136645963,
+      "lo": 0.04906032327941584,
+      "hi": 0.09439799894684525
     },
     {
       "quarter": "2024Q3",
@@ -2308,6 +3539,58 @@
       "quarter": "2024Q3",
       "ecosystem": "crates",
       "signal": "mfa_enforced",
+      "n": 488,
+      "t": 0,
+      "f": 488,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007810360049828823
+    },
+    {
+      "quarter": "2024Q3",
+      "ecosystem": "crates",
+      "signal": "sigstore_attestation",
+      "n": 488,
+      "t": 0,
+      "f": 488,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007810360049828823
+    },
+    {
+      "quarter": "2024Q3",
+      "ecosystem": "crates",
+      "signal": "pgp_signature",
+      "n": 488,
+      "t": 0,
+      "f": 488,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007810360049828823
+    },
+    {
+      "quarter": "2024Q3",
+      "ecosystem": "crates",
+      "signal": "signed_claim",
+      "n": 488,
+      "t": 0,
+      "f": 488,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007810360049828823
+    },
+    {
+      "quarter": "2024Q3",
+      "ecosystem": "crates",
+      "signal": "source_named",
       "n": 488,
       "t": 0,
       "f": 488,
@@ -2410,6 +3693,58 @@
     },
     {
       "quarter": "2024Q3",
+      "ecosystem": "rubygems",
+      "signal": "sigstore_attestation",
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2024Q3",
+      "ecosystem": "rubygems",
+      "signal": "pgp_signature",
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2024Q3",
+      "ecosystem": "rubygems",
+      "signal": "signed_claim",
+      "n": 500,
+      "t": 0,
+      "f": 0,
+      "u": 500,
+      "pct": 0,
+      "pctKnown": null,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2024Q3",
+      "ecosystem": "rubygems",
+      "signal": "source_named",
+      "n": 500,
+      "t": 0,
+      "f": 0,
+      "u": 500,
+      "pct": 0,
+      "pctKnown": null,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2024Q3",
       "ecosystem": "go",
       "signal": "identity_publish",
       "n": 482,
@@ -2501,6 +3836,58 @@
     },
     {
       "quarter": "2024Q3",
+      "ecosystem": "go",
+      "signal": "sigstore_attestation",
+      "n": 482,
+      "t": 0,
+      "f": 482,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007906815713383922
+    },
+    {
+      "quarter": "2024Q3",
+      "ecosystem": "go",
+      "signal": "pgp_signature",
+      "n": 482,
+      "t": 0,
+      "f": 482,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007906815713383922
+    },
+    {
+      "quarter": "2024Q3",
+      "ecosystem": "go",
+      "signal": "signed_claim",
+      "n": 482,
+      "t": 0,
+      "f": 482,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007906815713383922
+    },
+    {
+      "quarter": "2024Q3",
+      "ecosystem": "go",
+      "signal": "source_named",
+      "n": 482,
+      "t": 0,
+      "f": 482,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007906815713383922
+    },
+    {
+      "quarter": "2024Q3",
       "ecosystem": "maven",
       "signal": "identity_publish",
       "n": 500,
@@ -2517,13 +3904,13 @@
       "ecosystem": "maven",
       "signal": "artifact_signature",
       "n": 500,
-      "t": 474,
-      "f": 26,
+      "t": 477,
+      "f": 23,
       "u": 0,
-      "pct": 0.948,
-      "pctKnown": 0.948,
-      "lo": 0.9248988558499484,
-      "hi": 0.964269734989552
+      "pct": 0.954,
+      "pctKnown": 0.954,
+      "lo": 0.9319222070267744,
+      "hi": 0.969154891725755
     },
     {
       "quarter": "2024Q3",
@@ -2581,6 +3968,58 @@
       "quarter": "2024Q3",
       "ecosystem": "maven",
       "signal": "mfa_enforced",
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2024Q3",
+      "ecosystem": "maven",
+      "signal": "sigstore_attestation",
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2024Q3",
+      "ecosystem": "maven",
+      "signal": "pgp_signature",
+      "n": 500,
+      "t": 477,
+      "f": 23,
+      "u": 0,
+      "pct": 0.954,
+      "pctKnown": 0.954,
+      "lo": 0.9319222070267744,
+      "hi": 0.969154891725755
+    },
+    {
+      "quarter": "2024Q3",
+      "ecosystem": "maven",
+      "signal": "signed_claim",
+      "n": 500,
+      "t": 477,
+      "f": 23,
+      "u": 0,
+      "pct": 0.954,
+      "pctKnown": 0.954,
+      "lo": 0.9319222070267744,
+      "hi": 0.969154891725755
+    },
+    {
+      "quarter": "2024Q3",
+      "ecosystem": "maven",
+      "signal": "source_named",
       "n": 500,
       "t": 0,
       "f": 500,
@@ -2682,6 +4121,58 @@
       "hi": 0.008005683565259221
     },
     {
+      "quarter": "2024Q3",
+      "ecosystem": "packagist",
+      "signal": "sigstore_attestation",
+      "n": 476,
+      "t": 0,
+      "f": 476,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.008005683565259221
+    },
+    {
+      "quarter": "2024Q3",
+      "ecosystem": "packagist",
+      "signal": "pgp_signature",
+      "n": 476,
+      "t": 0,
+      "f": 476,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.008005683565259221
+    },
+    {
+      "quarter": "2024Q3",
+      "ecosystem": "packagist",
+      "signal": "signed_claim",
+      "n": 476,
+      "t": 0,
+      "f": 476,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.008005683565259221
+    },
+    {
+      "quarter": "2024Q3",
+      "ecosystem": "packagist",
+      "signal": "source_named",
+      "n": 476,
+      "t": 0,
+      "f": 476,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.008005683565259221
+    },
+    {
       "quarter": "2024Q4",
       "ecosystem": "pypi",
       "signal": "identity_publish",
@@ -2764,13 +4255,65 @@
       "ecosystem": "pypi",
       "signal": "mfa_enforced",
       "n": 474,
-      "t": 396,
+      "t": 0,
       "f": 0,
-      "u": 78,
-      "pct": 0.8354430379746836,
-      "pctKnown": 1,
-      "lo": 0.7993924295885115,
-      "hi": 0.8661002648806737
+      "u": 474,
+      "pct": 0,
+      "pctKnown": null,
+      "lo": 0,
+      "hi": 0.008039191262912757
+    },
+    {
+      "quarter": "2024Q4",
+      "ecosystem": "pypi",
+      "signal": "sigstore_attestation",
+      "n": 474,
+      "t": 59,
+      "f": 415,
+      "u": 0,
+      "pct": 0.12447257383966245,
+      "pctKnown": 0.12447257383966245,
+      "lo": 0.0977388934868949,
+      "hi": 0.15724412779917463
+    },
+    {
+      "quarter": "2024Q4",
+      "ecosystem": "pypi",
+      "signal": "pgp_signature",
+      "n": 474,
+      "t": 0,
+      "f": 474,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.008039191262912757
+    },
+    {
+      "quarter": "2024Q4",
+      "ecosystem": "pypi",
+      "signal": "signed_claim",
+      "n": 474,
+      "t": 59,
+      "f": 415,
+      "u": 0,
+      "pct": 0.12447257383966245,
+      "pctKnown": 0.12447257383966245,
+      "lo": 0.0977388934868949,
+      "hi": 0.15724412779917463
+    },
+    {
+      "quarter": "2024Q4",
+      "ecosystem": "pypi",
+      "signal": "source_named",
+      "n": 474,
+      "t": 59,
+      "f": 415,
+      "u": 0,
+      "pct": 0.12447257383966245,
+      "pctKnown": 0.12447257383966245,
+      "lo": 0.0977388934868949,
+      "hi": 0.15724412779917463
     },
     {
       "quarter": "2024Q4",
@@ -2855,13 +4398,65 @@
       "ecosystem": "npm",
       "signal": "mfa_enforced",
       "n": 492,
-      "t": 348,
+      "t": 0,
       "f": 0,
-      "u": 144,
-      "pct": 0.7073170731707317,
-      "pctKnown": 1,
-      "lo": 0.6656305711060766,
-      "hi": 0.7457912580815416
+      "u": 492,
+      "pct": 0,
+      "pctKnown": null,
+      "lo": 0,
+      "hi": 0.007747353135744225
+    },
+    {
+      "quarter": "2024Q4",
+      "ecosystem": "npm",
+      "signal": "sigstore_attestation",
+      "n": 492,
+      "t": 42,
+      "f": 450,
+      "u": 0,
+      "pct": 0.08536585365853659,
+      "pctKnown": 0.08536585365853659,
+      "lo": 0.06377452421414313,
+      "hi": 0.11338181741062038
+    },
+    {
+      "quarter": "2024Q4",
+      "ecosystem": "npm",
+      "signal": "pgp_signature",
+      "n": 492,
+      "t": 0,
+      "f": 492,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007747353135744225
+    },
+    {
+      "quarter": "2024Q4",
+      "ecosystem": "npm",
+      "signal": "signed_claim",
+      "n": 492,
+      "t": 42,
+      "f": 450,
+      "u": 0,
+      "pct": 0.08536585365853659,
+      "pctKnown": 0.08536585365853659,
+      "lo": 0.06377452421414313,
+      "hi": 0.11338181741062038
+    },
+    {
+      "quarter": "2024Q4",
+      "ecosystem": "npm",
+      "signal": "source_named",
+      "n": 492,
+      "t": 42,
+      "f": 450,
+      "u": 0,
+      "pct": 0.08536585365853659,
+      "pctKnown": 0.08536585365853659,
+      "lo": 0.06377452421414313,
+      "hi": 0.11338181741062038
     },
     {
       "quarter": "2024Q4",
@@ -2945,6 +4540,58 @@
       "quarter": "2024Q4",
       "ecosystem": "crates",
       "signal": "mfa_enforced",
+      "n": 489,
+      "t": 0,
+      "f": 489,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.0077945124381697765
+    },
+    {
+      "quarter": "2024Q4",
+      "ecosystem": "crates",
+      "signal": "sigstore_attestation",
+      "n": 489,
+      "t": 0,
+      "f": 489,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.0077945124381697765
+    },
+    {
+      "quarter": "2024Q4",
+      "ecosystem": "crates",
+      "signal": "pgp_signature",
+      "n": 489,
+      "t": 0,
+      "f": 489,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.0077945124381697765
+    },
+    {
+      "quarter": "2024Q4",
+      "ecosystem": "crates",
+      "signal": "signed_claim",
+      "n": 489,
+      "t": 0,
+      "f": 489,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.0077945124381697765
+    },
+    {
+      "quarter": "2024Q4",
+      "ecosystem": "crates",
+      "signal": "source_named",
       "n": 489,
       "t": 0,
       "f": 489,
@@ -3047,6 +4694,58 @@
     },
     {
       "quarter": "2024Q4",
+      "ecosystem": "rubygems",
+      "signal": "sigstore_attestation",
+      "n": 500,
+      "t": 15,
+      "f": 485,
+      "u": 0,
+      "pct": 0.03,
+      "pctKnown": 0.03,
+      "lo": 0.01826321312753015,
+      "hi": 0.0489036670185298
+    },
+    {
+      "quarter": "2024Q4",
+      "ecosystem": "rubygems",
+      "signal": "pgp_signature",
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2024Q4",
+      "ecosystem": "rubygems",
+      "signal": "signed_claim",
+      "n": 500,
+      "t": 15,
+      "f": 0,
+      "u": 485,
+      "pct": 0.03,
+      "pctKnown": 1,
+      "lo": 0.01826321312753015,
+      "hi": 0.0489036670185298
+    },
+    {
+      "quarter": "2024Q4",
+      "ecosystem": "rubygems",
+      "signal": "source_named",
+      "n": 500,
+      "t": 15,
+      "f": 0,
+      "u": 485,
+      "pct": 0.03,
+      "pctKnown": 1,
+      "lo": 0.01826321312753015,
+      "hi": 0.0489036670185298
+    },
+    {
+      "quarter": "2024Q4",
       "ecosystem": "go",
       "signal": "identity_publish",
       "n": 485,
@@ -3138,6 +4837,58 @@
     },
     {
       "quarter": "2024Q4",
+      "ecosystem": "go",
+      "signal": "sigstore_attestation",
+      "n": 485,
+      "t": 0,
+      "f": 485,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007858291909379173
+    },
+    {
+      "quarter": "2024Q4",
+      "ecosystem": "go",
+      "signal": "pgp_signature",
+      "n": 485,
+      "t": 0,
+      "f": 485,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007858291909379173
+    },
+    {
+      "quarter": "2024Q4",
+      "ecosystem": "go",
+      "signal": "signed_claim",
+      "n": 485,
+      "t": 0,
+      "f": 485,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007858291909379173
+    },
+    {
+      "quarter": "2024Q4",
+      "ecosystem": "go",
+      "signal": "source_named",
+      "n": 485,
+      "t": 0,
+      "f": 485,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007858291909379173
+    },
+    {
+      "quarter": "2024Q4",
       "ecosystem": "maven",
       "signal": "identity_publish",
       "n": 500,
@@ -3154,13 +4905,13 @@
       "ecosystem": "maven",
       "signal": "artifact_signature",
       "n": 500,
-      "t": 474,
-      "f": 26,
+      "t": 477,
+      "f": 23,
       "u": 0,
-      "pct": 0.948,
-      "pctKnown": 0.948,
-      "lo": 0.9248988558499484,
-      "hi": 0.964269734989552
+      "pct": 0.954,
+      "pctKnown": 0.954,
+      "lo": 0.9319222070267744,
+      "hi": 0.969154891725755
     },
     {
       "quarter": "2024Q4",
@@ -3218,6 +4969,58 @@
       "quarter": "2024Q4",
       "ecosystem": "maven",
       "signal": "mfa_enforced",
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2024Q4",
+      "ecosystem": "maven",
+      "signal": "sigstore_attestation",
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2024Q4",
+      "ecosystem": "maven",
+      "signal": "pgp_signature",
+      "n": 500,
+      "t": 477,
+      "f": 23,
+      "u": 0,
+      "pct": 0.954,
+      "pctKnown": 0.954,
+      "lo": 0.9319222070267744,
+      "hi": 0.969154891725755
+    },
+    {
+      "quarter": "2024Q4",
+      "ecosystem": "maven",
+      "signal": "signed_claim",
+      "n": 500,
+      "t": 477,
+      "f": 23,
+      "u": 0,
+      "pct": 0.954,
+      "pctKnown": 0.954,
+      "lo": 0.9319222070267744,
+      "hi": 0.969154891725755
+    },
+    {
+      "quarter": "2024Q4",
+      "ecosystem": "maven",
+      "signal": "source_named",
       "n": 500,
       "t": 0,
       "f": 500,
@@ -3319,6 +5122,58 @@
       "hi": 0.007989034244745378
     },
     {
+      "quarter": "2024Q4",
+      "ecosystem": "packagist",
+      "signal": "sigstore_attestation",
+      "n": 477,
+      "t": 0,
+      "f": 477,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007989034244745378
+    },
+    {
+      "quarter": "2024Q4",
+      "ecosystem": "packagist",
+      "signal": "pgp_signature",
+      "n": 477,
+      "t": 0,
+      "f": 477,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007989034244745378
+    },
+    {
+      "quarter": "2024Q4",
+      "ecosystem": "packagist",
+      "signal": "signed_claim",
+      "n": 477,
+      "t": 0,
+      "f": 477,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007989034244745378
+    },
+    {
+      "quarter": "2024Q4",
+      "ecosystem": "packagist",
+      "signal": "source_named",
+      "n": 477,
+      "t": 0,
+      "f": 477,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007989034244745378
+    },
+    {
       "quarter": "2025Q1",
       "ecosystem": "pypi",
       "signal": "identity_publish",
@@ -3401,13 +5256,65 @@
       "ecosystem": "pypi",
       "signal": "mfa_enforced",
       "n": 479,
-      "t": 415,
+      "t": 0,
       "f": 0,
-      "u": 64,
-      "pct": 0.8663883089770354,
-      "pctKnown": 1,
-      "lo": 0.8329860720051223,
-      "hi": 0.8939606173144694
+      "u": 479,
+      "pct": 0,
+      "pctKnown": null,
+      "lo": 0,
+      "hi": 0.007955942495485669
+    },
+    {
+      "quarter": "2025Q1",
+      "ecosystem": "pypi",
+      "signal": "sigstore_attestation",
+      "n": 479,
+      "t": 91,
+      "f": 388,
+      "u": 0,
+      "pct": 0.18997912317327767,
+      "pctKnown": 0.18997912317327767,
+      "lo": 0.15736857012196012,
+      "hi": 0.22752269276146206
+    },
+    {
+      "quarter": "2025Q1",
+      "ecosystem": "pypi",
+      "signal": "pgp_signature",
+      "n": 479,
+      "t": 0,
+      "f": 479,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007955942495485669
+    },
+    {
+      "quarter": "2025Q1",
+      "ecosystem": "pypi",
+      "signal": "signed_claim",
+      "n": 479,
+      "t": 91,
+      "f": 388,
+      "u": 0,
+      "pct": 0.18997912317327767,
+      "pctKnown": 0.18997912317327767,
+      "lo": 0.15736857012196012,
+      "hi": 0.22752269276146206
+    },
+    {
+      "quarter": "2025Q1",
+      "ecosystem": "pypi",
+      "signal": "source_named",
+      "n": 479,
+      "t": 91,
+      "f": 388,
+      "u": 0,
+      "pct": 0.18997912317327767,
+      "pctKnown": 0.18997912317327767,
+      "lo": 0.15736857012196012,
+      "hi": 0.22752269276146206
     },
     {
       "quarter": "2025Q1",
@@ -3492,13 +5399,65 @@
       "ecosystem": "npm",
       "signal": "mfa_enforced",
       "n": 495,
-      "t": 358,
+      "t": 0,
       "f": 0,
-      "u": 137,
-      "pct": 0.7232323232323232,
-      "pctKnown": 1,
-      "lo": 0.6822144611321123,
-      "hi": 0.7608120677687044
+      "u": 495,
+      "pct": 0,
+      "pctKnown": null,
+      "lo": 0,
+      "hi": 0.007700761059256928
+    },
+    {
+      "quarter": "2025Q1",
+      "ecosystem": "npm",
+      "signal": "sigstore_attestation",
+      "n": 495,
+      "t": 44,
+      "f": 451,
+      "u": 0,
+      "pct": 0.08888888888888889,
+      "pctKnown": 0.08888888888888889,
+      "lo": 0.06688157124022907,
+      "hi": 0.11722794340849331
+    },
+    {
+      "quarter": "2025Q1",
+      "ecosystem": "npm",
+      "signal": "pgp_signature",
+      "n": 495,
+      "t": 0,
+      "f": 495,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007700761059256928
+    },
+    {
+      "quarter": "2025Q1",
+      "ecosystem": "npm",
+      "signal": "signed_claim",
+      "n": 495,
+      "t": 44,
+      "f": 451,
+      "u": 0,
+      "pct": 0.08888888888888889,
+      "pctKnown": 0.08888888888888889,
+      "lo": 0.06688157124022907,
+      "hi": 0.11722794340849331
+    },
+    {
+      "quarter": "2025Q1",
+      "ecosystem": "npm",
+      "signal": "source_named",
+      "n": 495,
+      "t": 44,
+      "f": 451,
+      "u": 0,
+      "pct": 0.08888888888888889,
+      "pctKnown": 0.08888888888888889,
+      "lo": 0.06688157124022907,
+      "hi": 0.11722794340849331
     },
     {
       "quarter": "2025Q1",
@@ -3582,6 +5541,58 @@
       "quarter": "2025Q1",
       "ecosystem": "crates",
       "signal": "mfa_enforced",
+      "n": 489,
+      "t": 0,
+      "f": 489,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.0077945124381697765
+    },
+    {
+      "quarter": "2025Q1",
+      "ecosystem": "crates",
+      "signal": "sigstore_attestation",
+      "n": 489,
+      "t": 0,
+      "f": 489,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.0077945124381697765
+    },
+    {
+      "quarter": "2025Q1",
+      "ecosystem": "crates",
+      "signal": "pgp_signature",
+      "n": 489,
+      "t": 0,
+      "f": 489,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.0077945124381697765
+    },
+    {
+      "quarter": "2025Q1",
+      "ecosystem": "crates",
+      "signal": "signed_claim",
+      "n": 489,
+      "t": 0,
+      "f": 489,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.0077945124381697765
+    },
+    {
+      "quarter": "2025Q1",
+      "ecosystem": "crates",
+      "signal": "source_named",
       "n": 489,
       "t": 0,
       "f": 489,
@@ -3684,6 +5695,58 @@
     },
     {
       "quarter": "2025Q1",
+      "ecosystem": "rubygems",
+      "signal": "sigstore_attestation",
+      "n": 500,
+      "t": 19,
+      "f": 481,
+      "u": 0,
+      "pct": 0.038,
+      "pctKnown": 0.038,
+      "lo": 0.024460117971724295,
+      "hi": 0.05858477272504103
+    },
+    {
+      "quarter": "2025Q1",
+      "ecosystem": "rubygems",
+      "signal": "pgp_signature",
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2025Q1",
+      "ecosystem": "rubygems",
+      "signal": "signed_claim",
+      "n": 500,
+      "t": 19,
+      "f": 0,
+      "u": 481,
+      "pct": 0.038,
+      "pctKnown": 1,
+      "lo": 0.024460117971724295,
+      "hi": 0.05858477272504103
+    },
+    {
+      "quarter": "2025Q1",
+      "ecosystem": "rubygems",
+      "signal": "source_named",
+      "n": 500,
+      "t": 19,
+      "f": 0,
+      "u": 481,
+      "pct": 0.038,
+      "pctKnown": 1,
+      "lo": 0.024460117971724295,
+      "hi": 0.05858477272504103
+    },
+    {
+      "quarter": "2025Q1",
       "ecosystem": "go",
       "signal": "identity_publish",
       "n": 485,
@@ -3775,6 +5838,58 @@
     },
     {
       "quarter": "2025Q1",
+      "ecosystem": "go",
+      "signal": "sigstore_attestation",
+      "n": 485,
+      "t": 0,
+      "f": 485,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007858291909379173
+    },
+    {
+      "quarter": "2025Q1",
+      "ecosystem": "go",
+      "signal": "pgp_signature",
+      "n": 485,
+      "t": 0,
+      "f": 485,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007858291909379173
+    },
+    {
+      "quarter": "2025Q1",
+      "ecosystem": "go",
+      "signal": "signed_claim",
+      "n": 485,
+      "t": 0,
+      "f": 485,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007858291909379173
+    },
+    {
+      "quarter": "2025Q1",
+      "ecosystem": "go",
+      "signal": "source_named",
+      "n": 485,
+      "t": 0,
+      "f": 485,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007858291909379173
+    },
+    {
+      "quarter": "2025Q1",
       "ecosystem": "maven",
       "signal": "identity_publish",
       "n": 500,
@@ -3791,13 +5906,13 @@
       "ecosystem": "maven",
       "signal": "artifact_signature",
       "n": 500,
-      "t": 474,
-      "f": 26,
+      "t": 477,
+      "f": 23,
       "u": 0,
-      "pct": 0.948,
-      "pctKnown": 0.948,
-      "lo": 0.9248988558499484,
-      "hi": 0.964269734989552
+      "pct": 0.954,
+      "pctKnown": 0.954,
+      "lo": 0.9319222070267744,
+      "hi": 0.969154891725755
     },
     {
       "quarter": "2025Q1",
@@ -3863,6 +5978,58 @@
       "pctKnown": 0,
       "lo": 0,
       "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2025Q1",
+      "ecosystem": "maven",
+      "signal": "sigstore_attestation",
+      "n": 500,
+      "t": 1,
+      "f": 499,
+      "u": 0,
+      "pct": 0.002,
+      "pctKnown": 0.002,
+      "lo": 0.0003531363906594037,
+      "hi": 0.011240706827931778
+    },
+    {
+      "quarter": "2025Q1",
+      "ecosystem": "maven",
+      "signal": "pgp_signature",
+      "n": 500,
+      "t": 477,
+      "f": 23,
+      "u": 0,
+      "pct": 0.954,
+      "pctKnown": 0.954,
+      "lo": 0.9319222070267744,
+      "hi": 0.969154891725755
+    },
+    {
+      "quarter": "2025Q1",
+      "ecosystem": "maven",
+      "signal": "signed_claim",
+      "n": 500,
+      "t": 477,
+      "f": 23,
+      "u": 0,
+      "pct": 0.954,
+      "pctKnown": 0.954,
+      "lo": 0.9319222070267744,
+      "hi": 0.969154891725755
+    },
+    {
+      "quarter": "2025Q1",
+      "ecosystem": "maven",
+      "signal": "source_named",
+      "n": 500,
+      "t": 1,
+      "f": 499,
+      "u": 0,
+      "pct": 0.002,
+      "pctKnown": 0.002,
+      "lo": 0.0003531363906594037,
+      "hi": 0.011240706827931778
     },
     {
       "quarter": "2025Q1",
@@ -3956,6 +6123,58 @@
       "hi": 0.007955942495485669
     },
     {
+      "quarter": "2025Q1",
+      "ecosystem": "packagist",
+      "signal": "sigstore_attestation",
+      "n": 479,
+      "t": 0,
+      "f": 479,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007955942495485669
+    },
+    {
+      "quarter": "2025Q1",
+      "ecosystem": "packagist",
+      "signal": "pgp_signature",
+      "n": 479,
+      "t": 0,
+      "f": 479,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007955942495485669
+    },
+    {
+      "quarter": "2025Q1",
+      "ecosystem": "packagist",
+      "signal": "signed_claim",
+      "n": 479,
+      "t": 0,
+      "f": 479,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007955942495485669
+    },
+    {
+      "quarter": "2025Q1",
+      "ecosystem": "packagist",
+      "signal": "source_named",
+      "n": 479,
+      "t": 0,
+      "f": 479,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007955942495485669
+    },
+    {
       "quarter": "2025Q2",
       "ecosystem": "pypi",
       "signal": "identity_publish",
@@ -4038,13 +6257,65 @@
       "ecosystem": "pypi",
       "signal": "mfa_enforced",
       "n": 481,
-      "t": 428,
+      "t": 0,
       "f": 0,
-      "u": 53,
-      "pct": 0.8898128898128899,
-      "pctKnown": 1,
-      "lo": 0.8586820834624376,
-      "hi": 0.9147666246271309
+      "u": 481,
+      "pct": 0,
+      "pctKnown": null,
+      "lo": 0,
+      "hi": 0.007923123757113574
+    },
+    {
+      "quarter": "2025Q2",
+      "ecosystem": "pypi",
+      "signal": "sigstore_attestation",
+      "n": 481,
+      "t": 113,
+      "f": 368,
+      "u": 0,
+      "pct": 0.23492723492723494,
+      "pctKnown": 0.23492723492723494,
+      "lo": 0.19923213755024965,
+      "hi": 0.2748227409488438
+    },
+    {
+      "quarter": "2025Q2",
+      "ecosystem": "pypi",
+      "signal": "pgp_signature",
+      "n": 481,
+      "t": 0,
+      "f": 481,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007923123757113574
+    },
+    {
+      "quarter": "2025Q2",
+      "ecosystem": "pypi",
+      "signal": "signed_claim",
+      "n": 481,
+      "t": 113,
+      "f": 368,
+      "u": 0,
+      "pct": 0.23492723492723494,
+      "pctKnown": 0.23492723492723494,
+      "lo": 0.19923213755024965,
+      "hi": 0.2748227409488438
+    },
+    {
+      "quarter": "2025Q2",
+      "ecosystem": "pypi",
+      "signal": "source_named",
+      "n": 481,
+      "t": 113,
+      "f": 368,
+      "u": 0,
+      "pct": 0.23492723492723494,
+      "pctKnown": 0.23492723492723494,
+      "lo": 0.19923213755024965,
+      "hi": 0.2748227409488438
     },
     {
       "quarter": "2025Q2",
@@ -4129,13 +6400,65 @@
       "ecosystem": "npm",
       "signal": "mfa_enforced",
       "n": 498,
-      "t": 365,
+      "t": 0,
       "f": 0,
-      "u": 133,
-      "pct": 0.7329317269076305,
-      "pctKnown": 1,
-      "lo": 0.6923990302318046,
-      "hi": 0.7698983664742667
+      "u": 498,
+      "pct": 0,
+      "pctKnown": null,
+      "lo": 0,
+      "hi": 0.00765472603610585
+    },
+    {
+      "quarter": "2025Q2",
+      "ecosystem": "npm",
+      "signal": "sigstore_attestation",
+      "n": 498,
+      "t": 50,
+      "f": 448,
+      "u": 0,
+      "pct": 0.10040160642570281,
+      "pctKnown": 0.10040160642570281,
+      "lo": 0.076988932043669,
+      "hi": 0.12993191326229514
+    },
+    {
+      "quarter": "2025Q2",
+      "ecosystem": "npm",
+      "signal": "pgp_signature",
+      "n": 498,
+      "t": 0,
+      "f": 498,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.00765472603610585
+    },
+    {
+      "quarter": "2025Q2",
+      "ecosystem": "npm",
+      "signal": "signed_claim",
+      "n": 498,
+      "t": 50,
+      "f": 448,
+      "u": 0,
+      "pct": 0.10040160642570281,
+      "pctKnown": 0.10040160642570281,
+      "lo": 0.076988932043669,
+      "hi": 0.12993191326229514
+    },
+    {
+      "quarter": "2025Q2",
+      "ecosystem": "npm",
+      "signal": "source_named",
+      "n": 498,
+      "t": 50,
+      "f": 448,
+      "u": 0,
+      "pct": 0.10040160642570281,
+      "pctKnown": 0.10040160642570281,
+      "lo": 0.076988932043669,
+      "hi": 0.12993191326229514
     },
     {
       "quarter": "2025Q2",
@@ -4219,6 +6542,58 @@
       "quarter": "2025Q2",
       "ecosystem": "crates",
       "signal": "mfa_enforced",
+      "n": 492,
+      "t": 0,
+      "f": 492,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007747353135744225
+    },
+    {
+      "quarter": "2025Q2",
+      "ecosystem": "crates",
+      "signal": "sigstore_attestation",
+      "n": 492,
+      "t": 0,
+      "f": 492,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007747353135744225
+    },
+    {
+      "quarter": "2025Q2",
+      "ecosystem": "crates",
+      "signal": "pgp_signature",
+      "n": 492,
+      "t": 0,
+      "f": 492,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007747353135744225
+    },
+    {
+      "quarter": "2025Q2",
+      "ecosystem": "crates",
+      "signal": "signed_claim",
+      "n": 492,
+      "t": 0,
+      "f": 492,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007747353135744225
+    },
+    {
+      "quarter": "2025Q2",
+      "ecosystem": "crates",
+      "signal": "source_named",
       "n": 492,
       "t": 0,
       "f": 492,
@@ -4321,6 +6696,58 @@
     },
     {
       "quarter": "2025Q2",
+      "ecosystem": "rubygems",
+      "signal": "sigstore_attestation",
+      "n": 500,
+      "t": 35,
+      "f": 465,
+      "u": 0,
+      "pct": 0.07,
+      "pctKnown": 0.07,
+      "lo": 0.05075974281633724,
+      "hi": 0.09579719008324955
+    },
+    {
+      "quarter": "2025Q2",
+      "ecosystem": "rubygems",
+      "signal": "pgp_signature",
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2025Q2",
+      "ecosystem": "rubygems",
+      "signal": "signed_claim",
+      "n": 500,
+      "t": 35,
+      "f": 0,
+      "u": 465,
+      "pct": 0.07,
+      "pctKnown": 1,
+      "lo": 0.05075974281633724,
+      "hi": 0.09579719008324955
+    },
+    {
+      "quarter": "2025Q2",
+      "ecosystem": "rubygems",
+      "signal": "source_named",
+      "n": 500,
+      "t": 35,
+      "f": 0,
+      "u": 465,
+      "pct": 0.07,
+      "pctKnown": 1,
+      "lo": 0.05075974281633724,
+      "hi": 0.09579719008324955
+    },
+    {
+      "quarter": "2025Q2",
       "ecosystem": "go",
       "signal": "identity_publish",
       "n": 486,
@@ -4412,6 +6839,58 @@
     },
     {
       "quarter": "2025Q2",
+      "ecosystem": "go",
+      "signal": "sigstore_attestation",
+      "n": 486,
+      "t": 0,
+      "f": 486,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.00784224938834119
+    },
+    {
+      "quarter": "2025Q2",
+      "ecosystem": "go",
+      "signal": "pgp_signature",
+      "n": 486,
+      "t": 0,
+      "f": 486,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.00784224938834119
+    },
+    {
+      "quarter": "2025Q2",
+      "ecosystem": "go",
+      "signal": "signed_claim",
+      "n": 486,
+      "t": 0,
+      "f": 486,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.00784224938834119
+    },
+    {
+      "quarter": "2025Q2",
+      "ecosystem": "go",
+      "signal": "source_named",
+      "n": 486,
+      "t": 0,
+      "f": 486,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.00784224938834119
+    },
+    {
+      "quarter": "2025Q2",
       "ecosystem": "maven",
       "signal": "identity_publish",
       "n": 500,
@@ -4428,13 +6907,13 @@
       "ecosystem": "maven",
       "signal": "artifact_signature",
       "n": 500,
-      "t": 475,
-      "f": 25,
+      "t": 478,
+      "f": 22,
       "u": 0,
-      "pct": 0.95,
-      "pctKnown": 0.95,
-      "lo": 0.9272318386186077,
-      "hi": 0.965906254858569
+      "pct": 0.956,
+      "pctKnown": 0.956,
+      "lo": 0.9342805569252562,
+      "hi": 0.9707660444649494
     },
     {
       "quarter": "2025Q2",
@@ -4500,6 +6979,58 @@
       "pctKnown": 0,
       "lo": 0,
       "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2025Q2",
+      "ecosystem": "maven",
+      "signal": "sigstore_attestation",
+      "n": 500,
+      "t": 1,
+      "f": 499,
+      "u": 0,
+      "pct": 0.002,
+      "pctKnown": 0.002,
+      "lo": 0.0003531363906594037,
+      "hi": 0.011240706827931778
+    },
+    {
+      "quarter": "2025Q2",
+      "ecosystem": "maven",
+      "signal": "pgp_signature",
+      "n": 500,
+      "t": 478,
+      "f": 22,
+      "u": 0,
+      "pct": 0.956,
+      "pctKnown": 0.956,
+      "lo": 0.9342805569252562,
+      "hi": 0.9707660444649494
+    },
+    {
+      "quarter": "2025Q2",
+      "ecosystem": "maven",
+      "signal": "signed_claim",
+      "n": 500,
+      "t": 478,
+      "f": 22,
+      "u": 0,
+      "pct": 0.956,
+      "pctKnown": 0.956,
+      "lo": 0.9342805569252562,
+      "hi": 0.9707660444649494
+    },
+    {
+      "quarter": "2025Q2",
+      "ecosystem": "maven",
+      "signal": "source_named",
+      "n": 500,
+      "t": 1,
+      "f": 499,
+      "u": 0,
+      "pct": 0.002,
+      "pctKnown": 0.002,
+      "lo": 0.0003531363906594037,
+      "hi": 0.011240706827931778
     },
     {
       "quarter": "2025Q2",
@@ -4593,6 +7124,58 @@
       "hi": 0.007906815713383922
     },
     {
+      "quarter": "2025Q2",
+      "ecosystem": "packagist",
+      "signal": "sigstore_attestation",
+      "n": 482,
+      "t": 0,
+      "f": 482,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007906815713383922
+    },
+    {
+      "quarter": "2025Q2",
+      "ecosystem": "packagist",
+      "signal": "pgp_signature",
+      "n": 482,
+      "t": 0,
+      "f": 482,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007906815713383922
+    },
+    {
+      "quarter": "2025Q2",
+      "ecosystem": "packagist",
+      "signal": "signed_claim",
+      "n": 482,
+      "t": 0,
+      "f": 482,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007906815713383922
+    },
+    {
+      "quarter": "2025Q2",
+      "ecosystem": "packagist",
+      "signal": "source_named",
+      "n": 482,
+      "t": 0,
+      "f": 482,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007906815713383922
+    },
+    {
       "quarter": "2025Q3",
       "ecosystem": "pypi",
       "signal": "identity_publish",
@@ -4675,13 +7258,65 @@
       "ecosystem": "pypi",
       "signal": "mfa_enforced",
       "n": 484,
-      "t": 436,
+      "t": 0,
       "f": 0,
-      "u": 48,
-      "pct": 0.9008264462809917,
-      "pctKnown": 1,
-      "lo": 0.870959760026985,
-      "hi": 0.924380596837621
+      "u": 484,
+      "pct": 0,
+      "pctKnown": null,
+      "lo": 0,
+      "hi": 0.007874400199821318
+    },
+    {
+      "quarter": "2025Q3",
+      "ecosystem": "pypi",
+      "signal": "sigstore_attestation",
+      "n": 484,
+      "t": 130,
+      "f": 354,
+      "u": 0,
+      "pct": 0.26859504132231404,
+      "pctKnown": 0.26859504132231404,
+      "lo": 0.23104387554956907,
+      "hi": 0.30979055760076146
+    },
+    {
+      "quarter": "2025Q3",
+      "ecosystem": "pypi",
+      "signal": "pgp_signature",
+      "n": 484,
+      "t": 0,
+      "f": 484,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007874400199821318
+    },
+    {
+      "quarter": "2025Q3",
+      "ecosystem": "pypi",
+      "signal": "signed_claim",
+      "n": 484,
+      "t": 130,
+      "f": 354,
+      "u": 0,
+      "pct": 0.26859504132231404,
+      "pctKnown": 0.26859504132231404,
+      "lo": 0.23104387554956907,
+      "hi": 0.30979055760076146
+    },
+    {
+      "quarter": "2025Q3",
+      "ecosystem": "pypi",
+      "signal": "source_named",
+      "n": 484,
+      "t": 130,
+      "f": 354,
+      "u": 0,
+      "pct": 0.26859504132231404,
+      "pctKnown": 0.26859504132231404,
+      "lo": 0.23104387554956907,
+      "hi": 0.30979055760076146
     },
     {
       "quarter": "2025Q3",
@@ -4766,13 +7401,65 @@
       "ecosystem": "npm",
       "signal": "mfa_enforced",
       "n": 499,
-      "t": 376,
+      "t": 0,
       "f": 0,
-      "u": 123,
-      "pct": 0.7535070140280561,
-      "pctKnown": 1,
-      "lo": 0.7138520798789526,
-      "hi": 0.7892886129407396
+      "u": 499,
+      "pct": 0,
+      "pctKnown": null,
+      "lo": 0,
+      "hi": 0.0076395030947574265
+    },
+    {
+      "quarter": "2025Q3",
+      "ecosystem": "npm",
+      "signal": "sigstore_attestation",
+      "n": 499,
+      "t": 64,
+      "f": 435,
+      "u": 0,
+      "pct": 0.1282565130260521,
+      "pctKnown": 0.1282565130260521,
+      "lo": 0.10173297676896514,
+      "hi": 0.16045992032152584
+    },
+    {
+      "quarter": "2025Q3",
+      "ecosystem": "npm",
+      "signal": "pgp_signature",
+      "n": 499,
+      "t": 0,
+      "f": 499,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.0076395030947574265
+    },
+    {
+      "quarter": "2025Q3",
+      "ecosystem": "npm",
+      "signal": "signed_claim",
+      "n": 499,
+      "t": 64,
+      "f": 435,
+      "u": 0,
+      "pct": 0.1282565130260521,
+      "pctKnown": 0.1282565130260521,
+      "lo": 0.10173297676896514,
+      "hi": 0.16045992032152584
+    },
+    {
+      "quarter": "2025Q3",
+      "ecosystem": "npm",
+      "signal": "source_named",
+      "n": 499,
+      "t": 64,
+      "f": 435,
+      "u": 0,
+      "pct": 0.1282565130260521,
+      "pctKnown": 0.1282565130260521,
+      "lo": 0.10173297676896514,
+      "hi": 0.16045992032152584
     },
     {
       "quarter": "2025Q3",
@@ -4856,6 +7543,58 @@
       "quarter": "2025Q3",
       "ecosystem": "crates",
       "signal": "mfa_enforced",
+      "n": 497,
+      "t": 0,
+      "f": 497,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007670009766916005
+    },
+    {
+      "quarter": "2025Q3",
+      "ecosystem": "crates",
+      "signal": "sigstore_attestation",
+      "n": 497,
+      "t": 0,
+      "f": 497,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007670009766916005
+    },
+    {
+      "quarter": "2025Q3",
+      "ecosystem": "crates",
+      "signal": "pgp_signature",
+      "n": 497,
+      "t": 0,
+      "f": 497,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007670009766916005
+    },
+    {
+      "quarter": "2025Q3",
+      "ecosystem": "crates",
+      "signal": "signed_claim",
+      "n": 497,
+      "t": 0,
+      "f": 497,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007670009766916005
+    },
+    {
+      "quarter": "2025Q3",
+      "ecosystem": "crates",
+      "signal": "source_named",
       "n": 497,
       "t": 0,
       "f": 497,
@@ -4958,6 +7697,58 @@
     },
     {
       "quarter": "2025Q3",
+      "ecosystem": "rubygems",
+      "signal": "sigstore_attestation",
+      "n": 500,
+      "t": 51,
+      "f": 449,
+      "u": 0,
+      "pct": 0.102,
+      "pctKnown": 0.102,
+      "lo": 0.07843435193974738,
+      "hi": 0.13163462316266084
+    },
+    {
+      "quarter": "2025Q3",
+      "ecosystem": "rubygems",
+      "signal": "pgp_signature",
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2025Q3",
+      "ecosystem": "rubygems",
+      "signal": "signed_claim",
+      "n": 500,
+      "t": 51,
+      "f": 0,
+      "u": 449,
+      "pct": 0.102,
+      "pctKnown": 1,
+      "lo": 0.07843435193974738,
+      "hi": 0.13163462316266084
+    },
+    {
+      "quarter": "2025Q3",
+      "ecosystem": "rubygems",
+      "signal": "source_named",
+      "n": 500,
+      "t": 51,
+      "f": 0,
+      "u": 449,
+      "pct": 0.102,
+      "pctKnown": 1,
+      "lo": 0.07843435193974738,
+      "hi": 0.13163462316266084
+    },
+    {
+      "quarter": "2025Q3",
       "ecosystem": "go",
       "signal": "identity_publish",
       "n": 486,
@@ -5049,6 +7840,58 @@
     },
     {
       "quarter": "2025Q3",
+      "ecosystem": "go",
+      "signal": "sigstore_attestation",
+      "n": 486,
+      "t": 0,
+      "f": 486,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.00784224938834119
+    },
+    {
+      "quarter": "2025Q3",
+      "ecosystem": "go",
+      "signal": "pgp_signature",
+      "n": 486,
+      "t": 0,
+      "f": 486,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.00784224938834119
+    },
+    {
+      "quarter": "2025Q3",
+      "ecosystem": "go",
+      "signal": "signed_claim",
+      "n": 486,
+      "t": 0,
+      "f": 486,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.00784224938834119
+    },
+    {
+      "quarter": "2025Q3",
+      "ecosystem": "go",
+      "signal": "source_named",
+      "n": 486,
+      "t": 0,
+      "f": 486,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.00784224938834119
+    },
+    {
+      "quarter": "2025Q3",
       "ecosystem": "maven",
       "signal": "identity_publish",
       "n": 500,
@@ -5065,13 +7908,13 @@
       "ecosystem": "maven",
       "signal": "artifact_signature",
       "n": 500,
-      "t": 476,
-      "f": 24,
+      "t": 479,
+      "f": 21,
       "u": 0,
-      "pct": 0.952,
-      "pctKnown": 0.952,
-      "lo": 0.9295728029566821,
-      "hi": 0.9675347931581708
+      "pct": 0.958,
+      "pctKnown": 0.958,
+      "lo": 0.936648414045857,
+      "hi": 0.9723676899820252
     },
     {
       "quarter": "2025Q3",
@@ -5137,6 +7980,58 @@
       "pctKnown": 0,
       "lo": 0,
       "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2025Q3",
+      "ecosystem": "maven",
+      "signal": "sigstore_attestation",
+      "n": 500,
+      "t": 1,
+      "f": 499,
+      "u": 0,
+      "pct": 0.002,
+      "pctKnown": 0.002,
+      "lo": 0.0003531363906594037,
+      "hi": 0.011240706827931778
+    },
+    {
+      "quarter": "2025Q3",
+      "ecosystem": "maven",
+      "signal": "pgp_signature",
+      "n": 500,
+      "t": 479,
+      "f": 21,
+      "u": 0,
+      "pct": 0.958,
+      "pctKnown": 0.958,
+      "lo": 0.936648414045857,
+      "hi": 0.9723676899820252
+    },
+    {
+      "quarter": "2025Q3",
+      "ecosystem": "maven",
+      "signal": "signed_claim",
+      "n": 500,
+      "t": 479,
+      "f": 21,
+      "u": 0,
+      "pct": 0.958,
+      "pctKnown": 0.958,
+      "lo": 0.936648414045857,
+      "hi": 0.9723676899820252
+    },
+    {
+      "quarter": "2025Q3",
+      "ecosystem": "maven",
+      "signal": "source_named",
+      "n": 500,
+      "t": 1,
+      "f": 499,
+      "u": 0,
+      "pct": 0.002,
+      "pctKnown": 0.002,
+      "lo": 0.0003531363906594037,
+      "hi": 0.011240706827931778
     },
     {
       "quarter": "2025Q3",
@@ -5230,6 +8125,58 @@
       "hi": 0.00784224938834119
     },
     {
+      "quarter": "2025Q3",
+      "ecosystem": "packagist",
+      "signal": "sigstore_attestation",
+      "n": 486,
+      "t": 0,
+      "f": 486,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.00784224938834119
+    },
+    {
+      "quarter": "2025Q3",
+      "ecosystem": "packagist",
+      "signal": "pgp_signature",
+      "n": 486,
+      "t": 0,
+      "f": 486,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.00784224938834119
+    },
+    {
+      "quarter": "2025Q3",
+      "ecosystem": "packagist",
+      "signal": "signed_claim",
+      "n": 486,
+      "t": 0,
+      "f": 486,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.00784224938834119
+    },
+    {
+      "quarter": "2025Q3",
+      "ecosystem": "packagist",
+      "signal": "source_named",
+      "n": 486,
+      "t": 0,
+      "f": 486,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.00784224938834119
+    },
+    {
       "quarter": "2025Q4",
       "ecosystem": "pypi",
       "signal": "identity_publish",
@@ -5312,13 +8259,65 @@
       "ecosystem": "pypi",
       "signal": "mfa_enforced",
       "n": 485,
-      "t": 444,
+      "t": 0,
       "f": 0,
-      "u": 41,
-      "pct": 0.9154639175257732,
-      "pctKnown": 1,
-      "lo": 0.8873231833430846,
-      "hi": 0.9370749782249981
+      "u": 485,
+      "pct": 0,
+      "pctKnown": null,
+      "lo": 0,
+      "hi": 0.007858291909379173
+    },
+    {
+      "quarter": "2025Q4",
+      "ecosystem": "pypi",
+      "signal": "sigstore_attestation",
+      "n": 485,
+      "t": 157,
+      "f": 328,
+      "u": 0,
+      "pct": 0.3237113402061856,
+      "pctKnown": 0.3237113402061856,
+      "lo": 0.283596372316751,
+      "hi": 0.36659696359356614
+    },
+    {
+      "quarter": "2025Q4",
+      "ecosystem": "pypi",
+      "signal": "pgp_signature",
+      "n": 485,
+      "t": 0,
+      "f": 485,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007858291909379173
+    },
+    {
+      "quarter": "2025Q4",
+      "ecosystem": "pypi",
+      "signal": "signed_claim",
+      "n": 485,
+      "t": 157,
+      "f": 328,
+      "u": 0,
+      "pct": 0.3237113402061856,
+      "pctKnown": 0.3237113402061856,
+      "lo": 0.283596372316751,
+      "hi": 0.36659696359356614
+    },
+    {
+      "quarter": "2025Q4",
+      "ecosystem": "pypi",
+      "signal": "source_named",
+      "n": 485,
+      "t": 154,
+      "f": 331,
+      "u": 0,
+      "pct": 0.31752577319587627,
+      "pctKnown": 0.31752577319587627,
+      "lo": 0.27766839225107354,
+      "hi": 0.3602510256210091
     },
     {
       "quarter": "2025Q4",
@@ -5403,13 +8402,65 @@
       "ecosystem": "npm",
       "signal": "mfa_enforced",
       "n": 499,
-      "t": 380,
+      "t": 0,
       "f": 0,
-      "u": 119,
-      "pct": 0.7615230460921844,
-      "pctKnown": 1,
-      "lo": 0.7222240822358378,
-      "hi": 0.7968261977085876
+      "u": 499,
+      "pct": 0,
+      "pctKnown": null,
+      "lo": 0,
+      "hi": 0.0076395030947574265
+    },
+    {
+      "quarter": "2025Q4",
+      "ecosystem": "npm",
+      "signal": "sigstore_attestation",
+      "n": 499,
+      "t": 79,
+      "f": 420,
+      "u": 0,
+      "pct": 0.15831663326653306,
+      "pctKnown": 0.15831663326653306,
+      "lo": 0.12891448417431436,
+      "hi": 0.19293936463392666
+    },
+    {
+      "quarter": "2025Q4",
+      "ecosystem": "npm",
+      "signal": "pgp_signature",
+      "n": 499,
+      "t": 0,
+      "f": 499,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.0076395030947574265
+    },
+    {
+      "quarter": "2025Q4",
+      "ecosystem": "npm",
+      "signal": "signed_claim",
+      "n": 499,
+      "t": 79,
+      "f": 420,
+      "u": 0,
+      "pct": 0.15831663326653306,
+      "pctKnown": 0.15831663326653306,
+      "lo": 0.12891448417431436,
+      "hi": 0.19293936463392666
+    },
+    {
+      "quarter": "2025Q4",
+      "ecosystem": "npm",
+      "signal": "source_named",
+      "n": 499,
+      "t": 79,
+      "f": 420,
+      "u": 0,
+      "pct": 0.15831663326653306,
+      "pctKnown": 0.15831663326653306,
+      "lo": 0.12891448417431436,
+      "hi": 0.19293936463392666
     },
     {
       "quarter": "2025Q4",
@@ -5493,6 +8544,58 @@
       "quarter": "2025Q4",
       "ecosystem": "crates",
       "signal": "mfa_enforced",
+      "n": 499,
+      "t": 0,
+      "f": 499,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.0076395030947574265
+    },
+    {
+      "quarter": "2025Q4",
+      "ecosystem": "crates",
+      "signal": "sigstore_attestation",
+      "n": 499,
+      "t": 0,
+      "f": 499,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.0076395030947574265
+    },
+    {
+      "quarter": "2025Q4",
+      "ecosystem": "crates",
+      "signal": "pgp_signature",
+      "n": 499,
+      "t": 0,
+      "f": 499,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.0076395030947574265
+    },
+    {
+      "quarter": "2025Q4",
+      "ecosystem": "crates",
+      "signal": "signed_claim",
+      "n": 499,
+      "t": 0,
+      "f": 499,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.0076395030947574265
+    },
+    {
+      "quarter": "2025Q4",
+      "ecosystem": "crates",
+      "signal": "source_named",
       "n": 499,
       "t": 0,
       "f": 499,
@@ -5595,6 +8698,58 @@
     },
     {
       "quarter": "2025Q4",
+      "ecosystem": "rubygems",
+      "signal": "sigstore_attestation",
+      "n": 500,
+      "t": 59,
+      "f": 441,
+      "u": 0,
+      "pct": 0.118,
+      "pctKnown": 0.118,
+      "lo": 0.09259300807308093,
+      "hi": 0.149231988130738
+    },
+    {
+      "quarter": "2025Q4",
+      "ecosystem": "rubygems",
+      "signal": "pgp_signature",
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2025Q4",
+      "ecosystem": "rubygems",
+      "signal": "signed_claim",
+      "n": 500,
+      "t": 59,
+      "f": 0,
+      "u": 441,
+      "pct": 0.118,
+      "pctKnown": 1,
+      "lo": 0.09259300807308093,
+      "hi": 0.149231988130738
+    },
+    {
+      "quarter": "2025Q4",
+      "ecosystem": "rubygems",
+      "signal": "source_named",
+      "n": 500,
+      "t": 59,
+      "f": 0,
+      "u": 441,
+      "pct": 0.118,
+      "pctKnown": 1,
+      "lo": 0.09259300807308093,
+      "hi": 0.149231988130738
+    },
+    {
+      "quarter": "2025Q4",
       "ecosystem": "go",
       "signal": "identity_publish",
       "n": 486,
@@ -5686,6 +8841,58 @@
     },
     {
       "quarter": "2025Q4",
+      "ecosystem": "go",
+      "signal": "sigstore_attestation",
+      "n": 486,
+      "t": 0,
+      "f": 486,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.00784224938834119
+    },
+    {
+      "quarter": "2025Q4",
+      "ecosystem": "go",
+      "signal": "pgp_signature",
+      "n": 486,
+      "t": 0,
+      "f": 486,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.00784224938834119
+    },
+    {
+      "quarter": "2025Q4",
+      "ecosystem": "go",
+      "signal": "signed_claim",
+      "n": 486,
+      "t": 0,
+      "f": 486,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.00784224938834119
+    },
+    {
+      "quarter": "2025Q4",
+      "ecosystem": "go",
+      "signal": "source_named",
+      "n": 486,
+      "t": 0,
+      "f": 486,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.00784224938834119
+    },
+    {
+      "quarter": "2025Q4",
       "ecosystem": "maven",
       "signal": "identity_publish",
       "n": 500,
@@ -5702,13 +8909,13 @@
       "ecosystem": "maven",
       "signal": "artifact_signature",
       "n": 500,
-      "t": 476,
-      "f": 24,
+      "t": 479,
+      "f": 21,
       "u": 0,
-      "pct": 0.952,
-      "pctKnown": 0.952,
-      "lo": 0.9295728029566821,
-      "hi": 0.9675347931581708
+      "pct": 0.958,
+      "pctKnown": 0.958,
+      "lo": 0.936648414045857,
+      "hi": 0.9723676899820252
     },
     {
       "quarter": "2025Q4",
@@ -5774,6 +8981,58 @@
       "pctKnown": 0,
       "lo": 0,
       "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2025Q4",
+      "ecosystem": "maven",
+      "signal": "sigstore_attestation",
+      "n": 500,
+      "t": 1,
+      "f": 499,
+      "u": 0,
+      "pct": 0.002,
+      "pctKnown": 0.002,
+      "lo": 0.0003531363906594037,
+      "hi": 0.011240706827931778
+    },
+    {
+      "quarter": "2025Q4",
+      "ecosystem": "maven",
+      "signal": "pgp_signature",
+      "n": 500,
+      "t": 479,
+      "f": 21,
+      "u": 0,
+      "pct": 0.958,
+      "pctKnown": 0.958,
+      "lo": 0.936648414045857,
+      "hi": 0.9723676899820252
+    },
+    {
+      "quarter": "2025Q4",
+      "ecosystem": "maven",
+      "signal": "signed_claim",
+      "n": 500,
+      "t": 479,
+      "f": 21,
+      "u": 0,
+      "pct": 0.958,
+      "pctKnown": 0.958,
+      "lo": 0.936648414045857,
+      "hi": 0.9723676899820252
+    },
+    {
+      "quarter": "2025Q4",
+      "ecosystem": "maven",
+      "signal": "source_named",
+      "n": 500,
+      "t": 1,
+      "f": 499,
+      "u": 0,
+      "pct": 0.002,
+      "pctKnown": 0.002,
+      "lo": 0.0003531363906594037,
+      "hi": 0.011240706827931778
     },
     {
       "quarter": "2025Q4",
@@ -5867,6 +9126,58 @@
       "hi": 0.007826272234727852
     },
     {
+      "quarter": "2025Q4",
+      "ecosystem": "packagist",
+      "signal": "sigstore_attestation",
+      "n": 487,
+      "t": 0,
+      "f": 487,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007826272234727852
+    },
+    {
+      "quarter": "2025Q4",
+      "ecosystem": "packagist",
+      "signal": "pgp_signature",
+      "n": 487,
+      "t": 0,
+      "f": 487,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007826272234727852
+    },
+    {
+      "quarter": "2025Q4",
+      "ecosystem": "packagist",
+      "signal": "signed_claim",
+      "n": 487,
+      "t": 0,
+      "f": 487,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007826272234727852
+    },
+    {
+      "quarter": "2025Q4",
+      "ecosystem": "packagist",
+      "signal": "source_named",
+      "n": 487,
+      "t": 0,
+      "f": 487,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007826272234727852
+    },
+    {
       "quarter": "2026Q1",
       "ecosystem": "pypi",
       "signal": "identity_publish",
@@ -5949,13 +9260,65 @@
       "ecosystem": "pypi",
       "signal": "mfa_enforced",
       "n": 489,
-      "t": 455,
+      "t": 0,
       "f": 0,
-      "u": 34,
-      "pct": 0.9304703476482618,
-      "pctKnown": 1,
-      "lo": 0.9044098381394279,
-      "hi": 0.9498202441990804
+      "u": 489,
+      "pct": 0,
+      "pctKnown": null,
+      "lo": 0,
+      "hi": 0.0077945124381697765
+    },
+    {
+      "quarter": "2026Q1",
+      "ecosystem": "pypi",
+      "signal": "sigstore_attestation",
+      "n": 489,
+      "t": 182,
+      "f": 307,
+      "u": 0,
+      "pct": 0.3721881390593047,
+      "pctKnown": 0.3721881390593047,
+      "lo": 0.3304960763691642,
+      "hi": 0.4158726640291409
+    },
+    {
+      "quarter": "2026Q1",
+      "ecosystem": "pypi",
+      "signal": "pgp_signature",
+      "n": 489,
+      "t": 0,
+      "f": 489,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.0077945124381697765
+    },
+    {
+      "quarter": "2026Q1",
+      "ecosystem": "pypi",
+      "signal": "signed_claim",
+      "n": 489,
+      "t": 182,
+      "f": 307,
+      "u": 0,
+      "pct": 0.3721881390593047,
+      "pctKnown": 0.3721881390593047,
+      "lo": 0.3304960763691642,
+      "hi": 0.4158726640291409
+    },
+    {
+      "quarter": "2026Q1",
+      "ecosystem": "pypi",
+      "signal": "source_named",
+      "n": 489,
+      "t": 172,
+      "f": 317,
+      "u": 0,
+      "pct": 0.35173824130879344,
+      "pctKnown": 0.35173824130879344,
+      "lo": 0.31072008458657313,
+      "hi": 0.3950676542754608
     },
     {
       "quarter": "2026Q1",
@@ -6040,13 +9403,65 @@
       "ecosystem": "npm",
       "signal": "mfa_enforced",
       "n": 499,
-      "t": 388,
+      "t": 0,
       "f": 0,
-      "u": 111,
-      "pct": 0.7775551102204409,
-      "pctKnown": 1,
-      "lo": 0.7390225227318077,
-      "hi": 0.8118469314620844
+      "u": 499,
+      "pct": 0,
+      "pctKnown": null,
+      "lo": 0,
+      "hi": 0.0076395030947574265
+    },
+    {
+      "quarter": "2026Q1",
+      "ecosystem": "npm",
+      "signal": "sigstore_attestation",
+      "n": 499,
+      "t": 104,
+      "f": 395,
+      "u": 0,
+      "pct": 0.20841683366733466,
+      "pctKnown": 0.20841683366733466,
+      "lo": 0.1750730259363323,
+      "hi": 0.24621574240149216
+    },
+    {
+      "quarter": "2026Q1",
+      "ecosystem": "npm",
+      "signal": "pgp_signature",
+      "n": 499,
+      "t": 0,
+      "f": 499,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.0076395030947574265
+    },
+    {
+      "quarter": "2026Q1",
+      "ecosystem": "npm",
+      "signal": "signed_claim",
+      "n": 499,
+      "t": 104,
+      "f": 395,
+      "u": 0,
+      "pct": 0.20841683366733466,
+      "pctKnown": 0.20841683366733466,
+      "lo": 0.1750730259363323,
+      "hi": 0.24621574240149216
+    },
+    {
+      "quarter": "2026Q1",
+      "ecosystem": "npm",
+      "signal": "source_named",
+      "n": 499,
+      "t": 104,
+      "f": 395,
+      "u": 0,
+      "pct": 0.20841683366733466,
+      "pctKnown": 0.20841683366733466,
+      "lo": 0.1750730259363323,
+      "hi": 0.24621574240149216
     },
     {
       "quarter": "2026Q1",
@@ -6130,6 +9545,58 @@
       "quarter": "2026Q1",
       "ecosystem": "crates",
       "signal": "mfa_enforced",
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2026Q1",
+      "ecosystem": "crates",
+      "signal": "sigstore_attestation",
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2026Q1",
+      "ecosystem": "crates",
+      "signal": "pgp_signature",
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2026Q1",
+      "ecosystem": "crates",
+      "signal": "signed_claim",
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2026Q1",
+      "ecosystem": "crates",
+      "signal": "source_named",
       "n": 500,
       "t": 0,
       "f": 500,
@@ -6232,6 +9699,58 @@
     },
     {
       "quarter": "2026Q1",
+      "ecosystem": "rubygems",
+      "signal": "sigstore_attestation",
+      "n": 500,
+      "t": 62,
+      "f": 438,
+      "u": 0,
+      "pct": 0.124,
+      "pctKnown": 0.124,
+      "lo": 0.09794609095557621,
+      "hi": 0.15578741316127176
+    },
+    {
+      "quarter": "2026Q1",
+      "ecosystem": "rubygems",
+      "signal": "pgp_signature",
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2026Q1",
+      "ecosystem": "rubygems",
+      "signal": "signed_claim",
+      "n": 500,
+      "t": 62,
+      "f": 0,
+      "u": 438,
+      "pct": 0.124,
+      "pctKnown": 1,
+      "lo": 0.09794609095557621,
+      "hi": 0.15578741316127176
+    },
+    {
+      "quarter": "2026Q1",
+      "ecosystem": "rubygems",
+      "signal": "source_named",
+      "n": 500,
+      "t": 62,
+      "f": 0,
+      "u": 438,
+      "pct": 0.124,
+      "pctKnown": 1,
+      "lo": 0.09794609095557621,
+      "hi": 0.15578741316127176
+    },
+    {
+      "quarter": "2026Q1",
       "ecosystem": "go",
       "signal": "identity_publish",
       "n": 486,
@@ -6323,6 +9842,58 @@
     },
     {
       "quarter": "2026Q1",
+      "ecosystem": "go",
+      "signal": "sigstore_attestation",
+      "n": 486,
+      "t": 0,
+      "f": 486,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.00784224938834119
+    },
+    {
+      "quarter": "2026Q1",
+      "ecosystem": "go",
+      "signal": "pgp_signature",
+      "n": 486,
+      "t": 0,
+      "f": 486,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.00784224938834119
+    },
+    {
+      "quarter": "2026Q1",
+      "ecosystem": "go",
+      "signal": "signed_claim",
+      "n": 486,
+      "t": 0,
+      "f": 486,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.00784224938834119
+    },
+    {
+      "quarter": "2026Q1",
+      "ecosystem": "go",
+      "signal": "source_named",
+      "n": 486,
+      "t": 0,
+      "f": 486,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.00784224938834119
+    },
+    {
+      "quarter": "2026Q1",
       "ecosystem": "maven",
       "signal": "identity_publish",
       "n": 500,
@@ -6339,13 +9910,13 @@
       "ecosystem": "maven",
       "signal": "artifact_signature",
       "n": 500,
-      "t": 477,
-      "f": 23,
+      "t": 481,
+      "f": 19,
       "u": 0,
-      "pct": 0.954,
-      "pctKnown": 0.954,
-      "lo": 0.9319222070267744,
-      "hi": 0.969154891725755
+      "pct": 0.962,
+      "pctKnown": 0.962,
+      "lo": 0.941415227274959,
+      "hi": 0.9755398820282757
     },
     {
       "quarter": "2026Q1",
@@ -6411,6 +9982,58 @@
       "pctKnown": 0,
       "lo": 0,
       "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2026Q1",
+      "ecosystem": "maven",
+      "signal": "sigstore_attestation",
+      "n": 500,
+      "t": 1,
+      "f": 499,
+      "u": 0,
+      "pct": 0.002,
+      "pctKnown": 0.002,
+      "lo": 0.0003531363906594037,
+      "hi": 0.011240706827931778
+    },
+    {
+      "quarter": "2026Q1",
+      "ecosystem": "maven",
+      "signal": "pgp_signature",
+      "n": 500,
+      "t": 481,
+      "f": 19,
+      "u": 0,
+      "pct": 0.962,
+      "pctKnown": 0.962,
+      "lo": 0.941415227274959,
+      "hi": 0.9755398820282757
+    },
+    {
+      "quarter": "2026Q1",
+      "ecosystem": "maven",
+      "signal": "signed_claim",
+      "n": 500,
+      "t": 481,
+      "f": 19,
+      "u": 0,
+      "pct": 0.962,
+      "pctKnown": 0.962,
+      "lo": 0.941415227274959,
+      "hi": 0.9755398820282757
+    },
+    {
+      "quarter": "2026Q1",
+      "ecosystem": "maven",
+      "signal": "source_named",
+      "n": 500,
+      "t": 1,
+      "f": 499,
+      "u": 0,
+      "pct": 0.002,
+      "pctKnown": 0.002,
+      "lo": 0.0003531363906594037,
+      "hi": 0.011240706827931778
     },
     {
       "quarter": "2026Q1",
@@ -6504,6 +10127,58 @@
       "hi": 0.007747353135744225
     },
     {
+      "quarter": "2026Q1",
+      "ecosystem": "packagist",
+      "signal": "sigstore_attestation",
+      "n": 492,
+      "t": 0,
+      "f": 492,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007747353135744225
+    },
+    {
+      "quarter": "2026Q1",
+      "ecosystem": "packagist",
+      "signal": "pgp_signature",
+      "n": 492,
+      "t": 0,
+      "f": 492,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007747353135744225
+    },
+    {
+      "quarter": "2026Q1",
+      "ecosystem": "packagist",
+      "signal": "signed_claim",
+      "n": 492,
+      "t": 0,
+      "f": 492,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007747353135744225
+    },
+    {
+      "quarter": "2026Q1",
+      "ecosystem": "packagist",
+      "signal": "source_named",
+      "n": 492,
+      "t": 0,
+      "f": 492,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007747353135744225
+    },
+    {
       "quarter": "2026Q2",
       "ecosystem": "pypi",
       "signal": "identity_publish",
@@ -6586,13 +10261,65 @@
       "ecosystem": "pypi",
       "signal": "mfa_enforced",
       "n": 493,
-      "t": 460,
+      "t": 0,
       "f": 0,
-      "u": 33,
-      "pct": 0.9330628803245437,
-      "pctKnown": 1,
-      "lo": 0.9074859489164215,
-      "hi": 0.9519431352857035
+      "u": 493,
+      "pct": 0,
+      "pctKnown": null,
+      "lo": 0,
+      "hi": 0.0077317599258837025
+    },
+    {
+      "quarter": "2026Q2",
+      "ecosystem": "pypi",
+      "signal": "sigstore_attestation",
+      "n": 493,
+      "t": 202,
+      "f": 291,
+      "u": 0,
+      "pct": 0.40973630831643004,
+      "pctKnown": 0.40973630831643004,
+      "lo": 0.3671857111459207,
+      "hi": 0.45368269987518195
+    },
+    {
+      "quarter": "2026Q2",
+      "ecosystem": "pypi",
+      "signal": "pgp_signature",
+      "n": 493,
+      "t": 0,
+      "f": 493,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.0077317599258837025
+    },
+    {
+      "quarter": "2026Q2",
+      "ecosystem": "pypi",
+      "signal": "signed_claim",
+      "n": 493,
+      "t": 202,
+      "f": 291,
+      "u": 0,
+      "pct": 0.40973630831643004,
+      "pctKnown": 0.40973630831643004,
+      "lo": 0.3671857111459207,
+      "hi": 0.45368269987518195
+    },
+    {
+      "quarter": "2026Q2",
+      "ecosystem": "pypi",
+      "signal": "source_named",
+      "n": 493,
+      "t": 185,
+      "f": 308,
+      "u": 0,
+      "pct": 0.3752535496957404,
+      "pctKnown": 0.3752535496957404,
+      "lo": 0.3336322505064208,
+      "hi": 0.41880386809577724
     },
     {
       "quarter": "2026Q2",
@@ -6677,13 +10404,65 @@
       "ecosystem": "npm",
       "signal": "mfa_enforced",
       "n": 500,
-      "t": 394,
+      "t": 0,
       "f": 0,
-      "u": 106,
-      "pct": 0.788,
-      "pctKnown": 1,
-      "lo": 0.7500478838671217,
-      "hi": 0.8215604959582715
+      "u": 500,
+      "pct": 0,
+      "pctKnown": null,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2026Q2",
+      "ecosystem": "npm",
+      "signal": "sigstore_attestation",
+      "n": 500,
+      "t": 145,
+      "f": 355,
+      "u": 0,
+      "pct": 0.29,
+      "pctKnown": 0.29,
+      "lo": 0.2519474195915272,
+      "hi": 0.33125480345245706
+    },
+    {
+      "quarter": "2026Q2",
+      "ecosystem": "npm",
+      "signal": "pgp_signature",
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2026Q2",
+      "ecosystem": "npm",
+      "signal": "signed_claim",
+      "n": 500,
+      "t": 145,
+      "f": 355,
+      "u": 0,
+      "pct": 0.29,
+      "pctKnown": 0.29,
+      "lo": 0.2519474195915272,
+      "hi": 0.33125480345245706
+    },
+    {
+      "quarter": "2026Q2",
+      "ecosystem": "npm",
+      "signal": "source_named",
+      "n": 500,
+      "t": 145,
+      "f": 355,
+      "u": 0,
+      "pct": 0.29,
+      "pctKnown": 0.29,
+      "lo": 0.2519474195915272,
+      "hi": 0.33125480345245706
     },
     {
       "quarter": "2026Q2",
@@ -6767,6 +10546,58 @@
       "quarter": "2026Q2",
       "ecosystem": "crates",
       "signal": "mfa_enforced",
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2026Q2",
+      "ecosystem": "crates",
+      "signal": "sigstore_attestation",
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2026Q2",
+      "ecosystem": "crates",
+      "signal": "pgp_signature",
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2026Q2",
+      "ecosystem": "crates",
+      "signal": "signed_claim",
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2026Q2",
+      "ecosystem": "crates",
+      "signal": "source_named",
       "n": 500,
       "t": 0,
       "f": 500,
@@ -6869,6 +10700,58 @@
     },
     {
       "quarter": "2026Q2",
+      "ecosystem": "rubygems",
+      "signal": "sigstore_attestation",
+      "n": 500,
+      "t": 64,
+      "f": 436,
+      "u": 0,
+      "pct": 0.128,
+      "pctKnown": 0.128,
+      "lo": 0.1015268238080646,
+      "hi": 0.16014568558413605
+    },
+    {
+      "quarter": "2026Q2",
+      "ecosystem": "rubygems",
+      "signal": "pgp_signature",
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2026Q2",
+      "ecosystem": "rubygems",
+      "signal": "signed_claim",
+      "n": 500,
+      "t": 64,
+      "f": 0,
+      "u": 436,
+      "pct": 0.128,
+      "pctKnown": 1,
+      "lo": 0.1015268238080646,
+      "hi": 0.16014568558413605
+    },
+    {
+      "quarter": "2026Q2",
+      "ecosystem": "rubygems",
+      "signal": "source_named",
+      "n": 500,
+      "t": 64,
+      "f": 0,
+      "u": 436,
+      "pct": 0.128,
+      "pctKnown": 1,
+      "lo": 0.1015268238080646,
+      "hi": 0.16014568558413605
+    },
+    {
+      "quarter": "2026Q2",
       "ecosystem": "go",
       "signal": "identity_publish",
       "n": 488,
@@ -6960,6 +10843,58 @@
     },
     {
       "quarter": "2026Q2",
+      "ecosystem": "go",
+      "signal": "sigstore_attestation",
+      "n": 488,
+      "t": 0,
+      "f": 488,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007810360049828823
+    },
+    {
+      "quarter": "2026Q2",
+      "ecosystem": "go",
+      "signal": "pgp_signature",
+      "n": 488,
+      "t": 0,
+      "f": 488,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007810360049828823
+    },
+    {
+      "quarter": "2026Q2",
+      "ecosystem": "go",
+      "signal": "signed_claim",
+      "n": 488,
+      "t": 0,
+      "f": 488,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007810360049828823
+    },
+    {
+      "quarter": "2026Q2",
+      "ecosystem": "go",
+      "signal": "source_named",
+      "n": 488,
+      "t": 0,
+      "f": 488,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007810360049828823
+    },
+    {
+      "quarter": "2026Q2",
       "ecosystem": "maven",
       "signal": "identity_publish",
       "n": 500,
@@ -6976,13 +10911,13 @@
       "ecosystem": "maven",
       "signal": "artifact_signature",
       "n": 500,
-      "t": 477,
-      "f": 23,
+      "t": 481,
+      "f": 19,
       "u": 0,
-      "pct": 0.954,
-      "pctKnown": 0.954,
-      "lo": 0.9319222070267744,
-      "hi": 0.969154891725755
+      "pct": 0.962,
+      "pctKnown": 0.962,
+      "lo": 0.941415227274959,
+      "hi": 0.9755398820282757
     },
     {
       "quarter": "2026Q2",
@@ -7048,6 +10983,58 @@
       "pctKnown": 0,
       "lo": 0,
       "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2026Q2",
+      "ecosystem": "maven",
+      "signal": "sigstore_attestation",
+      "n": 500,
+      "t": 1,
+      "f": 499,
+      "u": 0,
+      "pct": 0.002,
+      "pctKnown": 0.002,
+      "lo": 0.0003531363906594037,
+      "hi": 0.011240706827931778
+    },
+    {
+      "quarter": "2026Q2",
+      "ecosystem": "maven",
+      "signal": "pgp_signature",
+      "n": 500,
+      "t": 481,
+      "f": 19,
+      "u": 0,
+      "pct": 0.962,
+      "pctKnown": 0.962,
+      "lo": 0.941415227274959,
+      "hi": 0.9755398820282757
+    },
+    {
+      "quarter": "2026Q2",
+      "ecosystem": "maven",
+      "signal": "signed_claim",
+      "n": 500,
+      "t": 481,
+      "f": 19,
+      "u": 0,
+      "pct": 0.962,
+      "pctKnown": 0.962,
+      "lo": 0.941415227274959,
+      "hi": 0.9755398820282757
+    },
+    {
+      "quarter": "2026Q2",
+      "ecosystem": "maven",
+      "signal": "source_named",
+      "n": 500,
+      "t": 1,
+      "f": 499,
+      "u": 0,
+      "pct": 0.002,
+      "pctKnown": 0.002,
+      "lo": 0.0003531363906594037,
+      "hi": 0.011240706827931778
     },
     {
       "quarter": "2026Q2",
@@ -7141,6 +11128,58 @@
       "hi": 0.00765472603610585
     },
     {
+      "quarter": "2026Q2",
+      "ecosystem": "packagist",
+      "signal": "sigstore_attestation",
+      "n": 498,
+      "t": 0,
+      "f": 498,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.00765472603610585
+    },
+    {
+      "quarter": "2026Q2",
+      "ecosystem": "packagist",
+      "signal": "pgp_signature",
+      "n": 498,
+      "t": 0,
+      "f": 498,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.00765472603610585
+    },
+    {
+      "quarter": "2026Q2",
+      "ecosystem": "packagist",
+      "signal": "signed_claim",
+      "n": 498,
+      "t": 0,
+      "f": 498,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.00765472603610585
+    },
+    {
+      "quarter": "2026Q2",
+      "ecosystem": "packagist",
+      "signal": "source_named",
+      "n": 498,
+      "t": 0,
+      "f": 498,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.00765472603610585
+    },
+    {
       "quarter": "2026Q3",
       "ecosystem": "pypi",
       "signal": "identity_publish",
@@ -7223,13 +11262,65 @@
       "ecosystem": "pypi",
       "signal": "mfa_enforced",
       "n": 493,
-      "t": 462,
+      "t": 0,
       "f": 0,
-      "u": 31,
-      "pct": 0.9371196754563894,
-      "pctKnown": 1,
-      "lo": 0.9121291613330762,
-      "hi": 0.9553507808006845
+      "u": 493,
+      "pct": 0,
+      "pctKnown": null,
+      "lo": 0,
+      "hi": 0.0077317599258837025
+    },
+    {
+      "quarter": "2026Q3",
+      "ecosystem": "pypi",
+      "signal": "sigstore_attestation",
+      "n": 493,
+      "t": 210,
+      "f": 283,
+      "u": 0,
+      "pct": 0.4259634888438134,
+      "pctKnown": 0.4259634888438134,
+      "lo": 0.3830515937019121,
+      "hi": 0.4700202490457339
+    },
+    {
+      "quarter": "2026Q3",
+      "ecosystem": "pypi",
+      "signal": "pgp_signature",
+      "n": 493,
+      "t": 0,
+      "f": 493,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.0077317599258837025
+    },
+    {
+      "quarter": "2026Q3",
+      "ecosystem": "pypi",
+      "signal": "signed_claim",
+      "n": 493,
+      "t": 210,
+      "f": 283,
+      "u": 0,
+      "pct": 0.4259634888438134,
+      "pctKnown": 0.4259634888438134,
+      "lo": 0.3830515937019121,
+      "hi": 0.4700202490457339
+    },
+    {
+      "quarter": "2026Q3",
+      "ecosystem": "pypi",
+      "signal": "source_named",
+      "n": 493,
+      "t": 193,
+      "f": 300,
+      "u": 0,
+      "pct": 0.39148073022312374,
+      "pctKnown": 0.39148073022312374,
+      "lo": 0.3493943580603955,
+      "hi": 0.43524519226834596
     },
     {
       "quarter": "2026Q3",
@@ -7314,13 +11405,65 @@
       "ecosystem": "npm",
       "signal": "mfa_enforced",
       "n": 500,
-      "t": 396,
+      "t": 0,
       "f": 0,
-      "u": 104,
-      "pct": 0.792,
-      "pctKnown": 1,
-      "lo": 0.7542636965661735,
-      "hi": 0.8252836885345722
+      "u": 500,
+      "pct": 0,
+      "pctKnown": null,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2026Q3",
+      "ecosystem": "npm",
+      "signal": "sigstore_attestation",
+      "n": 500,
+      "t": 162,
+      "f": 338,
+      "u": 0,
+      "pct": 0.324,
+      "pctKnown": 0.324,
+      "lo": 0.2844552819324294,
+      "hi": 0.3662284859520527
+    },
+    {
+      "quarter": "2026Q3",
+      "ecosystem": "npm",
+      "signal": "pgp_signature",
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2026Q3",
+      "ecosystem": "npm",
+      "signal": "signed_claim",
+      "n": 500,
+      "t": 162,
+      "f": 338,
+      "u": 0,
+      "pct": 0.324,
+      "pctKnown": 0.324,
+      "lo": 0.2844552819324294,
+      "hi": 0.3662284859520527
+    },
+    {
+      "quarter": "2026Q3",
+      "ecosystem": "npm",
+      "signal": "source_named",
+      "n": 500,
+      "t": 162,
+      "f": 338,
+      "u": 0,
+      "pct": 0.324,
+      "pctKnown": 0.324,
+      "lo": 0.2844552819324294,
+      "hi": 0.3662284859520527
     },
     {
       "quarter": "2026Q3",
@@ -7404,6 +11547,58 @@
       "quarter": "2026Q3",
       "ecosystem": "crates",
       "signal": "mfa_enforced",
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2026Q3",
+      "ecosystem": "crates",
+      "signal": "sigstore_attestation",
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2026Q3",
+      "ecosystem": "crates",
+      "signal": "pgp_signature",
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2026Q3",
+      "ecosystem": "crates",
+      "signal": "signed_claim",
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2026Q3",
+      "ecosystem": "crates",
+      "signal": "source_named",
       "n": 500,
       "t": 0,
       "f": 500,
@@ -7506,6 +11701,58 @@
     },
     {
       "quarter": "2026Q3",
+      "ecosystem": "rubygems",
+      "signal": "sigstore_attestation",
+      "n": 500,
+      "t": 80,
+      "f": 420,
+      "u": 0,
+      "pct": 0.16,
+      "pctKnown": 0.16,
+      "lo": 0.1304763721377148,
+      "hi": 0.19470817945730734
+    },
+    {
+      "quarter": "2026Q3",
+      "ecosystem": "rubygems",
+      "signal": "pgp_signature",
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2026Q3",
+      "ecosystem": "rubygems",
+      "signal": "signed_claim",
+      "n": 500,
+      "t": 80,
+      "f": 0,
+      "u": 420,
+      "pct": 0.16,
+      "pctKnown": 1,
+      "lo": 0.1304763721377148,
+      "hi": 0.19470817945730734
+    },
+    {
+      "quarter": "2026Q3",
+      "ecosystem": "rubygems",
+      "signal": "source_named",
+      "n": 500,
+      "t": 80,
+      "f": 0,
+      "u": 420,
+      "pct": 0.16,
+      "pctKnown": 1,
+      "lo": 0.1304763721377148,
+      "hi": 0.19470817945730734
+    },
+    {
+      "quarter": "2026Q3",
       "ecosystem": "go",
       "signal": "identity_publish",
       "n": 489,
@@ -7597,6 +11844,58 @@
     },
     {
       "quarter": "2026Q3",
+      "ecosystem": "go",
+      "signal": "sigstore_attestation",
+      "n": 489,
+      "t": 0,
+      "f": 489,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.0077945124381697765
+    },
+    {
+      "quarter": "2026Q3",
+      "ecosystem": "go",
+      "signal": "pgp_signature",
+      "n": 489,
+      "t": 0,
+      "f": 489,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.0077945124381697765
+    },
+    {
+      "quarter": "2026Q3",
+      "ecosystem": "go",
+      "signal": "signed_claim",
+      "n": 489,
+      "t": 0,
+      "f": 489,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.0077945124381697765
+    },
+    {
+      "quarter": "2026Q3",
+      "ecosystem": "go",
+      "signal": "source_named",
+      "n": 489,
+      "t": 0,
+      "f": 489,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.0077945124381697765
+    },
+    {
+      "quarter": "2026Q3",
       "ecosystem": "maven",
       "signal": "identity_publish",
       "n": 500,
@@ -7613,13 +11912,13 @@
       "ecosystem": "maven",
       "signal": "artifact_signature",
       "n": 500,
-      "t": 477,
-      "f": 23,
+      "t": 481,
+      "f": 19,
       "u": 0,
-      "pct": 0.954,
-      "pctKnown": 0.954,
-      "lo": 0.9319222070267744,
-      "hi": 0.969154891725755
+      "pct": 0.962,
+      "pctKnown": 0.962,
+      "lo": 0.941415227274959,
+      "hi": 0.9755398820282757
     },
     {
       "quarter": "2026Q3",
@@ -7685,6 +11984,58 @@
       "pctKnown": 0,
       "lo": 0,
       "hi": 0.007624340580914839
+    },
+    {
+      "quarter": "2026Q3",
+      "ecosystem": "maven",
+      "signal": "sigstore_attestation",
+      "n": 500,
+      "t": 2,
+      "f": 498,
+      "u": 0,
+      "pct": 0.004,
+      "pctKnown": 0.004,
+      "lo": 0.001097630512817676,
+      "hi": 0.014465715343449847
+    },
+    {
+      "quarter": "2026Q3",
+      "ecosystem": "maven",
+      "signal": "pgp_signature",
+      "n": 500,
+      "t": 481,
+      "f": 19,
+      "u": 0,
+      "pct": 0.962,
+      "pctKnown": 0.962,
+      "lo": 0.941415227274959,
+      "hi": 0.9755398820282757
+    },
+    {
+      "quarter": "2026Q3",
+      "ecosystem": "maven",
+      "signal": "signed_claim",
+      "n": 500,
+      "t": 481,
+      "f": 19,
+      "u": 0,
+      "pct": 0.962,
+      "pctKnown": 0.962,
+      "lo": 0.941415227274959,
+      "hi": 0.9755398820282757
+    },
+    {
+      "quarter": "2026Q3",
+      "ecosystem": "maven",
+      "signal": "source_named",
+      "n": 500,
+      "t": 2,
+      "f": 498,
+      "u": 0,
+      "pct": 0.004,
+      "pctKnown": 0.004,
+      "lo": 0.001097630512817676,
+      "hi": 0.014465715343449847
     },
     {
       "quarter": "2026Q3",
@@ -7776,954 +12127,58 @@
       "pctKnown": 0,
       "lo": 0,
       "hi": 0.0076395030947574265
-    }
-  ],
-  "categories": [
-    {
-      "id": "publisher_auth",
-      "levels": [
-        {
-          "signal": "identity_publish",
-          "points": 1
-        },
-        {
-          "signal": "mfa_enforced",
-          "points": 0.5
-        }
-      ]
-    },
-    {
-      "id": "artifact_authenticity",
-      "levels": [
-        {
-          "signal": "artifact_signature",
-          "points": 1
-        },
-        {
-          "signal": "registry_integrity",
-          "points": 0.5
-        }
-      ]
-    },
-    {
-      "id": "source_provenance",
-      "levels": [
-        {
-          "signal": "build_provenance",
-          "points": 1
-        },
-        {
-          "signal": "source_link",
-          "points": 0.5
-        }
-      ]
-    }
-  ],
-  "scores": [
-    {
-      "ecosystem": "pypi",
-      "capability": 1,
-      "auditable": 1,
-      "assuranceLow": 0.447,
-      "assuranceHigh": 0.5496666666666666,
-      "n": 500,
-      "categories": [
-        {
-          "category": "publisher_auth",
-          "capability": 1,
-          "auditable": 1,
-          "assuranceLow": 0.692,
-          "assuranceHigh": 1,
-          "counts": {
-            "strong": 222,
-            "weak": 0,
-            "weakOrStrong": 248,
-            "unknown": 30,
-            "none": 0
-          }
-        },
-        {
-          "category": "artifact_authenticity",
-          "capability": 1,
-          "auditable": 1,
-          "assuranceLow": 0.444,
-          "assuranceHigh": 0.444,
-          "counts": {
-            "strong": 222,
-            "weak": 0,
-            "weakOrStrong": 0,
-            "unknown": 0,
-            "none": 278
-          }
-        },
-        {
-          "category": "source_provenance",
-          "capability": 1,
-          "auditable": 1,
-          "assuranceLow": 0.205,
-          "assuranceHigh": 0.205,
-          "counts": {
-            "strong": 0,
-            "weak": 205,
-            "weakOrStrong": 0,
-            "unknown": 0,
-            "none": 295
-          }
-        }
-      ]
-    },
-    {
-      "ecosystem": "npm",
-      "capability": 1,
-      "auditable": 1,
-      "assuranceLow": 0.525,
-      "assuranceHigh": 0.56,
-      "n": 500,
-      "categories": [
-        {
-          "category": "publisher_auth",
-          "capability": 1,
-          "auditable": 1,
-          "assuranceLow": 0.565,
-          "assuranceHigh": 0.67,
-          "counts": {
-            "strong": 170,
-            "weak": 225,
-            "weakOrStrong": 0,
-            "unknown": 105,
-            "none": 0
-          }
-        },
-        {
-          "category": "artifact_authenticity",
-          "capability": 1,
-          "auditable": 1,
-          "assuranceLow": 0.67,
-          "assuranceHigh": 0.67,
-          "counts": {
-            "strong": 170,
-            "weak": 330,
-            "weakOrStrong": 0,
-            "unknown": 0,
-            "none": 0
-          }
-        },
-        {
-          "category": "source_provenance",
-          "capability": 1,
-          "auditable": 1,
-          "assuranceLow": 0.34,
-          "assuranceHigh": 0.34,
-          "counts": {
-            "strong": 170,
-            "weak": 0,
-            "weakOrStrong": 0,
-            "unknown": 0,
-            "none": 330
-          }
-        }
-      ]
-    },
-    {
-      "ecosystem": "crates",
-      "capability": 0.5,
-      "auditable": 0.5,
-      "assuranceLow": 0.079,
-      "assuranceHigh": 0.079,
-      "n": 500,
-      "categories": [
-        {
-          "category": "publisher_auth",
-          "capability": 1,
-          "auditable": 1,
-          "assuranceLow": 0.158,
-          "assuranceHigh": 0.158,
-          "counts": {
-            "strong": 79,
-            "weak": 0,
-            "weakOrStrong": 0,
-            "unknown": 0,
-            "none": 421
-          }
-        },
-        {
-          "category": "artifact_authenticity",
-          "capability": 0,
-          "auditable": 0,
-          "assuranceLow": 0,
-          "assuranceHigh": 0,
-          "counts": {
-            "strong": 0,
-            "weak": 0,
-            "weakOrStrong": 0,
-            "unknown": 0,
-            "none": 500
-          }
-        },
-        {
-          "category": "source_provenance",
-          "capability": 0.5,
-          "auditable": 0.5,
-          "assuranceLow": 0.079,
-          "assuranceHigh": 0.079,
-          "counts": {
-            "strong": 0,
-            "weak": 79,
-            "weakOrStrong": 0,
-            "unknown": 0,
-            "none": 421
-          }
-        }
-      ]
-    },
-    {
-      "ecosystem": "rubygems",
-      "capability": 1,
-      "auditable": 1,
-      "assuranceLow": 0.17866666666666664,
-      "assuranceHigh": 0.49200000000000005,
-      "n": 500,
-      "categories": [
-        {
-          "category": "publisher_auth",
-          "capability": 1,
-          "auditable": 1,
-          "assuranceLow": 0.302,
-          "assuranceHigh": 0.398,
-          "counts": {
-            "strong": 112,
-            "weak": 78,
-            "weakOrStrong": 0,
-            "unknown": 48,
-            "none": 262
-          }
-        },
-        {
-          "category": "artifact_authenticity",
-          "capability": 1,
-          "auditable": 1,
-          "assuranceLow": 0.156,
-          "assuranceHigh": 1,
-          "counts": {
-            "strong": 78,
-            "weak": 0,
-            "weakOrStrong": 0,
-            "unknown": 422,
-            "none": 0
-          }
-        },
-        {
-          "category": "source_provenance",
-          "capability": 1,
-          "auditable": 1,
-          "assuranceLow": 0.078,
-          "assuranceHigh": 0.078,
-          "counts": {
-            "strong": 0,
-            "weak": 78,
-            "weakOrStrong": 0,
-            "unknown": 0,
-            "none": 422
-          }
-        }
-      ]
-    },
-    {
-      "ecosystem": "go",
-      "capability": 0.3333333333333333,
-      "auditable": 0.3333333333333333,
-      "assuranceLow": 0.2803333333333333,
-      "assuranceHigh": 0.3333333333333333,
-      "n": 500,
-      "categories": [
-        {
-          "category": "publisher_auth",
-          "capability": 0,
-          "auditable": 0,
-          "assuranceLow": 0,
-          "assuranceHigh": 0,
-          "counts": {
-            "strong": 0,
-            "weak": 0,
-            "weakOrStrong": 0,
-            "unknown": 0,
-            "none": 500
-          }
-        },
-        {
-          "category": "artifact_authenticity",
-          "capability": 0.5,
-          "auditable": 0.5,
-          "assuranceLow": 0.5,
-          "assuranceHigh": 0.5,
-          "counts": {
-            "strong": 0,
-            "weak": 500,
-            "weakOrStrong": 0,
-            "unknown": 0,
-            "none": 0
-          }
-        },
-        {
-          "category": "source_provenance",
-          "capability": 0.5,
-          "auditable": 0.5,
-          "assuranceLow": 0.341,
-          "assuranceHigh": 0.5,
-          "counts": {
-            "strong": 0,
-            "weak": 341,
-            "weakOrStrong": 0,
-            "unknown": 159,
-            "none": 0
-          }
-        }
-      ]
-    },
-    {
-      "ecosystem": "maven",
-      "capability": 0.6666666666666666,
-      "auditable": 0.6666666666666666,
-      "assuranceLow": 0.318,
-      "assuranceHigh": 0.318,
-      "n": 500,
-      "categories": [
-        {
-          "category": "publisher_auth",
-          "capability": 0,
-          "auditable": 0,
-          "assuranceLow": 0,
-          "assuranceHigh": 0,
-          "counts": {
-            "strong": 0,
-            "weak": 0,
-            "weakOrStrong": 0,
-            "unknown": 0,
-            "none": 500
-          }
-        },
-        {
-          "category": "artifact_authenticity",
-          "capability": 1,
-          "auditable": 1,
-          "assuranceLow": 0.952,
-          "assuranceHigh": 0.952,
-          "counts": {
-            "strong": 476,
-            "weak": 0,
-            "weakOrStrong": 0,
-            "unknown": 0,
-            "none": 24
-          }
-        },
-        {
-          "category": "source_provenance",
-          "capability": 1,
-          "auditable": 1,
-          "assuranceLow": 0.002,
-          "assuranceHigh": 0.002,
-          "counts": {
-            "strong": 0,
-            "weak": 2,
-            "weakOrStrong": 0,
-            "unknown": 0,
-            "none": 498
-          }
-        }
-      ]
-    },
-    {
-      "ecosystem": "packagist",
-      "capability": 0.16666666666666666,
-      "auditable": 0.16666666666666666,
-      "assuranceLow": 0.16633333333333333,
-      "assuranceHigh": 0.16633333333333333,
-      "n": 500,
-      "categories": [
-        {
-          "category": "publisher_auth",
-          "capability": 0,
-          "auditable": 0,
-          "assuranceLow": 0,
-          "assuranceHigh": 0,
-          "counts": {
-            "strong": 0,
-            "weak": 0,
-            "weakOrStrong": 0,
-            "unknown": 0,
-            "none": 500
-          }
-        },
-        {
-          "category": "artifact_authenticity",
-          "capability": 0,
-          "auditable": 0,
-          "assuranceLow": 0,
-          "assuranceHigh": 0,
-          "counts": {
-            "strong": 0,
-            "weak": 0,
-            "weakOrStrong": 0,
-            "unknown": 0,
-            "none": 500
-          }
-        },
-        {
-          "category": "source_provenance",
-          "capability": 0.5,
-          "auditable": 0.5,
-          "assuranceLow": 0.499,
-          "assuranceHigh": 0.499,
-          "counts": {
-            "strong": 0,
-            "weak": 499,
-            "weakOrStrong": 0,
-            "unknown": 0,
-            "none": 1
-          }
-        }
-      ]
-    }
-  ],
-  "scoreSeries": [
-    {
-      "quarter": "2024Q1",
-      "ecosystem": "pypi",
-      "assuranceLow": 0.09071274298056155,
-      "assuranceHigh": 0.3333333333333333,
-      "n": 463
-    },
-    {
-      "quarter": "2024Q1",
-      "ecosystem": "npm",
-      "assuranceLow": 0.2905263157894737,
-      "assuranceHigh": 0.3564912280701755,
-      "n": 475
-    },
-    {
-      "quarter": "2024Q1",
-      "ecosystem": "crates",
-      "assuranceLow": 0,
-      "assuranceHigh": 0,
-      "n": 480
-    },
-    {
-      "quarter": "2024Q1",
-      "ecosystem": "rubygems",
-      "assuranceLow": 0.02266666666666667,
-      "assuranceHigh": 0.3973333333333333,
-      "n": 500
-    },
-    {
-      "quarter": "2024Q1",
-      "ecosystem": "go",
-      "assuranceLow": 0.26624737945492666,
-      "assuranceHigh": 0.3333333333333333,
-      "n": 477
-    },
-    {
-      "quarter": "2024Q1",
-      "ecosystem": "maven",
-      "assuranceLow": 0.316,
-      "assuranceHigh": 0.316,
-      "n": 500
-    },
-    {
-      "quarter": "2024Q1",
-      "ecosystem": "packagist",
-      "assuranceLow": 0.16666666666666666,
-      "assuranceHigh": 0.16666666666666666,
-      "n": 471
-    },
-    {
-      "quarter": "2024Q2",
-      "ecosystem": "pypi",
-      "assuranceLow": 0.11609686609686609,
-      "assuranceHigh": 0.3333333333333333,
-      "n": 468
-    },
-    {
-      "quarter": "2024Q2",
-      "ecosystem": "npm",
-      "assuranceLow": 0.30055788005578804,
-      "assuranceHigh": 0.3605299860529987,
-      "n": 478
-    },
-    {
-      "quarter": "2024Q2",
-      "ecosystem": "crates",
-      "assuranceLow": 0,
-      "assuranceHigh": 0,
-      "n": 483
-    },
-    {
-      "quarter": "2024Q2",
-      "ecosystem": "rubygems",
-      "assuranceLow": 0.027333333333333334,
-      "assuranceHigh": 0.40066666666666667,
-      "n": 500
-    },
-    {
-      "quarter": "2024Q2",
-      "ecosystem": "go",
-      "assuranceLow": 0.2688284518828452,
-      "assuranceHigh": 0.3333333333333333,
-      "n": 478
-    },
-    {
-      "quarter": "2024Q2",
-      "ecosystem": "maven",
-      "assuranceLow": 0.316,
-      "assuranceHigh": 0.316,
-      "n": 500
-    },
-    {
-      "quarter": "2024Q2",
-      "ecosystem": "packagist",
-      "assuranceLow": 0.16666666666666666,
-      "assuranceHigh": 0.16666666666666666,
-      "n": 473
-    },
-    {
-      "quarter": "2024Q3",
-      "ecosystem": "pypi",
-      "assuranceLow": 0.1273049645390071,
-      "assuranceHigh": 0.3333333333333333,
-      "n": 470
-    },
-    {
-      "quarter": "2024Q3",
-      "ecosystem": "npm",
-      "assuranceLow": 0.31366459627329196,
-      "assuranceHigh": 0.36749482401656314,
-      "n": 483
-    },
-    {
-      "quarter": "2024Q3",
-      "ecosystem": "crates",
-      "assuranceLow": 0,
-      "assuranceHigh": 0,
-      "n": 488
-    },
-    {
-      "quarter": "2024Q3",
-      "ecosystem": "rubygems",
-      "assuranceLow": 0.030333333333333334,
-      "assuranceHigh": 0.403,
-      "n": 500
-    },
-    {
-      "quarter": "2024Q3",
-      "ecosystem": "go",
-      "assuranceLow": 0.27040110650069155,
-      "assuranceHigh": 0.3333333333333333,
-      "n": 482
-    },
-    {
-      "quarter": "2024Q3",
-      "ecosystem": "maven",
-      "assuranceLow": 0.316,
-      "assuranceHigh": 0.316,
-      "n": 500
-    },
-    {
-      "quarter": "2024Q3",
-      "ecosystem": "packagist",
-      "assuranceLow": 0.16666666666666666,
-      "assuranceHigh": 0.16666666666666666,
-      "n": 476
-    },
-    {
-      "quarter": "2024Q4",
-      "ecosystem": "pypi",
-      "assuranceLow": 0.2222222222222222,
-      "assuranceHigh": 0.3955696202531645,
-      "n": 474
-    },
-    {
-      "quarter": "2024Q4",
-      "ecosystem": "npm",
-      "assuranceLow": 0.32723577235772355,
-      "assuranceHigh": 0.37601626016260165,
-      "n": 492
-    },
-    {
-      "quarter": "2024Q4",
-      "ecosystem": "crates",
-      "assuranceLow": 0,
-      "assuranceHigh": 0,
-      "n": 489
-    },
-    {
-      "quarter": "2024Q4",
-      "ecosystem": "rubygems",
-      "assuranceLow": 0.063,
-      "assuranceHigh": 0.4243333333333333,
-      "n": 500
-    },
-    {
-      "quarter": "2024Q4",
-      "ecosystem": "go",
-      "assuranceLow": 0.2718213058419244,
-      "assuranceHigh": 0.3333333333333333,
-      "n": 485
-    },
-    {
-      "quarter": "2024Q4",
-      "ecosystem": "maven",
-      "assuranceLow": 0.316,
-      "assuranceHigh": 0.316,
-      "n": 500
-    },
-    {
-      "quarter": "2024Q4",
-      "ecosystem": "packagist",
-      "assuranceLow": 0.16666666666666666,
-      "assuranceHigh": 0.16666666666666666,
-      "n": 477
-    },
-    {
-      "quarter": "2025Q1",
-      "ecosystem": "pypi",
-      "assuranceLow": 0.2710508002783577,
-      "assuranceHigh": 0.42832289491997216,
-      "n": 479
-    },
-    {
-      "quarter": "2025Q1",
-      "ecosystem": "npm",
-      "assuranceLow": 0.33164983164983164,
-      "assuranceHigh": 0.3777777777777777,
-      "n": 495
-    },
-    {
-      "quarter": "2025Q1",
-      "ecosystem": "crates",
-      "assuranceLow": 0,
-      "assuranceHigh": 0,
-      "n": 489
-    },
-    {
-      "quarter": "2025Q1",
-      "ecosystem": "rubygems",
-      "assuranceLow": 0.072,
-      "assuranceHigh": 0.4286666666666666,
-      "n": 500
-    },
-    {
-      "quarter": "2025Q1",
-      "ecosystem": "go",
-      "assuranceLow": 0.27388316151202746,
-      "assuranceHigh": 0.3333333333333333,
-      "n": 485
-    },
-    {
-      "quarter": "2025Q1",
-      "ecosystem": "maven",
-      "assuranceLow": 0.3163333333333333,
-      "assuranceHigh": 0.3163333333333333,
-      "n": 500
-    },
-    {
-      "quarter": "2025Q1",
-      "ecosystem": "packagist",
-      "assuranceLow": 0.16666666666666666,
-      "assuranceHigh": 0.16666666666666666,
-      "n": 479
-    },
-    {
-      "quarter": "2025Q2",
-      "ecosystem": "pypi",
-      "assuranceLow": 0.3049203049203049,
-      "assuranceHigh": 0.45079695079695076,
-      "n": 481
-    },
-    {
-      "quarter": "2025Q2",
-      "ecosystem": "npm",
-      "assuranceLow": 0.3390227576974565,
-      "assuranceHigh": 0.3835341365461847,
-      "n": 498
-    },
-    {
-      "quarter": "2025Q2",
-      "ecosystem": "crates",
-      "assuranceLow": 0,
-      "assuranceHigh": 0,
-      "n": 492
-    },
-    {
-      "quarter": "2025Q2",
-      "ecosystem": "rubygems",
-      "assuranceLow": 0.10000000000000002,
-      "assuranceHigh": 0.44599999999999995,
-      "n": 500
-    },
-    {
-      "quarter": "2025Q2",
-      "ecosystem": "go",
-      "assuranceLow": 0.27469135802469136,
-      "assuranceHigh": 0.3333333333333333,
-      "n": 486
-    },
-    {
-      "quarter": "2025Q2",
-      "ecosystem": "maven",
-      "assuranceLow": 0.317,
-      "assuranceHigh": 0.317,
-      "n": 500
-    },
-    {
-      "quarter": "2025Q2",
-      "ecosystem": "packagist",
-      "assuranceLow": 0.16666666666666666,
-      "assuranceHigh": 0.16666666666666666,
-      "n": 482
-    },
-    {
-      "quarter": "2025Q3",
-      "ecosystem": "pypi",
-      "assuranceLow": 0.32920110192837465,
-      "assuranceHigh": 0.4676308539944903,
-      "n": 484
-    },
-    {
-      "quarter": "2025Q3",
-      "ecosystem": "npm",
-      "assuranceLow": 0.3633934535738143,
-      "assuranceHigh": 0.40447561790247155,
-      "n": 499
-    },
-    {
-      "quarter": "2025Q3",
-      "ecosystem": "crates",
-      "assuranceLow": 0.014084507042253521,
-      "assuranceHigh": 0.014084507042253521,
-      "n": 497
-    },
-    {
-      "quarter": "2025Q3",
-      "ecosystem": "rubygems",
-      "assuranceLow": 0.11966666666666666,
-      "assuranceHigh": 0.455,
-      "n": 500
-    },
-    {
-      "quarter": "2025Q3",
-      "ecosystem": "go",
-      "assuranceLow": 0.2757201646090535,
-      "assuranceHigh": 0.3333333333333333,
-      "n": 486
-    },
-    {
-      "quarter": "2025Q3",
-      "ecosystem": "maven",
-      "assuranceLow": 0.31766666666666665,
-      "assuranceHigh": 0.31766666666666665,
-      "n": 500
-    },
-    {
-      "quarter": "2025Q3",
-      "ecosystem": "packagist",
-      "assuranceLow": 0.16632373113854595,
-      "assuranceHigh": 0.16632373113854595,
-      "n": 486
-    },
-    {
-      "quarter": "2025Q4",
-      "ecosystem": "pypi",
-      "assuranceLow": 0.3673539518900344,
-      "assuranceHigh": 0.4941580756013746,
-      "n": 485
-    },
-    {
-      "quarter": "2025Q4",
-      "ecosystem": "npm",
-      "assuranceLow": 0.3994655978623915,
-      "assuranceHigh": 0.43921175684702735,
-      "n": 499
-    },
-    {
-      "quarter": "2025Q4",
-      "ecosystem": "crates",
-      "assuranceLow": 0.02004008016032064,
-      "assuranceHigh": 0.02004008016032064,
-      "n": 499
-    },
-    {
-      "quarter": "2025Q4",
-      "ecosystem": "rubygems",
-      "assuranceLow": 0.13633333333333333,
-      "assuranceHigh": 0.4656666666666667,
-      "n": 500
-    },
-    {
-      "quarter": "2025Q4",
-      "ecosystem": "go",
-      "assuranceLow": 0.2767489711934156,
-      "assuranceHigh": 0.3333333333333333,
-      "n": 486
-    },
-    {
-      "quarter": "2025Q4",
-      "ecosystem": "maven",
-      "assuranceLow": 0.31766666666666665,
-      "assuranceHigh": 0.31766666666666665,
-      "n": 500
-    },
-    {
-      "quarter": "2025Q4",
-      "ecosystem": "packagist",
-      "assuranceLow": 0.16632443531827515,
-      "assuranceHigh": 0.16632443531827515,
-      "n": 487
-    },
-    {
-      "quarter": "2026Q1",
-      "ecosystem": "pypi",
-      "assuranceLow": 0.3997955010224949,
-      "assuranceHigh": 0.5160190865712339,
-      "n": 489
-    },
-    {
-      "quarter": "2026Q1",
-      "ecosystem": "npm",
-      "assuranceLow": 0.4395457581830327,
-      "assuranceHigh": 0.4766199064796259,
-      "n": 499
-    },
-    {
-      "quarter": "2026Q1",
-      "ecosystem": "crates",
-      "assuranceLow": 0.037,
-      "assuranceHigh": 0.037,
-      "n": 500
-    },
-    {
-      "quarter": "2026Q1",
-      "ecosystem": "rubygems",
-      "assuranceLow": 0.142,
-      "assuranceHigh": 0.4673333333333334,
-      "n": 500
-    },
-    {
-      "quarter": "2026Q1",
-      "ecosystem": "go",
-      "assuranceLow": 0.2774348422496571,
-      "assuranceHigh": 0.3333333333333333,
-      "n": 486
-    },
-    {
-      "quarter": "2026Q1",
-      "ecosystem": "maven",
-      "assuranceLow": 0.3183333333333333,
-      "assuranceHigh": 0.3183333333333333,
-      "n": 500
-    },
-    {
-      "quarter": "2026Q1",
-      "ecosystem": "packagist",
-      "assuranceLow": 0.1663279132791328,
-      "assuranceHigh": 0.1663279132791328,
-      "n": 492
-    },
-    {
-      "quarter": "2026Q2",
-      "ecosystem": "pypi",
-      "assuranceLow": 0.42292089249492903,
-      "assuranceHigh": 0.5324543610547667,
-      "n": 493
-    },
-    {
-      "quarter": "2026Q2",
-      "ecosystem": "npm",
-      "assuranceLow": 0.4913333333333334,
-      "assuranceHigh": 0.5266666666666667,
-      "n": 500
-    },
-    {
-      "quarter": "2026Q2",
-      "ecosystem": "crates",
-      "assuranceLow": 0.063,
-      "assuranceHigh": 0.063,
-      "n": 500
-    },
-    {
-      "quarter": "2026Q2",
-      "ecosystem": "rubygems",
-      "assuranceLow": 0.14733333333333334,
-      "assuranceHigh": 0.4706666666666666,
-      "n": 500
-    },
-    {
-      "quarter": "2026Q2",
-      "ecosystem": "go",
-      "assuranceLow": 0.2776639344262295,
-      "assuranceHigh": 0.3333333333333333,
-      "n": 488
-    },
-    {
-      "quarter": "2026Q2",
-      "ecosystem": "maven",
-      "assuranceLow": 0.3183333333333333,
-      "assuranceHigh": 0.3183333333333333,
-      "n": 500
-    },
-    {
-      "quarter": "2026Q2",
-      "ecosystem": "packagist",
-      "assuranceLow": 0.16633199464524764,
-      "assuranceHigh": 0.16633199464524764,
-      "n": 498
-    },
-    {
-      "quarter": "2026Q3",
-      "ecosystem": "pypi",
-      "assuranceLow": 0.4344151453684923,
-      "assuranceHigh": 0.5405679513184584,
-      "n": 493
-    },
-    {
-      "quarter": "2026Q3",
-      "ecosystem": "npm",
-      "assuranceLow": 0.5146666666666667,
-      "assuranceHigh": 0.5493333333333333,
-      "n": 500
-    },
-    {
-      "quarter": "2026Q3",
-      "ecosystem": "crates",
-      "assuranceLow": 0.072,
-      "assuranceHigh": 0.072,
-      "n": 500
-    },
-    {
-      "quarter": "2026Q3",
-      "ecosystem": "rubygems",
-      "assuranceLow": 0.17699999999999996,
-      "assuranceHigh": 0.48900000000000005,
-      "n": 500
-    },
-    {
-      "quarter": "2026Q3",
-      "ecosystem": "go",
-      "assuranceLow": 0.27880027266530333,
-      "assuranceHigh": 0.3333333333333333,
-      "n": 489
-    },
-    {
-      "quarter": "2026Q3",
-      "ecosystem": "maven",
-      "assuranceLow": 0.31866666666666665,
-      "assuranceHigh": 0.31866666666666665,
-      "n": 500
     },
     {
       "quarter": "2026Q3",
       "ecosystem": "packagist",
-      "assuranceLow": 0.16633266533066132,
-      "assuranceHigh": 0.16633266533066132,
-      "n": 499
+      "signal": "sigstore_attestation",
+      "n": 499,
+      "t": 0,
+      "f": 499,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.0076395030947574265
+    },
+    {
+      "quarter": "2026Q3",
+      "ecosystem": "packagist",
+      "signal": "pgp_signature",
+      "n": 499,
+      "t": 0,
+      "f": 499,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.0076395030947574265
+    },
+    {
+      "quarter": "2026Q3",
+      "ecosystem": "packagist",
+      "signal": "signed_claim",
+      "n": 499,
+      "t": 0,
+      "f": 499,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.0076395030947574265
+    },
+    {
+      "quarter": "2026Q3",
+      "ecosystem": "packagist",
+      "signal": "source_named",
+      "n": 499,
+      "t": 0,
+      "f": 499,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.0076395030947574265
     }
   ],
   "withdrawalWindowStart": "2024-04-01T00:00:00.000Z",
@@ -8771,7 +12226,7 @@
   ],
   "advisories": {
     "queriedFrom": "2026-10-27T12:02:37.211Z",
-    "queriedTo": "2026-11-22T10:51:57.201Z",
+    "queriedTo": "2026-11-26T08:51:46.711Z",
     "exposure": [
       {
         "ecosystem": "pypi",
@@ -8811,9 +12266,9 @@
       {
         "ecosystem": "maven",
         "checked": 500,
-        "affected": 15,
+        "affected": 16,
         "malicious": 0,
-        "vulnerabilities": 42
+        "vulnerabilities": 44
       },
       {
         "ecosystem": "packagist",
@@ -8863,8 +12318,8 @@
         "quarter": "2024Q1",
         "ecosystem": "maven",
         "n": 500,
-        "knownThen": 12,
-        "knownNow": 72
+        "knownThen": 11,
+        "knownNow": 73
       },
       {
         "quarter": "2024Q1",
@@ -8912,8 +12367,8 @@
         "quarter": "2024Q2",
         "ecosystem": "maven",
         "n": 500,
-        "knownThen": 12,
-        "knownNow": 73
+        "knownThen": 11,
+        "knownNow": 75
       },
       {
         "quarter": "2024Q2",
@@ -8962,7 +12417,7 @@
         "ecosystem": "maven",
         "n": 500,
         "knownThen": 11,
-        "knownNow": 73
+        "knownNow": 74
       },
       {
         "quarter": "2024Q3",
@@ -9011,7 +12466,7 @@
         "ecosystem": "maven",
         "n": 500,
         "knownThen": 11,
-        "knownNow": 72
+        "knownNow": 71
       },
       {
         "quarter": "2024Q4",
@@ -9059,8 +12514,8 @@
         "quarter": "2025Q1",
         "ecosystem": "maven",
         "n": 500,
-        "knownThen": 12,
-        "knownNow": 67
+        "knownThen": 11,
+        "knownNow": 68
       },
       {
         "quarter": "2025Q1",
@@ -9108,7 +12563,7 @@
         "quarter": "2025Q2",
         "ecosystem": "maven",
         "n": 500,
-        "knownThen": 13,
+        "knownThen": 12,
         "knownNow": 63
       },
       {
@@ -9207,7 +12662,7 @@
         "ecosystem": "maven",
         "n": 500,
         "knownThen": 16,
-        "knownNow": 60
+        "knownNow": 61
       },
       {
         "quarter": "2025Q4",
@@ -9305,7 +12760,7 @@
         "ecosystem": "maven",
         "n": 500,
         "knownThen": 17,
-        "knownNow": 27
+        "knownNow": 28
       },
       {
         "quarter": "2026Q2",
@@ -9463,8 +12918,8 @@
       {
         "ecosystem": "maven",
         "database": "GHSA",
-        "vulnerabilities": 283,
-        "first": 282,
+        "vulnerabilities": 289,
+        "first": 288,
         "medianLagDays": 0.05149105324074074
       },
       {
@@ -9751,5 +13206,2030 @@
         ]
       }
     ]
-  }
+  },
+  "trustDowngrades": [
+    {
+      "ecosystem": "pypi",
+      "withPriorEvidence": 213,
+      "scope": "all releases",
+      "latestLevels": {
+        "none": 278,
+        "signed": 17,
+        "trusted_publisher_source": 205
+      },
+      "transitions": {
+        "trusted_publisher_source → none": 12
+      },
+      "n": 500,
+      "t": 12,
+      "f": 488,
+      "u": 0,
+      "pct": 0.024,
+      "pctKnown": 0.024,
+      "lo": 0.013781314596471032,
+      "hi": 0.0414770576365599
+    },
+    {
+      "ecosystem": "npm",
+      "withPriorEvidence": 151,
+      "scope": "all releases",
+      "latestLevels": {
+        "none": 325,
+        "source_named": 1,
+        "trusted_publisher_source": 134,
+        "staged_publish": 40
+      },
+      "transitions": {},
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    },
+    {
+      "ecosystem": "crates",
+      "withPriorEvidence": 63,
+      "scope": "all releases",
+      "latestLevels": {
+        "none": 421,
+        "trusted_publisher": 79
+      },
+      "transitions": {
+        "trusted_publisher → none": 2
+      },
+      "n": 500,
+      "t": 2,
+      "f": 498,
+      "u": 0,
+      "pct": 0.004,
+      "pctKnown": 0.004,
+      "lo": 0.001097630512817676,
+      "hi": 0.014465715343449847
+    },
+    {
+      "ecosystem": "rubygems",
+      "withPriorEvidence": 66,
+      "scope": "all releases",
+      "latestLevels": {
+        "none": 422,
+        "trusted_publisher_source": 78
+      },
+      "transitions": {
+        "trusted_publisher_source → none": 7
+      },
+      "n": 500,
+      "t": 7,
+      "f": 493,
+      "u": 0,
+      "pct": 0.014,
+      "pctKnown": 0.014,
+      "lo": 0.00679778975361831,
+      "hi": 0.028613069291030913
+    },
+    {
+      "ecosystem": "maven",
+      "withPriorEvidence": 361,
+      "scope": "stored releases",
+      "latestLevels": {
+        "none": 19,
+        "signed": 479,
+        "source_named": 2
+      },
+      "transitions": {},
+      "n": 500,
+      "t": 0,
+      "f": 500,
+      "u": 0,
+      "pct": 0,
+      "pctKnown": 0,
+      "lo": 0,
+      "hi": 0.007624340580914839
+    }
+  ],
+  "attestations": [
+    {
+      "ecosystem": "pypi",
+      "attested": 222,
+      "slsa": 0,
+      "otherPredicate": 222,
+      "predicateUnknown": 0,
+      "withCommit": 205,
+      "withoutCommit": 17,
+      "commitUnknown": 0
+    },
+    {
+      "ecosystem": "npm",
+      "attested": 170,
+      "slsa": 170,
+      "otherPredicate": 0,
+      "predicateUnknown": 0,
+      "withCommit": 170,
+      "withoutCommit": 0,
+      "commitUnknown": 0
+    },
+    {
+      "ecosystem": "rubygems",
+      "attested": 78,
+      "slsa": 0,
+      "otherPredicate": 78,
+      "predicateUnknown": 0,
+      "withCommit": 78,
+      "withoutCommit": 0,
+      "commitUnknown": 0
+    },
+    {
+      "ecosystem": "maven",
+      "attested": 2,
+      "slsa": 0,
+      "otherPredicate": 2,
+      "predicateUnknown": 0,
+      "withCommit": 2,
+      "withoutCommit": 0,
+      "commitUnknown": 0
+    }
+  ],
+  "claims": [
+    {
+      "ecosystem": "pypi",
+      "none": 278,
+      "signed": 17,
+      "sourceNamed": 205,
+      "unknown": 0,
+      "atLeastSigned": {
+        "n": 500,
+        "t": 222,
+        "f": 278,
+        "u": 0,
+        "pct": 0.444,
+        "pctKnown": 0.444,
+        "lo": 0.40104081884845594,
+        "hi": 0.4878131072966066
+      },
+      "sourceNamedShare": {
+        "n": 500,
+        "t": 205,
+        "f": 295,
+        "u": 0,
+        "pct": 0.41,
+        "pctKnown": 0.41,
+        "lo": 0.36773506908212333,
+        "hi": 0.45363731222244136
+      }
+    },
+    {
+      "ecosystem": "npm",
+      "none": 330,
+      "signed": 0,
+      "sourceNamed": 170,
+      "unknown": 0,
+      "atLeastSigned": {
+        "n": 500,
+        "t": 170,
+        "f": 330,
+        "u": 0,
+        "pct": 0.34,
+        "pctKnown": 0.34,
+        "lo": 0.299838858148611,
+        "hi": 0.38260093083728186
+      },
+      "sourceNamedShare": {
+        "n": 500,
+        "t": 170,
+        "f": 330,
+        "u": 0,
+        "pct": 0.34,
+        "pctKnown": 0.34,
+        "lo": 0.299838858148611,
+        "hi": 0.38260093083728186
+      }
+    },
+    {
+      "ecosystem": "rubygems",
+      "none": 0,
+      "signed": 0,
+      "sourceNamed": 78,
+      "unknown": 422,
+      "atLeastSigned": {
+        "n": 500,
+        "t": 78,
+        "f": 0,
+        "u": 422,
+        "pct": 0.156,
+        "pctKnown": 1,
+        "lo": 0.12683079119435292,
+        "hi": 0.19041475512531653
+      },
+      "sourceNamedShare": {
+        "n": 500,
+        "t": 78,
+        "f": 0,
+        "u": 422,
+        "pct": 0.156,
+        "pctKnown": 1,
+        "lo": 0.12683079119435292,
+        "hi": 0.19041475512531653
+      }
+    },
+    {
+      "ecosystem": "maven",
+      "none": 19,
+      "signed": 479,
+      "sourceNamed": 2,
+      "unknown": 0,
+      "atLeastSigned": {
+        "n": 500,
+        "t": 481,
+        "f": 19,
+        "u": 0,
+        "pct": 0.962,
+        "pctKnown": 0.962,
+        "lo": 0.941415227274959,
+        "hi": 0.9755398820282757
+      },
+      "sourceNamedShare": {
+        "n": 500,
+        "t": 2,
+        "f": 498,
+        "u": 0,
+        "pct": 0.004,
+        "pctKnown": 0.004,
+        "lo": 0.001097630512817676,
+        "hi": 0.014465715343449847
+      }
+    }
+  ],
+  "claimSeries": [
+    {
+      "quarter": "2024Q1",
+      "ecosystem": "pypi",
+      "none": 463,
+      "signed": 0,
+      "sourceNamed": 0,
+      "unknown": 0,
+      "atLeastSigned": {
+        "n": 463,
+        "t": 0,
+        "f": 463,
+        "u": 0,
+        "pct": 0,
+        "pctKnown": 0,
+        "lo": 0,
+        "hi": 0.008228615535778215
+      },
+      "sourceNamedShare": {
+        "n": 463,
+        "t": 0,
+        "f": 463,
+        "u": 0,
+        "pct": 0,
+        "pctKnown": 0,
+        "lo": 0,
+        "hi": 0.008228615535778215
+      }
+    },
+    {
+      "quarter": "2024Q1",
+      "ecosystem": "npm",
+      "none": 453,
+      "signed": 0,
+      "sourceNamed": 22,
+      "unknown": 0,
+      "atLeastSigned": {
+        "n": 475,
+        "t": 22,
+        "f": 453,
+        "u": 0,
+        "pct": 0.04631578947368421,
+        "pctKnown": 0.04631578947368421,
+        "lo": 0.030782487883033942,
+        "hi": 0.06912836568646832
+      },
+      "sourceNamedShare": {
+        "n": 475,
+        "t": 22,
+        "f": 453,
+        "u": 0,
+        "pct": 0.04631578947368421,
+        "pctKnown": 0.04631578947368421,
+        "lo": 0.030782487883033942,
+        "hi": 0.06912836568646832
+      }
+    },
+    {
+      "quarter": "2024Q1",
+      "ecosystem": "rubygems",
+      "none": 0,
+      "signed": 0,
+      "sourceNamed": 0,
+      "unknown": 500,
+      "atLeastSigned": {
+        "n": 500,
+        "t": 0,
+        "f": 0,
+        "u": 500,
+        "pct": 0,
+        "pctKnown": null,
+        "lo": 0,
+        "hi": 0.007624340580914839
+      },
+      "sourceNamedShare": {
+        "n": 500,
+        "t": 0,
+        "f": 0,
+        "u": 500,
+        "pct": 0,
+        "pctKnown": null,
+        "lo": 0,
+        "hi": 0.007624340580914839
+      }
+    },
+    {
+      "quarter": "2024Q1",
+      "ecosystem": "maven",
+      "none": 23,
+      "signed": 477,
+      "sourceNamed": 0,
+      "unknown": 0,
+      "atLeastSigned": {
+        "n": 500,
+        "t": 477,
+        "f": 23,
+        "u": 0,
+        "pct": 0.954,
+        "pctKnown": 0.954,
+        "lo": 0.9319222070267744,
+        "hi": 0.969154891725755
+      },
+      "sourceNamedShare": {
+        "n": 500,
+        "t": 0,
+        "f": 500,
+        "u": 0,
+        "pct": 0,
+        "pctKnown": 0,
+        "lo": 0,
+        "hi": 0.007624340580914839
+      }
+    },
+    {
+      "quarter": "2024Q2",
+      "ecosystem": "pypi",
+      "none": 468,
+      "signed": 0,
+      "sourceNamed": 0,
+      "unknown": 0,
+      "atLeastSigned": {
+        "n": 468,
+        "t": 0,
+        "f": 468,
+        "u": 0,
+        "pct": 0,
+        "pctKnown": 0,
+        "lo": 0,
+        "hi": 0.008141418709589102
+      },
+      "sourceNamedShare": {
+        "n": 468,
+        "t": 0,
+        "f": 468,
+        "u": 0,
+        "pct": 0,
+        "pctKnown": 0,
+        "lo": 0,
+        "hi": 0.008141418709589102
+      }
+    },
+    {
+      "quarter": "2024Q2",
+      "ecosystem": "npm",
+      "none": 452,
+      "signed": 0,
+      "sourceNamed": 26,
+      "unknown": 0,
+      "atLeastSigned": {
+        "n": 478,
+        "t": 26,
+        "f": 452,
+        "u": 0,
+        "pct": 0.05439330543933055,
+        "pctKnown": 0.05439330543933055,
+        "lo": 0.03738666768543367,
+        "hi": 0.07850510097005851
+      },
+      "sourceNamedShare": {
+        "n": 478,
+        "t": 26,
+        "f": 452,
+        "u": 0,
+        "pct": 0.05439330543933055,
+        "pctKnown": 0.05439330543933055,
+        "lo": 0.03738666768543367,
+        "hi": 0.07850510097005851
+      }
+    },
+    {
+      "quarter": "2024Q2",
+      "ecosystem": "rubygems",
+      "none": 0,
+      "signed": 0,
+      "sourceNamed": 0,
+      "unknown": 500,
+      "atLeastSigned": {
+        "n": 500,
+        "t": 0,
+        "f": 0,
+        "u": 500,
+        "pct": 0,
+        "pctKnown": null,
+        "lo": 0,
+        "hi": 0.007624340580914839
+      },
+      "sourceNamedShare": {
+        "n": 500,
+        "t": 0,
+        "f": 0,
+        "u": 500,
+        "pct": 0,
+        "pctKnown": null,
+        "lo": 0,
+        "hi": 0.007624340580914839
+      }
+    },
+    {
+      "quarter": "2024Q2",
+      "ecosystem": "maven",
+      "none": 23,
+      "signed": 477,
+      "sourceNamed": 0,
+      "unknown": 0,
+      "atLeastSigned": {
+        "n": 500,
+        "t": 477,
+        "f": 23,
+        "u": 0,
+        "pct": 0.954,
+        "pctKnown": 0.954,
+        "lo": 0.9319222070267744,
+        "hi": 0.969154891725755
+      },
+      "sourceNamedShare": {
+        "n": 500,
+        "t": 0,
+        "f": 500,
+        "u": 0,
+        "pct": 0,
+        "pctKnown": 0,
+        "lo": 0,
+        "hi": 0.007624340580914839
+      }
+    },
+    {
+      "quarter": "2024Q3",
+      "ecosystem": "pypi",
+      "none": 470,
+      "signed": 0,
+      "sourceNamed": 0,
+      "unknown": 0,
+      "atLeastSigned": {
+        "n": 470,
+        "t": 0,
+        "f": 470,
+        "u": 0,
+        "pct": 0,
+        "pctKnown": 0,
+        "lo": 0,
+        "hi": 0.008107055238191684
+      },
+      "sourceNamedShare": {
+        "n": 470,
+        "t": 0,
+        "f": 470,
+        "u": 0,
+        "pct": 0,
+        "pctKnown": 0,
+        "lo": 0,
+        "hi": 0.008107055238191684
+      }
+    },
+    {
+      "quarter": "2024Q3",
+      "ecosystem": "npm",
+      "none": 450,
+      "signed": 0,
+      "sourceNamed": 33,
+      "unknown": 0,
+      "atLeastSigned": {
+        "n": 483,
+        "t": 33,
+        "f": 450,
+        "u": 0,
+        "pct": 0.06832298136645963,
+        "pctKnown": 0.06832298136645963,
+        "lo": 0.04906032327941584,
+        "hi": 0.09439799894684525
+      },
+      "sourceNamedShare": {
+        "n": 483,
+        "t": 33,
+        "f": 450,
+        "u": 0,
+        "pct": 0.06832298136645963,
+        "pctKnown": 0.06832298136645963,
+        "lo": 0.04906032327941584,
+        "hi": 0.09439799894684525
+      }
+    },
+    {
+      "quarter": "2024Q3",
+      "ecosystem": "rubygems",
+      "none": 0,
+      "signed": 0,
+      "sourceNamed": 0,
+      "unknown": 500,
+      "atLeastSigned": {
+        "n": 500,
+        "t": 0,
+        "f": 0,
+        "u": 500,
+        "pct": 0,
+        "pctKnown": null,
+        "lo": 0,
+        "hi": 0.007624340580914839
+      },
+      "sourceNamedShare": {
+        "n": 500,
+        "t": 0,
+        "f": 0,
+        "u": 500,
+        "pct": 0,
+        "pctKnown": null,
+        "lo": 0,
+        "hi": 0.007624340580914839
+      }
+    },
+    {
+      "quarter": "2024Q3",
+      "ecosystem": "maven",
+      "none": 23,
+      "signed": 477,
+      "sourceNamed": 0,
+      "unknown": 0,
+      "atLeastSigned": {
+        "n": 500,
+        "t": 477,
+        "f": 23,
+        "u": 0,
+        "pct": 0.954,
+        "pctKnown": 0.954,
+        "lo": 0.9319222070267744,
+        "hi": 0.969154891725755
+      },
+      "sourceNamedShare": {
+        "n": 500,
+        "t": 0,
+        "f": 500,
+        "u": 0,
+        "pct": 0,
+        "pctKnown": 0,
+        "lo": 0,
+        "hi": 0.007624340580914839
+      }
+    },
+    {
+      "quarter": "2024Q4",
+      "ecosystem": "pypi",
+      "none": 415,
+      "signed": 0,
+      "sourceNamed": 59,
+      "unknown": 0,
+      "atLeastSigned": {
+        "n": 474,
+        "t": 59,
+        "f": 415,
+        "u": 0,
+        "pct": 0.12447257383966245,
+        "pctKnown": 0.12447257383966245,
+        "lo": 0.0977388934868949,
+        "hi": 0.15724412779917463
+      },
+      "sourceNamedShare": {
+        "n": 474,
+        "t": 59,
+        "f": 415,
+        "u": 0,
+        "pct": 0.12447257383966245,
+        "pctKnown": 0.12447257383966245,
+        "lo": 0.0977388934868949,
+        "hi": 0.15724412779917463
+      }
+    },
+    {
+      "quarter": "2024Q4",
+      "ecosystem": "npm",
+      "none": 450,
+      "signed": 0,
+      "sourceNamed": 42,
+      "unknown": 0,
+      "atLeastSigned": {
+        "n": 492,
+        "t": 42,
+        "f": 450,
+        "u": 0,
+        "pct": 0.08536585365853659,
+        "pctKnown": 0.08536585365853659,
+        "lo": 0.06377452421414313,
+        "hi": 0.11338181741062038
+      },
+      "sourceNamedShare": {
+        "n": 492,
+        "t": 42,
+        "f": 450,
+        "u": 0,
+        "pct": 0.08536585365853659,
+        "pctKnown": 0.08536585365853659,
+        "lo": 0.06377452421414313,
+        "hi": 0.11338181741062038
+      }
+    },
+    {
+      "quarter": "2024Q4",
+      "ecosystem": "rubygems",
+      "none": 0,
+      "signed": 0,
+      "sourceNamed": 15,
+      "unknown": 485,
+      "atLeastSigned": {
+        "n": 500,
+        "t": 15,
+        "f": 0,
+        "u": 485,
+        "pct": 0.03,
+        "pctKnown": 1,
+        "lo": 0.01826321312753015,
+        "hi": 0.0489036670185298
+      },
+      "sourceNamedShare": {
+        "n": 500,
+        "t": 15,
+        "f": 0,
+        "u": 485,
+        "pct": 0.03,
+        "pctKnown": 1,
+        "lo": 0.01826321312753015,
+        "hi": 0.0489036670185298
+      }
+    },
+    {
+      "quarter": "2024Q4",
+      "ecosystem": "maven",
+      "none": 23,
+      "signed": 477,
+      "sourceNamed": 0,
+      "unknown": 0,
+      "atLeastSigned": {
+        "n": 500,
+        "t": 477,
+        "f": 23,
+        "u": 0,
+        "pct": 0.954,
+        "pctKnown": 0.954,
+        "lo": 0.9319222070267744,
+        "hi": 0.969154891725755
+      },
+      "sourceNamedShare": {
+        "n": 500,
+        "t": 0,
+        "f": 500,
+        "u": 0,
+        "pct": 0,
+        "pctKnown": 0,
+        "lo": 0,
+        "hi": 0.007624340580914839
+      }
+    },
+    {
+      "quarter": "2025Q1",
+      "ecosystem": "pypi",
+      "none": 388,
+      "signed": 0,
+      "sourceNamed": 91,
+      "unknown": 0,
+      "atLeastSigned": {
+        "n": 479,
+        "t": 91,
+        "f": 388,
+        "u": 0,
+        "pct": 0.18997912317327767,
+        "pctKnown": 0.18997912317327767,
+        "lo": 0.15736857012196012,
+        "hi": 0.22752269276146206
+      },
+      "sourceNamedShare": {
+        "n": 479,
+        "t": 91,
+        "f": 388,
+        "u": 0,
+        "pct": 0.18997912317327767,
+        "pctKnown": 0.18997912317327767,
+        "lo": 0.15736857012196012,
+        "hi": 0.22752269276146206
+      }
+    },
+    {
+      "quarter": "2025Q1",
+      "ecosystem": "npm",
+      "none": 451,
+      "signed": 0,
+      "sourceNamed": 44,
+      "unknown": 0,
+      "atLeastSigned": {
+        "n": 495,
+        "t": 44,
+        "f": 451,
+        "u": 0,
+        "pct": 0.08888888888888889,
+        "pctKnown": 0.08888888888888889,
+        "lo": 0.06688157124022907,
+        "hi": 0.11722794340849331
+      },
+      "sourceNamedShare": {
+        "n": 495,
+        "t": 44,
+        "f": 451,
+        "u": 0,
+        "pct": 0.08888888888888889,
+        "pctKnown": 0.08888888888888889,
+        "lo": 0.06688157124022907,
+        "hi": 0.11722794340849331
+      }
+    },
+    {
+      "quarter": "2025Q1",
+      "ecosystem": "rubygems",
+      "none": 0,
+      "signed": 0,
+      "sourceNamed": 19,
+      "unknown": 481,
+      "atLeastSigned": {
+        "n": 500,
+        "t": 19,
+        "f": 0,
+        "u": 481,
+        "pct": 0.038,
+        "pctKnown": 1,
+        "lo": 0.024460117971724295,
+        "hi": 0.05858477272504103
+      },
+      "sourceNamedShare": {
+        "n": 500,
+        "t": 19,
+        "f": 0,
+        "u": 481,
+        "pct": 0.038,
+        "pctKnown": 1,
+        "lo": 0.024460117971724295,
+        "hi": 0.05858477272504103
+      }
+    },
+    {
+      "quarter": "2025Q1",
+      "ecosystem": "maven",
+      "none": 23,
+      "signed": 476,
+      "sourceNamed": 1,
+      "unknown": 0,
+      "atLeastSigned": {
+        "n": 500,
+        "t": 477,
+        "f": 23,
+        "u": 0,
+        "pct": 0.954,
+        "pctKnown": 0.954,
+        "lo": 0.9319222070267744,
+        "hi": 0.969154891725755
+      },
+      "sourceNamedShare": {
+        "n": 500,
+        "t": 1,
+        "f": 499,
+        "u": 0,
+        "pct": 0.002,
+        "pctKnown": 0.002,
+        "lo": 0.0003531363906594037,
+        "hi": 0.011240706827931778
+      }
+    },
+    {
+      "quarter": "2025Q2",
+      "ecosystem": "pypi",
+      "none": 368,
+      "signed": 0,
+      "sourceNamed": 113,
+      "unknown": 0,
+      "atLeastSigned": {
+        "n": 481,
+        "t": 113,
+        "f": 368,
+        "u": 0,
+        "pct": 0.23492723492723494,
+        "pctKnown": 0.23492723492723494,
+        "lo": 0.19923213755024965,
+        "hi": 0.2748227409488438
+      },
+      "sourceNamedShare": {
+        "n": 481,
+        "t": 113,
+        "f": 368,
+        "u": 0,
+        "pct": 0.23492723492723494,
+        "pctKnown": 0.23492723492723494,
+        "lo": 0.19923213755024965,
+        "hi": 0.2748227409488438
+      }
+    },
+    {
+      "quarter": "2025Q2",
+      "ecosystem": "npm",
+      "none": 448,
+      "signed": 0,
+      "sourceNamed": 50,
+      "unknown": 0,
+      "atLeastSigned": {
+        "n": 498,
+        "t": 50,
+        "f": 448,
+        "u": 0,
+        "pct": 0.10040160642570281,
+        "pctKnown": 0.10040160642570281,
+        "lo": 0.076988932043669,
+        "hi": 0.12993191326229514
+      },
+      "sourceNamedShare": {
+        "n": 498,
+        "t": 50,
+        "f": 448,
+        "u": 0,
+        "pct": 0.10040160642570281,
+        "pctKnown": 0.10040160642570281,
+        "lo": 0.076988932043669,
+        "hi": 0.12993191326229514
+      }
+    },
+    {
+      "quarter": "2025Q2",
+      "ecosystem": "rubygems",
+      "none": 0,
+      "signed": 0,
+      "sourceNamed": 35,
+      "unknown": 465,
+      "atLeastSigned": {
+        "n": 500,
+        "t": 35,
+        "f": 0,
+        "u": 465,
+        "pct": 0.07,
+        "pctKnown": 1,
+        "lo": 0.05075974281633724,
+        "hi": 0.09579719008324955
+      },
+      "sourceNamedShare": {
+        "n": 500,
+        "t": 35,
+        "f": 0,
+        "u": 465,
+        "pct": 0.07,
+        "pctKnown": 1,
+        "lo": 0.05075974281633724,
+        "hi": 0.09579719008324955
+      }
+    },
+    {
+      "quarter": "2025Q2",
+      "ecosystem": "maven",
+      "none": 22,
+      "signed": 477,
+      "sourceNamed": 1,
+      "unknown": 0,
+      "atLeastSigned": {
+        "n": 500,
+        "t": 478,
+        "f": 22,
+        "u": 0,
+        "pct": 0.956,
+        "pctKnown": 0.956,
+        "lo": 0.9342805569252562,
+        "hi": 0.9707660444649494
+      },
+      "sourceNamedShare": {
+        "n": 500,
+        "t": 1,
+        "f": 499,
+        "u": 0,
+        "pct": 0.002,
+        "pctKnown": 0.002,
+        "lo": 0.0003531363906594037,
+        "hi": 0.011240706827931778
+      }
+    },
+    {
+      "quarter": "2025Q3",
+      "ecosystem": "pypi",
+      "none": 354,
+      "signed": 0,
+      "sourceNamed": 130,
+      "unknown": 0,
+      "atLeastSigned": {
+        "n": 484,
+        "t": 130,
+        "f": 354,
+        "u": 0,
+        "pct": 0.26859504132231404,
+        "pctKnown": 0.26859504132231404,
+        "lo": 0.23104387554956907,
+        "hi": 0.30979055760076146
+      },
+      "sourceNamedShare": {
+        "n": 484,
+        "t": 130,
+        "f": 354,
+        "u": 0,
+        "pct": 0.26859504132231404,
+        "pctKnown": 0.26859504132231404,
+        "lo": 0.23104387554956907,
+        "hi": 0.30979055760076146
+      }
+    },
+    {
+      "quarter": "2025Q3",
+      "ecosystem": "npm",
+      "none": 435,
+      "signed": 0,
+      "sourceNamed": 64,
+      "unknown": 0,
+      "atLeastSigned": {
+        "n": 499,
+        "t": 64,
+        "f": 435,
+        "u": 0,
+        "pct": 0.1282565130260521,
+        "pctKnown": 0.1282565130260521,
+        "lo": 0.10173297676896514,
+        "hi": 0.16045992032152584
+      },
+      "sourceNamedShare": {
+        "n": 499,
+        "t": 64,
+        "f": 435,
+        "u": 0,
+        "pct": 0.1282565130260521,
+        "pctKnown": 0.1282565130260521,
+        "lo": 0.10173297676896514,
+        "hi": 0.16045992032152584
+      }
+    },
+    {
+      "quarter": "2025Q3",
+      "ecosystem": "rubygems",
+      "none": 0,
+      "signed": 0,
+      "sourceNamed": 51,
+      "unknown": 449,
+      "atLeastSigned": {
+        "n": 500,
+        "t": 51,
+        "f": 0,
+        "u": 449,
+        "pct": 0.102,
+        "pctKnown": 1,
+        "lo": 0.07843435193974738,
+        "hi": 0.13163462316266084
+      },
+      "sourceNamedShare": {
+        "n": 500,
+        "t": 51,
+        "f": 0,
+        "u": 449,
+        "pct": 0.102,
+        "pctKnown": 1,
+        "lo": 0.07843435193974738,
+        "hi": 0.13163462316266084
+      }
+    },
+    {
+      "quarter": "2025Q3",
+      "ecosystem": "maven",
+      "none": 21,
+      "signed": 478,
+      "sourceNamed": 1,
+      "unknown": 0,
+      "atLeastSigned": {
+        "n": 500,
+        "t": 479,
+        "f": 21,
+        "u": 0,
+        "pct": 0.958,
+        "pctKnown": 0.958,
+        "lo": 0.936648414045857,
+        "hi": 0.9723676899820252
+      },
+      "sourceNamedShare": {
+        "n": 500,
+        "t": 1,
+        "f": 499,
+        "u": 0,
+        "pct": 0.002,
+        "pctKnown": 0.002,
+        "lo": 0.0003531363906594037,
+        "hi": 0.011240706827931778
+      }
+    },
+    {
+      "quarter": "2025Q4",
+      "ecosystem": "pypi",
+      "none": 328,
+      "signed": 3,
+      "sourceNamed": 154,
+      "unknown": 0,
+      "atLeastSigned": {
+        "n": 485,
+        "t": 157,
+        "f": 328,
+        "u": 0,
+        "pct": 0.3237113402061856,
+        "pctKnown": 0.3237113402061856,
+        "lo": 0.283596372316751,
+        "hi": 0.36659696359356614
+      },
+      "sourceNamedShare": {
+        "n": 485,
+        "t": 154,
+        "f": 331,
+        "u": 0,
+        "pct": 0.31752577319587627,
+        "pctKnown": 0.31752577319587627,
+        "lo": 0.27766839225107354,
+        "hi": 0.3602510256210091
+      }
+    },
+    {
+      "quarter": "2025Q4",
+      "ecosystem": "npm",
+      "none": 420,
+      "signed": 0,
+      "sourceNamed": 79,
+      "unknown": 0,
+      "atLeastSigned": {
+        "n": 499,
+        "t": 79,
+        "f": 420,
+        "u": 0,
+        "pct": 0.15831663326653306,
+        "pctKnown": 0.15831663326653306,
+        "lo": 0.12891448417431436,
+        "hi": 0.19293936463392666
+      },
+      "sourceNamedShare": {
+        "n": 499,
+        "t": 79,
+        "f": 420,
+        "u": 0,
+        "pct": 0.15831663326653306,
+        "pctKnown": 0.15831663326653306,
+        "lo": 0.12891448417431436,
+        "hi": 0.19293936463392666
+      }
+    },
+    {
+      "quarter": "2025Q4",
+      "ecosystem": "rubygems",
+      "none": 0,
+      "signed": 0,
+      "sourceNamed": 59,
+      "unknown": 441,
+      "atLeastSigned": {
+        "n": 500,
+        "t": 59,
+        "f": 0,
+        "u": 441,
+        "pct": 0.118,
+        "pctKnown": 1,
+        "lo": 0.09259300807308093,
+        "hi": 0.149231988130738
+      },
+      "sourceNamedShare": {
+        "n": 500,
+        "t": 59,
+        "f": 0,
+        "u": 441,
+        "pct": 0.118,
+        "pctKnown": 1,
+        "lo": 0.09259300807308093,
+        "hi": 0.149231988130738
+      }
+    },
+    {
+      "quarter": "2025Q4",
+      "ecosystem": "maven",
+      "none": 21,
+      "signed": 478,
+      "sourceNamed": 1,
+      "unknown": 0,
+      "atLeastSigned": {
+        "n": 500,
+        "t": 479,
+        "f": 21,
+        "u": 0,
+        "pct": 0.958,
+        "pctKnown": 0.958,
+        "lo": 0.936648414045857,
+        "hi": 0.9723676899820252
+      },
+      "sourceNamedShare": {
+        "n": 500,
+        "t": 1,
+        "f": 499,
+        "u": 0,
+        "pct": 0.002,
+        "pctKnown": 0.002,
+        "lo": 0.0003531363906594037,
+        "hi": 0.011240706827931778
+      }
+    },
+    {
+      "quarter": "2026Q1",
+      "ecosystem": "pypi",
+      "none": 307,
+      "signed": 10,
+      "sourceNamed": 172,
+      "unknown": 0,
+      "atLeastSigned": {
+        "n": 489,
+        "t": 182,
+        "f": 307,
+        "u": 0,
+        "pct": 0.3721881390593047,
+        "pctKnown": 0.3721881390593047,
+        "lo": 0.3304960763691642,
+        "hi": 0.4158726640291409
+      },
+      "sourceNamedShare": {
+        "n": 489,
+        "t": 172,
+        "f": 317,
+        "u": 0,
+        "pct": 0.35173824130879344,
+        "pctKnown": 0.35173824130879344,
+        "lo": 0.31072008458657313,
+        "hi": 0.3950676542754608
+      }
+    },
+    {
+      "quarter": "2026Q1",
+      "ecosystem": "npm",
+      "none": 395,
+      "signed": 0,
+      "sourceNamed": 104,
+      "unknown": 0,
+      "atLeastSigned": {
+        "n": 499,
+        "t": 104,
+        "f": 395,
+        "u": 0,
+        "pct": 0.20841683366733466,
+        "pctKnown": 0.20841683366733466,
+        "lo": 0.1750730259363323,
+        "hi": 0.24621574240149216
+      },
+      "sourceNamedShare": {
+        "n": 499,
+        "t": 104,
+        "f": 395,
+        "u": 0,
+        "pct": 0.20841683366733466,
+        "pctKnown": 0.20841683366733466,
+        "lo": 0.1750730259363323,
+        "hi": 0.24621574240149216
+      }
+    },
+    {
+      "quarter": "2026Q1",
+      "ecosystem": "rubygems",
+      "none": 0,
+      "signed": 0,
+      "sourceNamed": 62,
+      "unknown": 438,
+      "atLeastSigned": {
+        "n": 500,
+        "t": 62,
+        "f": 0,
+        "u": 438,
+        "pct": 0.124,
+        "pctKnown": 1,
+        "lo": 0.09794609095557621,
+        "hi": 0.15578741316127176
+      },
+      "sourceNamedShare": {
+        "n": 500,
+        "t": 62,
+        "f": 0,
+        "u": 438,
+        "pct": 0.124,
+        "pctKnown": 1,
+        "lo": 0.09794609095557621,
+        "hi": 0.15578741316127176
+      }
+    },
+    {
+      "quarter": "2026Q1",
+      "ecosystem": "maven",
+      "none": 19,
+      "signed": 480,
+      "sourceNamed": 1,
+      "unknown": 0,
+      "atLeastSigned": {
+        "n": 500,
+        "t": 481,
+        "f": 19,
+        "u": 0,
+        "pct": 0.962,
+        "pctKnown": 0.962,
+        "lo": 0.941415227274959,
+        "hi": 0.9755398820282757
+      },
+      "sourceNamedShare": {
+        "n": 500,
+        "t": 1,
+        "f": 499,
+        "u": 0,
+        "pct": 0.002,
+        "pctKnown": 0.002,
+        "lo": 0.0003531363906594037,
+        "hi": 0.011240706827931778
+      }
+    },
+    {
+      "quarter": "2026Q2",
+      "ecosystem": "pypi",
+      "none": 291,
+      "signed": 17,
+      "sourceNamed": 185,
+      "unknown": 0,
+      "atLeastSigned": {
+        "n": 493,
+        "t": 202,
+        "f": 291,
+        "u": 0,
+        "pct": 0.40973630831643004,
+        "pctKnown": 0.40973630831643004,
+        "lo": 0.3671857111459207,
+        "hi": 0.45368269987518195
+      },
+      "sourceNamedShare": {
+        "n": 493,
+        "t": 185,
+        "f": 308,
+        "u": 0,
+        "pct": 0.3752535496957404,
+        "pctKnown": 0.3752535496957404,
+        "lo": 0.3336322505064208,
+        "hi": 0.41880386809577724
+      }
+    },
+    {
+      "quarter": "2026Q2",
+      "ecosystem": "npm",
+      "none": 355,
+      "signed": 0,
+      "sourceNamed": 145,
+      "unknown": 0,
+      "atLeastSigned": {
+        "n": 500,
+        "t": 145,
+        "f": 355,
+        "u": 0,
+        "pct": 0.29,
+        "pctKnown": 0.29,
+        "lo": 0.2519474195915272,
+        "hi": 0.33125480345245706
+      },
+      "sourceNamedShare": {
+        "n": 500,
+        "t": 145,
+        "f": 355,
+        "u": 0,
+        "pct": 0.29,
+        "pctKnown": 0.29,
+        "lo": 0.2519474195915272,
+        "hi": 0.33125480345245706
+      }
+    },
+    {
+      "quarter": "2026Q2",
+      "ecosystem": "rubygems",
+      "none": 0,
+      "signed": 0,
+      "sourceNamed": 64,
+      "unknown": 436,
+      "atLeastSigned": {
+        "n": 500,
+        "t": 64,
+        "f": 0,
+        "u": 436,
+        "pct": 0.128,
+        "pctKnown": 1,
+        "lo": 0.1015268238080646,
+        "hi": 0.16014568558413605
+      },
+      "sourceNamedShare": {
+        "n": 500,
+        "t": 64,
+        "f": 0,
+        "u": 436,
+        "pct": 0.128,
+        "pctKnown": 1,
+        "lo": 0.1015268238080646,
+        "hi": 0.16014568558413605
+      }
+    },
+    {
+      "quarter": "2026Q2",
+      "ecosystem": "maven",
+      "none": 19,
+      "signed": 480,
+      "sourceNamed": 1,
+      "unknown": 0,
+      "atLeastSigned": {
+        "n": 500,
+        "t": 481,
+        "f": 19,
+        "u": 0,
+        "pct": 0.962,
+        "pctKnown": 0.962,
+        "lo": 0.941415227274959,
+        "hi": 0.9755398820282757
+      },
+      "sourceNamedShare": {
+        "n": 500,
+        "t": 1,
+        "f": 499,
+        "u": 0,
+        "pct": 0.002,
+        "pctKnown": 0.002,
+        "lo": 0.0003531363906594037,
+        "hi": 0.011240706827931778
+      }
+    },
+    {
+      "quarter": "2026Q3",
+      "ecosystem": "pypi",
+      "none": 283,
+      "signed": 17,
+      "sourceNamed": 193,
+      "unknown": 0,
+      "atLeastSigned": {
+        "n": 493,
+        "t": 210,
+        "f": 283,
+        "u": 0,
+        "pct": 0.4259634888438134,
+        "pctKnown": 0.4259634888438134,
+        "lo": 0.3830515937019121,
+        "hi": 0.4700202490457339
+      },
+      "sourceNamedShare": {
+        "n": 493,
+        "t": 193,
+        "f": 300,
+        "u": 0,
+        "pct": 0.39148073022312374,
+        "pctKnown": 0.39148073022312374,
+        "lo": 0.3493943580603955,
+        "hi": 0.43524519226834596
+      }
+    },
+    {
+      "quarter": "2026Q3",
+      "ecosystem": "npm",
+      "none": 338,
+      "signed": 0,
+      "sourceNamed": 162,
+      "unknown": 0,
+      "atLeastSigned": {
+        "n": 500,
+        "t": 162,
+        "f": 338,
+        "u": 0,
+        "pct": 0.324,
+        "pctKnown": 0.324,
+        "lo": 0.2844552819324294,
+        "hi": 0.3662284859520527
+      },
+      "sourceNamedShare": {
+        "n": 500,
+        "t": 162,
+        "f": 338,
+        "u": 0,
+        "pct": 0.324,
+        "pctKnown": 0.324,
+        "lo": 0.2844552819324294,
+        "hi": 0.3662284859520527
+      }
+    },
+    {
+      "quarter": "2026Q3",
+      "ecosystem": "rubygems",
+      "none": 0,
+      "signed": 0,
+      "sourceNamed": 80,
+      "unknown": 420,
+      "atLeastSigned": {
+        "n": 500,
+        "t": 80,
+        "f": 0,
+        "u": 420,
+        "pct": 0.16,
+        "pctKnown": 1,
+        "lo": 0.1304763721377148,
+        "hi": 0.19470817945730734
+      },
+      "sourceNamedShare": {
+        "n": 500,
+        "t": 80,
+        "f": 0,
+        "u": 420,
+        "pct": 0.16,
+        "pctKnown": 1,
+        "lo": 0.1304763721377148,
+        "hi": 0.19470817945730734
+      }
+    },
+    {
+      "quarter": "2026Q3",
+      "ecosystem": "maven",
+      "none": 19,
+      "signed": 479,
+      "sourceNamed": 2,
+      "unknown": 0,
+      "atLeastSigned": {
+        "n": 500,
+        "t": 481,
+        "f": 19,
+        "u": 0,
+        "pct": 0.962,
+        "pctKnown": 0.962,
+        "lo": 0.941415227274959,
+        "hi": 0.9755398820282757
+      },
+      "sourceNamedShare": {
+        "n": 500,
+        "t": 2,
+        "f": 498,
+        "u": 0,
+        "pct": 0.004,
+        "pctKnown": 0.004,
+        "lo": 0.001097630512817676,
+        "hi": 0.014465715343449847
+      }
+    }
+  ],
+  "claimSplit": [
+    {
+      "ecosystem": "pypi",
+      "scope": "latest",
+      "claims": 222,
+      "unread": 0,
+      "repositoryAndCommit": 205,
+      "repositoryNoCommit": 0,
+      "commitNoRepository": 0,
+      "noSource": 17,
+      "commitNoWorkflow": 0,
+      "signedNoSource": 17
+    },
+    {
+      "ecosystem": "pypi",
+      "scope": "stored",
+      "claims": 904,
+      "unread": 0,
+      "repositoryAndCommit": 846,
+      "repositoryNoCommit": 0,
+      "commitNoRepository": 0,
+      "noSource": 58,
+      "commitNoWorkflow": 0,
+      "signedNoSource": 58
+    },
+    {
+      "ecosystem": "npm",
+      "scope": "latest",
+      "claims": 170,
+      "unread": 0,
+      "repositoryAndCommit": 170,
+      "repositoryNoCommit": 0,
+      "commitNoRepository": 0,
+      "noSource": 0,
+      "commitNoWorkflow": 0,
+      "signedNoSource": 0
+    },
+    {
+      "ecosystem": "npm",
+      "scope": "stored",
+      "claims": 694,
+      "unread": 0,
+      "repositoryAndCommit": 694,
+      "repositoryNoCommit": 0,
+      "commitNoRepository": 0,
+      "noSource": 0,
+      "commitNoWorkflow": 0,
+      "signedNoSource": 0
+    },
+    {
+      "ecosystem": "rubygems",
+      "scope": "latest",
+      "claims": 78,
+      "unread": 0,
+      "repositoryAndCommit": 78,
+      "repositoryNoCommit": 0,
+      "commitNoRepository": 0,
+      "noSource": 0,
+      "commitNoWorkflow": 0,
+      "signedNoSource": 0
+    },
+    {
+      "ecosystem": "rubygems",
+      "scope": "stored",
+      "claims": 230,
+      "unread": 0,
+      "repositoryAndCommit": 230,
+      "repositoryNoCommit": 0,
+      "commitNoRepository": 0,
+      "noSource": 0,
+      "commitNoWorkflow": 0,
+      "signedNoSource": 0
+    },
+    {
+      "ecosystem": "maven",
+      "scope": "latest",
+      "claims": 2,
+      "unread": 0,
+      "repositoryAndCommit": 2,
+      "repositoryNoCommit": 0,
+      "commitNoRepository": 0,
+      "noSource": 0,
+      "commitNoWorkflow": 0,
+      "signedNoSource": 479
+    },
+    {
+      "ecosystem": "maven",
+      "scope": "stored",
+      "claims": 9,
+      "unread": 0,
+      "repositoryAndCommit": 9,
+      "repositoryNoCommit": 0,
+      "commitNoRepository": 0,
+      "noSource": 0,
+      "commitNoWorkflow": 0,
+      "signedNoSource": 3023
+    }
+  ],
+  "eligible": [
+    {
+      "ecosystem": "pypi",
+      "mechanism": "trusted_publishing",
+      "launch": "2024-11-14",
+      "all": {
+        "n": 500,
+        "t": 222,
+        "f": 0,
+        "u": 278,
+        "pct": 0.444,
+        "pctKnown": 1,
+        "lo": 0.40104081884845594,
+        "hi": 0.4878131072966066
+      },
+      "eligible": {
+        "n": 452,
+        "t": 221,
+        "f": 0,
+        "u": 231,
+        "pct": 0.4889380530973451,
+        "pctKnown": 1,
+        "lo": 0.44314257233070214,
+        "hi": 0.5349199759409239
+      },
+      "lowerBound": true
+    },
+    {
+      "ecosystem": "pypi",
+      "mechanism": "signed_claim",
+      "launch": "2024-11-14",
+      "all": {
+        "n": 500,
+        "t": 222,
+        "f": 278,
+        "u": 0,
+        "pct": 0.444,
+        "pctKnown": 0.444,
+        "lo": 0.40104081884845594,
+        "hi": 0.4878131072966066
+      },
+      "eligible": {
+        "n": 452,
+        "t": 221,
+        "f": 231,
+        "u": 0,
+        "pct": 0.4889380530973451,
+        "pctKnown": 0.4889380530973451,
+        "lo": 0.44314257233070214,
+        "hi": 0.5349199759409239
+      },
+      "lowerBound": false
+    },
+    {
+      "ecosystem": "pypi",
+      "mechanism": "source_named",
+      "launch": "2024-11-14",
+      "all": {
+        "n": 500,
+        "t": 205,
+        "f": 295,
+        "u": 0,
+        "pct": 0.41,
+        "pctKnown": 0.41,
+        "lo": 0.36773506908212333,
+        "hi": 0.45363731222244136
+      },
+      "eligible": {
+        "n": 452,
+        "t": 204,
+        "f": 248,
+        "u": 0,
+        "pct": 0.45132743362831856,
+        "pctKnown": 0.45132743362831856,
+        "lo": 0.4060539158988547,
+        "hi": 0.4974212964962998
+      },
+      "lowerBound": false
+    },
+    {
+      "ecosystem": "npm",
+      "mechanism": "trusted_publishing",
+      "launch": "2025-07-31",
+      "all": {
+        "n": 500,
+        "t": 170,
+        "f": 330,
+        "u": 0,
+        "pct": 0.34,
+        "pctKnown": 0.34,
+        "lo": 0.299838858148611,
+        "hi": 0.38260093083728186
+      },
+      "eligible": {
+        "n": 303,
+        "t": 170,
+        "f": 133,
+        "u": 0,
+        "pct": 0.5610561056105611,
+        "pctKnown": 0.5610561056105611,
+        "lo": 0.5047601621097855,
+        "hi": 0.6158232823012051
+      },
+      "lowerBound": false
+    },
+    {
+      "ecosystem": "npm",
+      "mechanism": "signed_claim",
+      "launch": "2023-09-26",
+      "all": {
+        "n": 500,
+        "t": 170,
+        "f": 330,
+        "u": 0,
+        "pct": 0.34,
+        "pctKnown": 0.34,
+        "lo": 0.299838858148611,
+        "hi": 0.38260093083728186
+      },
+      "eligible": {
+        "n": 386,
+        "t": 170,
+        "f": 216,
+        "u": 0,
+        "pct": 0.44041450777202074,
+        "pctKnown": 0.44041450777202074,
+        "lo": 0.391718452877114,
+        "hi": 0.49028486167028346
+      },
+      "lowerBound": false
+    },
+    {
+      "ecosystem": "npm",
+      "mechanism": "source_named",
+      "launch": "2023-09-26",
+      "all": {
+        "n": 500,
+        "t": 170,
+        "f": 330,
+        "u": 0,
+        "pct": 0.34,
+        "pctKnown": 0.34,
+        "lo": 0.299838858148611,
+        "hi": 0.38260093083728186
+      },
+      "eligible": {
+        "n": 386,
+        "t": 170,
+        "f": 216,
+        "u": 0,
+        "pct": 0.44041450777202074,
+        "pctKnown": 0.44041450777202074,
+        "lo": 0.391718452877114,
+        "hi": 0.49028486167028346
+      },
+      "lowerBound": false
+    },
+    {
+      "ecosystem": "crates",
+      "mechanism": "trusted_publishing",
+      "launch": "2025-07-11",
+      "all": {
+        "n": 500,
+        "t": 79,
+        "f": 421,
+        "u": 0,
+        "pct": 0.158,
+        "pctKnown": 0.158,
+        "lo": 0.1286526976534581,
+        "hi": 0.19256235130388766
+      },
+      "eligible": {
+        "n": 403,
+        "t": 79,
+        "f": 324,
+        "u": 0,
+        "pct": 0.19602977667493796,
+        "pctKnown": 0.19602977667493796,
+        "lo": 0.16021734680196276,
+        "hi": 0.23758247263216337
+      },
+      "lowerBound": false
+    },
+    {
+      "ecosystem": "crates",
+      "mechanism": "token_lockout",
+      "launch": "2026-01-21",
+      "all": {
+        "n": 500,
+        "t": 77,
+        "f": 423,
+        "u": 0,
+        "pct": 0.154,
+        "pctKnown": 0.154,
+        "lo": 0.12501068007034682,
+        "hi": 0.18826536361164625
+      },
+      "eligible": {
+        "n": 346,
+        "t": 77,
+        "f": 269,
+        "u": 0,
+        "pct": 0.22254335260115607,
+        "pctKnown": 0.22254335260115607,
+        "lo": 0.1818965500248697,
+        "hi": 0.2692834198564384
+      },
+      "lowerBound": false
+    },
+    {
+      "ecosystem": "rubygems",
+      "mechanism": "trusted_publishing",
+      "launch": "2023-12-14",
+      "all": {
+        "n": 500,
+        "t": 112,
+        "f": 340,
+        "u": 48,
+        "pct": 0.224,
+        "pctKnown": 0.24778761061946902,
+        "lo": 0.18963897100646088,
+        "hi": 0.2625696649942042
+      },
+      "eligible": {
+        "n": 386,
+        "t": 112,
+        "f": 274,
+        "u": 0,
+        "pct": 0.29015544041450775,
+        "pctKnown": 0.29015544041450775,
+        "lo": 0.24712514693686408,
+        "hi": 0.3373213086431006
+      },
+      "lowerBound": true
+    },
+    {
+      "ecosystem": "rubygems",
+      "mechanism": "signed_claim",
+      "launch": "2024-12-01",
+      "all": {
+        "n": 500,
+        "t": 78,
+        "f": 0,
+        "u": 422,
+        "pct": 0.156,
+        "pctKnown": 1,
+        "lo": 0.12683079119435292,
+        "hi": 0.19041475512531653
+      },
+      "eligible": {
+        "n": 354,
+        "t": 78,
+        "f": 0,
+        "u": 276,
+        "pct": 0.22033898305084745,
+        "pctKnown": 1,
+        "lo": 0.18029246889103856,
+        "hi": 0.2663898674178993
+      },
+      "lowerBound": true
+    },
+    {
+      "ecosystem": "rubygems",
+      "mechanism": "source_named",
+      "launch": "2024-12-01",
+      "all": {
+        "n": 500,
+        "t": 78,
+        "f": 0,
+        "u": 422,
+        "pct": 0.156,
+        "pctKnown": 1,
+        "lo": 0.12683079119435292,
+        "hi": 0.19041475512531653
+      },
+      "eligible": {
+        "n": 354,
+        "t": 78,
+        "f": 0,
+        "u": 276,
+        "pct": 0.22033898305084745,
+        "pctKnown": 1,
+        "lo": 0.18029246889103856,
+        "hi": 0.2663898674178993
+      },
+      "lowerBound": true
+    },
+    {
+      "ecosystem": "maven",
+      "mechanism": "signed_claim",
+      "launch": null,
+      "all": {
+        "n": 500,
+        "t": 481,
+        "f": 19,
+        "u": 0,
+        "pct": 0.962,
+        "pctKnown": 0.962,
+        "lo": 0.941415227274959,
+        "hi": 0.9755398820282757
+      },
+      "eligible": {
+        "n": 500,
+        "t": 481,
+        "f": 19,
+        "u": 0,
+        "pct": 0.962,
+        "pctKnown": 0.962,
+        "lo": 0.941415227274959,
+        "hi": 0.9755398820282757
+      },
+      "lowerBound": false
+    },
+    {
+      "ecosystem": "maven",
+      "mechanism": "source_named",
+      "launch": "2025-01-28",
+      "all": {
+        "n": 500,
+        "t": 2,
+        "f": 498,
+        "u": 0,
+        "pct": 0.004,
+        "pctKnown": 0.004,
+        "lo": 0.001097630512817676,
+        "hi": 0.014465715343449847
+      },
+      "eligible": {
+        "n": 346,
+        "t": 2,
+        "f": 344,
+        "u": 0,
+        "pct": 0.005780346820809248,
+        "pctKnown": 0.005780346820809248,
+        "lo": 0.0015866134789065782,
+        "hi": 0.0208277078721734
+      },
+      "lowerBound": false
+    }
+  ],
+  "activity": [
+    {
+      "ecosystem": "pypi",
+      "since": "2023-10-25T18:32:16.601Z",
+      "n": 500,
+      "t": 25,
+      "f": 475,
+      "u": 0,
+      "pct": 0.05,
+      "pctKnown": 0.05,
+      "lo": 0.034093745141431014,
+      "hi": 0.07276816138139236
+    },
+    {
+      "ecosystem": "npm",
+      "since": "2023-10-25T18:32:16.601Z",
+      "n": 500,
+      "t": 113,
+      "f": 387,
+      "u": 0,
+      "pct": 0.226,
+      "pctKnown": 0.226,
+      "lo": 0.19150978061099255,
+      "hi": 0.26466835802734884
+    },
+    {
+      "ecosystem": "crates",
+      "since": "2023-10-25T18:32:16.601Z",
+      "n": 500,
+      "t": 34,
+      "f": 466,
+      "u": 0,
+      "pct": 0.068,
+      "pctKnown": 0.068,
+      "lo": 0.04906650729866234,
+      "hi": 0.09352092296324811
+    },
+    {
+      "ecosystem": "rubygems",
+      "since": "2023-10-25T18:32:16.601Z",
+      "n": 500,
+      "t": 110,
+      "f": 390,
+      "u": 0,
+      "pct": 0.22,
+      "pctKnown": 0.22,
+      "lo": 0.18590093232043148,
+      "hi": 0.25836869840488086
+    },
+    {
+      "ecosystem": "go",
+      "since": "2023-10-25T18:32:16.601Z",
+      "n": 500,
+      "t": 202,
+      "f": 298,
+      "u": 0,
+      "pct": 0.404,
+      "pctKnown": 0.404,
+      "lo": 0.36187922436898967,
+      "hi": 0.44758464902254613
+    },
+    {
+      "ecosystem": "maven",
+      "since": "2023-10-25T18:32:16.601Z",
+      "n": 500,
+      "t": 132,
+      "f": 368,
+      "u": 0,
+      "pct": 0.264,
+      "pctKnown": 0.264,
+      "lo": 0.22726783113894938,
+      "hi": 0.30433085761524253
+    },
+    {
+      "ecosystem": "packagist",
+      "since": "2023-10-25T18:32:16.601Z",
+      "n": 500,
+      "t": 34,
+      "f": 466,
+      "u": 0,
+      "pct": 0.068,
+      "pctKnown": 0.068,
+      "lo": 0.04906650729866234,
+      "hi": 0.09352092296324811
+    }
+  ],
+  "tokenLockout": [
+    {
+      "ecosystem": "crates",
+      "n": 500,
+      "t": 77,
+      "f": 423,
+      "u": 0,
+      "pct": 0.154,
+      "pctKnown": 0.154,
+      "lo": 0.12501068007034682,
+      "hi": 0.18826536361164625
+    }
+  ]
 }

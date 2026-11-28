@@ -14110,9 +14110,9 @@
     {
       "type": "library",
       "name": "com.baomidou:mybatis-plus-boot-starter",
-      "version": "3.5.18",
-      "bom-ref": "pkg:maven/com.baomidou/mybatis-plus-boot-starter@3.5.18",
-      "purl": "pkg:maven/com.baomidou/mybatis-plus-boot-starter@3.5.18"
+      "version": "3.5.18.1",
+      "bom-ref": "pkg:maven/com.baomidou/mybatis-plus-boot-starter@3.5.18.1",
+      "purl": "pkg:maven/com.baomidou/mybatis-plus-boot-starter@3.5.18.1"
     },
     {
       "type": "library",
@@ -14131,9 +14131,9 @@
     {
       "type": "library",
       "name": "com.datastax.cassandra:cassandra-driver-core",
-      "version": "4.0.0",
-      "bom-ref": "pkg:maven/com.datastax.cassandra/cassandra-driver-core@4.0.0",
-      "purl": "pkg:maven/com.datastax.cassandra/cassandra-driver-core@4.0.0"
+      "version": "3.11.5",
+      "bom-ref": "pkg:maven/com.datastax.cassandra/cassandra-driver-core@3.11.5",
+      "purl": "pkg:maven/com.datastax.cassandra/cassandra-driver-core@3.11.5"
     },
     {
       "type": "library",
@@ -14145,9 +14145,9 @@
     {
       "type": "library",
       "name": "com.fasterxml.jackson.core:jackson-annotations",
-      "version": "2.22",
-      "bom-ref": "pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.22",
-      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.22"
+      "version": "2.18.12",
+      "bom-ref": "pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.18.12",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.18.12"
     },
     {
       "type": "library",
@@ -14495,23 +14495,23 @@
     {
       "type": "library",
       "name": "com.squareup.okhttp3:logging-interceptor",
-      "version": "5.5.1",
-      "bom-ref": "pkg:maven/com.squareup.okhttp3/logging-interceptor@5.5.1",
-      "purl": "pkg:maven/com.squareup.okhttp3/logging-interceptor@5.5.1"
+      "version": "4.12.1",
+      "bom-ref": "pkg:maven/com.squareup.okhttp3/logging-interceptor@4.12.1",
+      "purl": "pkg:maven/com.squareup.okhttp3/logging-interceptor@4.12.1"
     },
     {
       "type": "library",
       "name": "com.squareup.okhttp3:mockwebserver",
-      "version": "5.5.1",
-      "bom-ref": "pkg:maven/com.squareup.okhttp3/mockwebserver@5.5.1",
-      "purl": "pkg:maven/com.squareup.okhttp3/mockwebserver@5.5.1"
+      "version": "4.12.1",
+      "bom-ref": "pkg:maven/com.squareup.okhttp3/mockwebserver@4.12.1",
+      "purl": "pkg:maven/com.squareup.okhttp3/mockwebserver@4.12.1"
     },
     {
       "type": "library",
       "name": "com.squareup.okhttp3:okhttp",
-      "version": "5.5.1",
-      "bom-ref": "pkg:maven/com.squareup.okhttp3/okhttp@5.5.1",
-      "purl": "pkg:maven/com.squareup.okhttp3/okhttp@5.5.1"
+      "version": "4.12.1",
+      "bom-ref": "pkg:maven/com.squareup.okhttp3/okhttp@4.12.1",
+      "purl": "pkg:maven/com.squareup.okhttp3/okhttp@4.12.1"
     },
     {
       "type": "library",
@@ -14684,9 +14684,9 @@
     {
       "type": "library",
       "name": "commons-collections:commons-collections",
-      "version": "20040616",
-      "bom-ref": "pkg:maven/commons-collections/commons-collections@20040616",
-      "purl": "pkg:maven/commons-collections/commons-collections@20040616"
+      "version": "3.2.2",
+      "bom-ref": "pkg:maven/commons-collections/commons-collections@3.2.2",
+      "purl": "pkg:maven/commons-collections/commons-collections@3.2.2"
     },
     {
       "type": "library",
@@ -14887,44 +14887,44 @@
     {
       "type": "library",
       "name": "io.netty:netty-all",
-      "version": "4.2.19.Final",
-      "bom-ref": "pkg:maven/io.netty/netty-all@4.2.19.Final",
-      "purl": "pkg:maven/io.netty/netty-all@4.2.19.Final"
+      "version": "4.1.139.Final",
+      "bom-ref": "pkg:maven/io.netty/netty-all@4.1.139.Final",
+      "purl": "pkg:maven/io.netty/netty-all@4.1.139.Final"
     },
     {
       "type": "library",
       "name": "io.netty:netty-buffer",
-      "version": "4.2.19.Final",
-      "bom-ref": "pkg:maven/io.netty/netty-buffer@4.2.19.Final",
-      "purl": "pkg:maven/io.netty/netty-buffer@4.2.19.Final"
+      "version": "4.1.139.Final",
+      "bom-ref": "pkg:maven/io.netty/netty-buffer@4.1.139.Final",
+      "purl": "pkg:maven/io.netty/netty-buffer@4.1.139.Final"
     },
     {
       "type": "library",
       "name": "io.netty:netty-codec-http",
-      "version": "4.2.19.Final",
-      "bom-ref": "pkg:maven/io.netty/netty-codec-http@4.2.19.Final",
-      "purl": "pkg:maven/io.netty/netty-codec-http@4.2.19.Final"
+      "version": "4.1.139.Final",
+      "bom-ref": "pkg:maven/io.netty/netty-codec-http@4.1.139.Final",
+      "purl": "pkg:maven/io.netty/netty-codec-http@4.1.139.Final"
     },
     {
       "type": "library",
       "name": "io.netty:netty-codec",
-      "version": "4.2.19.Final",
-      "bom-ref": "pkg:maven/io.netty/netty-codec@4.2.19.Final",
-      "purl": "pkg:maven/io.netty/netty-codec@4.2.19.Final"
+      "version": "4.1.139.Final",
+      "bom-ref": "pkg:maven/io.netty/netty-codec@4.1.139.Final",
+      "purl": "pkg:maven/io.netty/netty-codec@4.1.139.Final"
     },
     {
       "type": "library",
       "name": "io.netty:netty-common",
-      "version": "4.2.19.Final",
-      "bom-ref": "pkg:maven/io.netty/netty-common@4.2.19.Final",
-      "purl": "pkg:maven/io.netty/netty-common@4.2.19.Final"
+      "version": "4.1.139.Final",
+      "bom-ref": "pkg:maven/io.netty/netty-common@4.1.139.Final",
+      "purl": "pkg:maven/io.netty/netty-common@4.1.139.Final"
     },
     {
       "type": "library",
       "name": "io.netty:netty-handler",
-      "version": "4.2.19.Final",
-      "bom-ref": "pkg:maven/io.netty/netty-handler@4.2.19.Final",
-      "purl": "pkg:maven/io.netty/netty-handler@4.2.19.Final"
+      "version": "4.1.139.Final",
+      "bom-ref": "pkg:maven/io.netty/netty-handler@4.1.139.Final",
+      "purl": "pkg:maven/io.netty/netty-handler@4.1.139.Final"
     },
     {
       "type": "library",
@@ -14936,16 +14936,16 @@
     {
       "type": "library",
       "name": "io.netty:netty-transport-native-epoll",
-      "version": "4.2.19.Final",
-      "bom-ref": "pkg:maven/io.netty/netty-transport-native-epoll@4.2.19.Final",
-      "purl": "pkg:maven/io.netty/netty-transport-native-epoll@4.2.19.Final"
+      "version": "4.1.139.Final",
+      "bom-ref": "pkg:maven/io.netty/netty-transport-native-epoll@4.1.139.Final",
+      "purl": "pkg:maven/io.netty/netty-transport-native-epoll@4.1.139.Final"
     },
     {
       "type": "library",
       "name": "io.netty:netty-transport",
-      "version": "4.2.19.Final",
-      "bom-ref": "pkg:maven/io.netty/netty-transport@4.2.19.Final",
-      "purl": "pkg:maven/io.netty/netty-transport@4.2.19.Final"
+      "version": "4.1.139.Final",
+      "bom-ref": "pkg:maven/io.netty/netty-transport@4.1.139.Final",
+      "purl": "pkg:maven/io.netty/netty-transport@4.1.139.Final"
     },
     {
       "type": "library",
@@ -14971,16 +14971,16 @@
     {
       "type": "library",
       "name": "io.quarkus:quarkus-junit5",
-      "version": "3.40.1",
-      "bom-ref": "pkg:maven/io.quarkus/quarkus-junit5@3.40.1",
-      "purl": "pkg:maven/io.quarkus/quarkus-junit5@3.40.1"
+      "version": "3.40.1.1",
+      "bom-ref": "pkg:maven/io.quarkus/quarkus-junit5@3.40.1.1",
+      "purl": "pkg:maven/io.quarkus/quarkus-junit5@3.40.1.1"
     },
     {
       "type": "library",
       "name": "io.quarkus:quarkus-resteasy",
-      "version": "3.40.1",
-      "bom-ref": "pkg:maven/io.quarkus/quarkus-resteasy@3.40.1",
-      "purl": "pkg:maven/io.quarkus/quarkus-resteasy@3.40.1"
+      "version": "3.40.1.1",
+      "bom-ref": "pkg:maven/io.quarkus/quarkus-resteasy@3.40.1.1",
+      "purl": "pkg:maven/io.quarkus/quarkus-resteasy@3.40.1.1"
     },
     {
       "type": "library",
@@ -15034,9 +15034,9 @@
     {
       "type": "library",
       "name": "io.undertow:undertow-core",
-      "version": "2.4.4.Final",
-      "bom-ref": "pkg:maven/io.undertow/undertow-core@2.4.4.Final",
-      "purl": "pkg:maven/io.undertow/undertow-core@2.4.4.Final"
+      "version": "2.3.27.Final",
+      "bom-ref": "pkg:maven/io.undertow/undertow-core@2.3.27.Final",
+      "purl": "pkg:maven/io.undertow/undertow-core@2.3.27.Final"
     },
     {
       "type": "library",
@@ -15083,9 +15083,9 @@
     {
       "type": "library",
       "name": "jakarta.inject:jakarta.inject-api",
-      "version": "2.0.1.MR",
-      "bom-ref": "pkg:maven/jakarta.inject/jakarta.inject-api@2.0.1.MR",
-      "purl": "pkg:maven/jakarta.inject/jakarta.inject-api@2.0.1.MR"
+      "version": "1.0.5",
+      "bom-ref": "pkg:maven/jakarta.inject/jakarta.inject-api@1.0.5",
+      "purl": "pkg:maven/jakarta.inject/jakarta.inject-api@1.0.5"
     },
     {
       "type": "library",
@@ -15153,16 +15153,16 @@
     {
       "type": "library",
       "name": "javax.el:javax.el-api",
-      "version": "3.0.0",
-      "bom-ref": "pkg:maven/javax.el/javax.el-api@3.0.0",
-      "purl": "pkg:maven/javax.el/javax.el-api@3.0.0"
+      "version": "2.2.5",
+      "bom-ref": "pkg:maven/javax.el/javax.el-api@2.2.5",
+      "purl": "pkg:maven/javax.el/javax.el-api@2.2.5"
     },
     {
       "type": "library",
       "name": "javax.enterprise:cdi-api",
-      "version": "2.0-PFD2",
-      "bom-ref": "pkg:maven/javax.enterprise/cdi-api@2.0-PFD2",
-      "purl": "pkg:maven/javax.enterprise/cdi-api@2.0-PFD2"
+      "version": "2.0.SP1",
+      "bom-ref": "pkg:maven/javax.enterprise/cdi-api@2.0.SP1",
+      "purl": "pkg:maven/javax.enterprise/cdi-api@2.0.SP1"
     },
     {
       "type": "library",
@@ -15195,9 +15195,9 @@
     {
       "type": "library",
       "name": "javax.persistence:persistence-api",
-      "version": "1.0.2",
-      "bom-ref": "pkg:maven/javax.persistence/persistence-api@1.0.2",
-      "purl": "pkg:maven/javax.persistence/persistence-api@1.0.2"
+      "version": "1.0-rev-1",
+      "bom-ref": "pkg:maven/javax.persistence/persistence-api@1.0-rev-1",
+      "purl": "pkg:maven/javax.persistence/persistence-api@1.0-rev-1"
     },
     {
       "type": "library",
@@ -15230,9 +15230,9 @@
     {
       "type": "library",
       "name": "javax.servlet:jstl",
-      "version": "1.0.3",
-      "bom-ref": "pkg:maven/javax.servlet/jstl@1.0.3",
-      "purl": "pkg:maven/javax.servlet/jstl@1.0.3"
+      "version": "1.1.2",
+      "bom-ref": "pkg:maven/javax.servlet/jstl@1.1.2",
+      "purl": "pkg:maven/javax.servlet/jstl@1.1.2"
     },
     {
       "type": "library",
@@ -15342,9 +15342,9 @@
     {
       "type": "library",
       "name": "net.bytebuddy:byte-buddy",
-      "version": "1.18.16-jdk5",
-      "bom-ref": "pkg:maven/net.bytebuddy/byte-buddy@1.18.16-jdk5",
-      "purl": "pkg:maven/net.bytebuddy/byte-buddy@1.18.16-jdk5"
+      "version": "1.18.16",
+      "bom-ref": "pkg:maven/net.bytebuddy/byte-buddy@1.18.16",
+      "purl": "pkg:maven/net.bytebuddy/byte-buddy@1.18.16"
     },
     {
       "type": "library",
@@ -15405,9 +15405,9 @@
     {
       "type": "library",
       "name": "org.apache.camel:camel-core",
-      "version": "4.23.0",
-      "bom-ref": "pkg:maven/org.apache.camel/camel-core@4.23.0",
-      "purl": "pkg:maven/org.apache.camel/camel-core@4.23.0"
+      "version": "4.22.2",
+      "bom-ref": "pkg:maven/org.apache.camel/camel-core@4.22.2",
+      "purl": "pkg:maven/org.apache.camel/camel-core@4.22.2"
     },
     {
       "type": "library",
@@ -15510,23 +15510,23 @@
     {
       "type": "library",
       "name": "org.apache.cxf:cxf-rt-frontend-jaxrs",
-      "version": "4.2.4",
-      "bom-ref": "pkg:maven/org.apache.cxf/cxf-rt-frontend-jaxrs@4.2.4",
-      "purl": "pkg:maven/org.apache.cxf/cxf-rt-frontend-jaxrs@4.2.4"
+      "version": "3.6.13",
+      "bom-ref": "pkg:maven/org.apache.cxf/cxf-rt-frontend-jaxrs@3.6.13",
+      "purl": "pkg:maven/org.apache.cxf/cxf-rt-frontend-jaxrs@3.6.13"
     },
     {
       "type": "library",
       "name": "org.apache.cxf:cxf-rt-frontend-jaxws",
-      "version": "4.2.4",
-      "bom-ref": "pkg:maven/org.apache.cxf/cxf-rt-frontend-jaxws@4.2.4",
-      "purl": "pkg:maven/org.apache.cxf/cxf-rt-frontend-jaxws@4.2.4"
+      "version": "3.6.13",
+      "bom-ref": "pkg:maven/org.apache.cxf/cxf-rt-frontend-jaxws@3.6.13",
+      "purl": "pkg:maven/org.apache.cxf/cxf-rt-frontend-jaxws@3.6.13"
     },
     {
       "type": "library",
       "name": "org.apache.cxf:cxf-rt-transports-http",
-      "version": "4.2.4",
-      "bom-ref": "pkg:maven/org.apache.cxf/cxf-rt-transports-http@4.2.4",
-      "purl": "pkg:maven/org.apache.cxf/cxf-rt-transports-http@4.2.4"
+      "version": "3.6.13",
+      "bom-ref": "pkg:maven/org.apache.cxf/cxf-rt-transports-http@3.6.13",
+      "purl": "pkg:maven/org.apache.cxf/cxf-rt-transports-http@3.6.13"
     },
     {
       "type": "library",
@@ -15608,58 +15608,58 @@
     {
       "type": "library",
       "name": "org.apache.kafka:connect-api",
-      "version": "4.4.0",
-      "bom-ref": "pkg:maven/org.apache.kafka/connect-api@4.4.0",
-      "purl": "pkg:maven/org.apache.kafka/connect-api@4.4.0"
+      "version": "4.3.2",
+      "bom-ref": "pkg:maven/org.apache.kafka/connect-api@4.3.2",
+      "purl": "pkg:maven/org.apache.kafka/connect-api@4.3.2"
     },
     {
       "type": "library",
       "name": "org.apache.kafka:kafka-clients",
-      "version": "4.4.0",
-      "bom-ref": "pkg:maven/org.apache.kafka/kafka-clients@4.4.0",
-      "purl": "pkg:maven/org.apache.kafka/kafka-clients@4.4.0"
+      "version": "4.3.2",
+      "bom-ref": "pkg:maven/org.apache.kafka/kafka-clients@4.3.2",
+      "purl": "pkg:maven/org.apache.kafka/kafka-clients@4.3.2"
     },
     {
       "type": "library",
       "name": "org.apache.logging.log4j:log4j-1.2-api",
-      "version": "2.26.1",
-      "bom-ref": "pkg:maven/org.apache.logging.log4j/log4j-1.2-api@2.26.1",
-      "purl": "pkg:maven/org.apache.logging.log4j/log4j-1.2-api@2.26.1"
+      "version": "2.25.5",
+      "bom-ref": "pkg:maven/org.apache.logging.log4j/log4j-1.2-api@2.25.5",
+      "purl": "pkg:maven/org.apache.logging.log4j/log4j-1.2-api@2.25.5"
     },
     {
       "type": "library",
       "name": "org.apache.logging.log4j:log4j-api",
-      "version": "2.26.1",
-      "bom-ref": "pkg:maven/org.apache.logging.log4j/log4j-api@2.26.1",
-      "purl": "pkg:maven/org.apache.logging.log4j/log4j-api@2.26.1"
+      "version": "2.25.5",
+      "bom-ref": "pkg:maven/org.apache.logging.log4j/log4j-api@2.25.5",
+      "purl": "pkg:maven/org.apache.logging.log4j/log4j-api@2.25.5"
     },
     {
       "type": "library",
       "name": "org.apache.logging.log4j:log4j-core",
-      "version": "2.26.1",
-      "bom-ref": "pkg:maven/org.apache.logging.log4j/log4j-core@2.26.1",
-      "purl": "pkg:maven/org.apache.logging.log4j/log4j-core@2.26.1"
+      "version": "2.25.5",
+      "bom-ref": "pkg:maven/org.apache.logging.log4j/log4j-core@2.25.5",
+      "purl": "pkg:maven/org.apache.logging.log4j/log4j-core@2.25.5"
     },
     {
       "type": "library",
       "name": "org.apache.logging.log4j:log4j-jcl",
-      "version": "2.26.1",
-      "bom-ref": "pkg:maven/org.apache.logging.log4j/log4j-jcl@2.26.1",
-      "purl": "pkg:maven/org.apache.logging.log4j/log4j-jcl@2.26.1"
+      "version": "2.25.5",
+      "bom-ref": "pkg:maven/org.apache.logging.log4j/log4j-jcl@2.25.5",
+      "purl": "pkg:maven/org.apache.logging.log4j/log4j-jcl@2.25.5"
     },
     {
       "type": "library",
       "name": "org.apache.logging.log4j:log4j-slf4j-impl",
-      "version": "2.26.1",
-      "bom-ref": "pkg:maven/org.apache.logging.log4j/log4j-slf4j-impl@2.26.1",
-      "purl": "pkg:maven/org.apache.logging.log4j/log4j-slf4j-impl@2.26.1"
+      "version": "2.25.5",
+      "bom-ref": "pkg:maven/org.apache.logging.log4j/log4j-slf4j-impl@2.25.5",
+      "purl": "pkg:maven/org.apache.logging.log4j/log4j-slf4j-impl@2.25.5"
     },
     {
       "type": "library",
       "name": "org.apache.logging.log4j:log4j-web",
-      "version": "2.26.1",
-      "bom-ref": "pkg:maven/org.apache.logging.log4j/log4j-web@2.26.1",
-      "purl": "pkg:maven/org.apache.logging.log4j/log4j-web@2.26.1"
+      "version": "2.25.5",
+      "bom-ref": "pkg:maven/org.apache.logging.log4j/log4j-web@2.25.5",
+      "purl": "pkg:maven/org.apache.logging.log4j/log4j-web@2.25.5"
     },
     {
       "type": "library",
@@ -15727,9 +15727,9 @@
     {
       "type": "library",
       "name": "org.apache.maven:maven-project",
-      "version": "2.2.1",
-      "bom-ref": "pkg:maven/org.apache.maven/maven-project@2.2.1",
-      "purl": "pkg:maven/org.apache.maven/maven-project@2.2.1"
+      "version": "2.0.11",
+      "bom-ref": "pkg:maven/org.apache.maven/maven-project@2.0.11",
+      "purl": "pkg:maven/org.apache.maven/maven-project@2.0.11"
     },
     {
       "type": "library",
@@ -15790,16 +15790,16 @@
     {
       "type": "library",
       "name": "org.apache.tika:tika-core",
-      "version": "4.1.0",
-      "bom-ref": "pkg:maven/org.apache.tika/tika-core@4.1.0",
-      "purl": "pkg:maven/org.apache.tika/tika-core@4.1.0"
+      "version": "3.3.3",
+      "bom-ref": "pkg:maven/org.apache.tika/tika-core@3.3.3",
+      "purl": "pkg:maven/org.apache.tika/tika-core@3.3.3"
     },
     {
       "type": "library",
       "name": "org.apache.tomcat.embed:tomcat-embed-core",
-      "version": "11.0.27",
-      "bom-ref": "pkg:maven/org.apache.tomcat.embed/tomcat-embed-core@11.0.27",
-      "purl": "pkg:maven/org.apache.tomcat.embed/tomcat-embed-core@11.0.27"
+      "version": "10.1.61",
+      "bom-ref": "pkg:maven/org.apache.tomcat.embed/tomcat-embed-core@10.1.61",
+      "purl": "pkg:maven/org.apache.tomcat.embed/tomcat-embed-core@10.1.61"
     },
     {
       "type": "library",
@@ -15951,9 +15951,9 @@
     {
       "type": "library",
       "name": "org.codehaus.plexus:plexus-utils",
-      "version": "4.1.0",
-      "bom-ref": "pkg:maven/org.codehaus.plexus/plexus-utils@4.1.0",
-      "purl": "pkg:maven/org.codehaus.plexus/plexus-utils@4.1.0"
+      "version": "3.6.2",
+      "bom-ref": "pkg:maven/org.codehaus.plexus/plexus-utils@3.6.2",
+      "purl": "pkg:maven/org.codehaus.plexus/plexus-utils@3.6.2"
     },
     {
       "type": "library",
@@ -15986,30 +15986,30 @@
     {
       "type": "library",
       "name": "org.eclipse.jetty:jetty-http",
-      "version": "12.1.14",
-      "bom-ref": "pkg:maven/org.eclipse.jetty/jetty-http@12.1.14",
-      "purl": "pkg:maven/org.eclipse.jetty/jetty-http@12.1.14"
+      "version": "12.0.40",
+      "bom-ref": "pkg:maven/org.eclipse.jetty/jetty-http@12.0.40",
+      "purl": "pkg:maven/org.eclipse.jetty/jetty-http@12.0.40"
     },
     {
       "type": "library",
       "name": "org.eclipse.jetty:jetty-io",
-      "version": "12.1.14",
-      "bom-ref": "pkg:maven/org.eclipse.jetty/jetty-io@12.1.14",
-      "purl": "pkg:maven/org.eclipse.jetty/jetty-io@12.1.14"
+      "version": "12.0.40",
+      "bom-ref": "pkg:maven/org.eclipse.jetty/jetty-io@12.0.40",
+      "purl": "pkg:maven/org.eclipse.jetty/jetty-io@12.0.40"
     },
     {
       "type": "library",
       "name": "org.eclipse.jetty:jetty-security",
-      "version": "12.1.14",
-      "bom-ref": "pkg:maven/org.eclipse.jetty/jetty-security@12.1.14",
-      "purl": "pkg:maven/org.eclipse.jetty/jetty-security@12.1.14"
+      "version": "12.0.40",
+      "bom-ref": "pkg:maven/org.eclipse.jetty/jetty-security@12.0.40",
+      "purl": "pkg:maven/org.eclipse.jetty/jetty-security@12.0.40"
     },
     {
       "type": "library",
       "name": "org.eclipse.jetty:jetty-server",
-      "version": "12.1.14",
-      "bom-ref": "pkg:maven/org.eclipse.jetty/jetty-server@12.1.14",
-      "purl": "pkg:maven/org.eclipse.jetty/jetty-server@12.1.14"
+      "version": "12.0.40",
+      "bom-ref": "pkg:maven/org.eclipse.jetty/jetty-server@12.0.40",
+      "purl": "pkg:maven/org.eclipse.jetty/jetty-server@12.0.40"
     },
     {
       "type": "library",
@@ -16028,16 +16028,16 @@
     {
       "type": "library",
       "name": "org.eclipse.jetty:jetty-util",
-      "version": "12.1.14",
-      "bom-ref": "pkg:maven/org.eclipse.jetty/jetty-util@12.1.14",
-      "purl": "pkg:maven/org.eclipse.jetty/jetty-util@12.1.14"
+      "version": "12.0.40",
+      "bom-ref": "pkg:maven/org.eclipse.jetty/jetty-util@12.0.40",
+      "purl": "pkg:maven/org.eclipse.jetty/jetty-util@12.0.40"
     },
     {
       "type": "library",
       "name": "org.eclipse.jetty:jetty-webapp",
-      "version": "11.0.25",
-      "bom-ref": "pkg:maven/org.eclipse.jetty/jetty-webapp@11.0.25",
-      "purl": "pkg:maven/org.eclipse.jetty/jetty-webapp@11.0.25"
+      "version": "10.0.26",
+      "bom-ref": "pkg:maven/org.eclipse.jetty/jetty-webapp@10.0.26",
+      "purl": "pkg:maven/org.eclipse.jetty/jetty-webapp@10.0.26"
     },
     {
       "type": "library",
@@ -16140,9 +16140,9 @@
     {
       "type": "library",
       "name": "org.glassfish:jakarta.el",
-      "version": "4.0.2",
-      "bom-ref": "pkg:maven/org.glassfish/jakarta.el@4.0.2",
-      "purl": "pkg:maven/org.glassfish/jakarta.el@4.0.2"
+      "version": "3.0.4",
+      "bom-ref": "pkg:maven/org.glassfish/jakarta.el@3.0.4",
+      "purl": "pkg:maven/org.glassfish/jakarta.el@3.0.4"
     },
     {
       "type": "library",
@@ -16196,9 +16196,9 @@
     {
       "type": "library",
       "name": "org.hibernate.validator:hibernate-validator",
-      "version": "9.1.5.Final",
-      "bom-ref": "pkg:maven/org.hibernate.validator/hibernate-validator@9.1.5.Final",
-      "purl": "pkg:maven/org.hibernate.validator/hibernate-validator@9.1.5.Final"
+      "version": "7.0.7.Final",
+      "bom-ref": "pkg:maven/org.hibernate.validator/hibernate-validator@7.0.7.Final",
+      "purl": "pkg:maven/org.hibernate.validator/hibernate-validator@7.0.7.Final"
     },
     {
       "type": "library",
@@ -16210,16 +16210,16 @@
     {
       "type": "library",
       "name": "org.hibernate:hibernate-entitymanager",
-      "version": "5.6.15.Final",
-      "bom-ref": "pkg:maven/org.hibernate/hibernate-entitymanager@5.6.15.Final",
-      "purl": "pkg:maven/org.hibernate/hibernate-entitymanager@5.6.15.Final"
+      "version": "5.3.39.Final",
+      "bom-ref": "pkg:maven/org.hibernate/hibernate-entitymanager@5.3.39.Final",
+      "purl": "pkg:maven/org.hibernate/hibernate-entitymanager@5.3.39.Final"
     },
     {
       "type": "library",
       "name": "org.hibernate:hibernate-validator",
-      "version": "8.0.6.Final",
-      "bom-ref": "pkg:maven/org.hibernate/hibernate-validator@8.0.6.Final",
-      "purl": "pkg:maven/org.hibernate/hibernate-validator@8.0.6.Final"
+      "version": "7.0.7.Final",
+      "bom-ref": "pkg:maven/org.hibernate/hibernate-validator@7.0.7.Final",
+      "purl": "pkg:maven/org.hibernate/hibernate-validator@7.0.7.Final"
     },
     {
       "type": "library",
@@ -16686,9 +16686,9 @@
     {
       "type": "library",
       "name": "org.postgresql:postgresql",
-      "version": "42.7.14",
-      "bom-ref": "pkg:maven/org.postgresql/postgresql@42.7.14",
-      "purl": "pkg:maven/org.postgresql/postgresql@42.7.14"
+      "version": "42.2.29.jre7",
+      "bom-ref": "pkg:maven/org.postgresql/postgresql@42.2.29.jre7",
+      "purl": "pkg:maven/org.postgresql/postgresql@42.2.29.jre7"
     },
     {
       "type": "library",
@@ -16812,9 +16812,9 @@
     {
       "type": "library",
       "name": "org.scala-lang:scala-compiler",
-      "version": "2.13.18",
-      "bom-ref": "pkg:maven/org.scala-lang/scala-compiler@2.13.18",
-      "purl": "pkg:maven/org.scala-lang/scala-compiler@2.13.18"
+      "version": "2.12.21",
+      "bom-ref": "pkg:maven/org.scala-lang/scala-compiler@2.12.21",
+      "purl": "pkg:maven/org.scala-lang/scala-compiler@2.12.21"
     },
     {
       "type": "library",
@@ -16826,23 +16826,23 @@
     {
       "type": "library",
       "name": "org.scala-lang:scala-reflect",
-      "version": "2.13.18",
-      "bom-ref": "pkg:maven/org.scala-lang/scala-reflect@2.13.18",
-      "purl": "pkg:maven/org.scala-lang/scala-reflect@2.13.18"
+      "version": "2.12.21",
+      "bom-ref": "pkg:maven/org.scala-lang/scala-reflect@2.12.21",
+      "purl": "pkg:maven/org.scala-lang/scala-reflect@2.12.21"
     },
     {
       "type": "library",
       "name": "org.scala-lang:scala3-library_3",
-      "version": "3.10.0",
-      "bom-ref": "pkg:maven/org.scala-lang/scala3-library_3@3.10.0",
-      "purl": "pkg:maven/org.scala-lang/scala3-library_3@3.10.0"
+      "version": "3.3.9",
+      "bom-ref": "pkg:maven/org.scala-lang/scala3-library_3@3.3.9",
+      "purl": "pkg:maven/org.scala-lang/scala3-library_3@3.3.9"
     },
     {
       "type": "library",
       "name": "org.scala-lang:scala3-library_sjs1_3",
-      "version": "3.10.0",
-      "bom-ref": "pkg:maven/org.scala-lang/scala3-library_sjs1_3@3.10.0",
-      "purl": "pkg:maven/org.scala-lang/scala3-library_sjs1_3@3.10.0"
+      "version": "3.3.9",
+      "bom-ref": "pkg:maven/org.scala-lang/scala3-library_sjs1_3@3.3.9",
+      "purl": "pkg:maven/org.scala-lang/scala3-library_sjs1_3@3.3.9"
     },
     {
       "type": "library",
@@ -16875,44 +16875,44 @@
     {
       "type": "library",
       "name": "org.scalatest:scalatest_2.10",
-      "version": "3.3.0-SNAP3",
-      "bom-ref": "pkg:maven/org.scalatest/scalatest_2.10@3.3.0-SNAP3",
-      "purl": "pkg:maven/org.scalatest/scalatest_2.10@3.3.0-SNAP3"
+      "version": "3.2.20",
+      "bom-ref": "pkg:maven/org.scalatest/scalatest_2.10@3.2.20",
+      "purl": "pkg:maven/org.scalatest/scalatest_2.10@3.2.20"
     },
     {
       "type": "library",
       "name": "org.scalatest:scalatest_2.11",
-      "version": "3.3.0-SNAP4",
-      "bom-ref": "pkg:maven/org.scalatest/scalatest_2.11@3.3.0-SNAP4",
-      "purl": "pkg:maven/org.scalatest/scalatest_2.11@3.3.0-SNAP4"
+      "version": "3.2.20",
+      "bom-ref": "pkg:maven/org.scalatest/scalatest_2.11@3.2.20",
+      "purl": "pkg:maven/org.scalatest/scalatest_2.11@3.2.20"
     },
     {
       "type": "library",
       "name": "org.scalatest:scalatest_2.12",
-      "version": "3.3.0-SNAP4",
-      "bom-ref": "pkg:maven/org.scalatest/scalatest_2.12@3.3.0-SNAP4",
-      "purl": "pkg:maven/org.scalatest/scalatest_2.12@3.3.0-SNAP4"
+      "version": "3.2.20",
+      "bom-ref": "pkg:maven/org.scalatest/scalatest_2.12@3.2.20",
+      "purl": "pkg:maven/org.scalatest/scalatest_2.12@3.2.20"
     },
     {
       "type": "library",
       "name": "org.scalatest:scalatest_2.13",
-      "version": "3.3.0-SNAP4",
-      "bom-ref": "pkg:maven/org.scalatest/scalatest_2.13@3.3.0-SNAP4",
-      "purl": "pkg:maven/org.scalatest/scalatest_2.13@3.3.0-SNAP4"
+      "version": "3.2.20",
+      "bom-ref": "pkg:maven/org.scalatest/scalatest_2.13@3.2.20",
+      "purl": "pkg:maven/org.scalatest/scalatest_2.13@3.2.20"
     },
     {
       "type": "library",
       "name": "org.scalatest:scalatest_3",
-      "version": "3.3.0-SNAP4",
-      "bom-ref": "pkg:maven/org.scalatest/scalatest_3@3.3.0-SNAP4",
-      "purl": "pkg:maven/org.scalatest/scalatest_3@3.3.0-SNAP4"
+      "version": "3.2.20",
+      "bom-ref": "pkg:maven/org.scalatest/scalatest_3@3.2.20",
+      "purl": "pkg:maven/org.scalatest/scalatest_3@3.2.20"
     },
     {
       "type": "library",
       "name": "org.scalatest:scalatest_sjs0.6_2.12",
-      "version": "3.3.0-SNAP3",
-      "bom-ref": "pkg:maven/org.scalatest/scalatest_sjs0.6_2.12@3.3.0-SNAP3",
-      "purl": "pkg:maven/org.scalatest/scalatest_sjs0.6_2.12@3.3.0-SNAP3"
+      "version": "3.2.20",
+      "bom-ref": "pkg:maven/org.scalatest/scalatest_sjs0.6_2.12@3.2.20",
+      "purl": "pkg:maven/org.scalatest/scalatest_sjs0.6_2.12@3.2.20"
     },
     {
       "type": "library",
@@ -17015,9 +17015,9 @@
     {
       "type": "library",
       "name": "org.specs2:specs2_2.10",
-      "version": "3.3.1",
-      "bom-ref": "pkg:maven/org.specs2/specs2_2.10@3.3.1",
-      "purl": "pkg:maven/org.specs2/specs2_2.10@3.3.1"
+      "version": "2.5-scalaz-7.1.6",
+      "bom-ref": "pkg:maven/org.specs2/specs2_2.10@2.5-scalaz-7.1.6",
+      "purl": "pkg:maven/org.specs2/specs2_2.10@2.5-scalaz-7.1.6"
     },
     {
       "type": "library",
@@ -17428,16 +17428,16 @@
     {
       "type": "library",
       "name": "org.webjars.bowergithub.polymer:polymer",
-      "version": "2.8.0",
-      "bom-ref": "pkg:maven/org.webjars.bowergithub.polymer/polymer@2.8.0",
-      "purl": "pkg:maven/org.webjars.bowergithub.polymer/polymer@2.8.0"
+      "version": "1.10.1",
+      "bom-ref": "pkg:maven/org.webjars.bowergithub.polymer/polymer@1.10.1",
+      "purl": "pkg:maven/org.webjars.bowergithub.polymer/polymer@1.10.1"
     },
     {
       "type": "library",
       "name": "org.wso2.carbon:org.wso2.carbon.core",
-      "version": "5.3.6",
-      "bom-ref": "pkg:maven/org.wso2.carbon/org.wso2.carbon.core@5.3.6",
-      "purl": "pkg:maven/org.wso2.carbon/org.wso2.carbon.core@5.3.6"
+      "version": "4.12.60",
+      "bom-ref": "pkg:maven/org.wso2.carbon/org.wso2.carbon.core@4.12.60",
+      "purl": "pkg:maven/org.wso2.carbon/org.wso2.carbon.core@4.12.60"
     },
     {
       "type": "library",
@@ -17505,9 +17505,9 @@
     {
       "type": "library",
       "name": "xml-apis:xml-apis",
-      "version": "2.0.2",
-      "bom-ref": "pkg:maven/xml-apis/xml-apis@2.0.2",
-      "purl": "pkg:maven/xml-apis/xml-apis@2.0.2"
+      "version": "1.4.01",
+      "bom-ref": "pkg:maven/xml-apis/xml-apis@1.4.01",
+      "purl": "pkg:maven/xml-apis/xml-apis@1.4.01"
     },
     {
       "type": "library",
@@ -30558,7 +30558,7 @@
       "ref": "pkg:maven/com.amazonaws/aws-java-sdk-s3@1.12.797"
     },
     {
-      "ref": "pkg:maven/com.baomidou/mybatis-plus-boot-starter@3.5.18"
+      "ref": "pkg:maven/com.baomidou/mybatis-plus-boot-starter@3.5.18.1"
     },
     {
       "ref": "pkg:maven/com.beust/jcommander@1.82"
@@ -30567,13 +30567,13 @@
       "ref": "pkg:maven/com.chuusai/shapeless_2.12@2.3.13"
     },
     {
-      "ref": "pkg:maven/com.datastax.cassandra/cassandra-driver-core@4.0.0"
+      "ref": "pkg:maven/com.datastax.cassandra/cassandra-driver-core@3.11.5"
     },
     {
       "ref": "pkg:maven/com.esotericsoftware/kryo@5.7.1"
     },
     {
-      "ref": "pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.22"
+      "ref": "pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.18.12"
     },
     {
       "ref": "pkg:maven/com.fasterxml.jackson.core/jackson-core@2.22.4"
@@ -30723,13 +30723,13 @@
       "ref": "pkg:maven/com.squareup.okhttp/okhttp@2.7.5"
     },
     {
-      "ref": "pkg:maven/com.squareup.okhttp3/logging-interceptor@5.5.1"
+      "ref": "pkg:maven/com.squareup.okhttp3/logging-interceptor@4.12.1"
     },
     {
-      "ref": "pkg:maven/com.squareup.okhttp3/mockwebserver@5.5.1"
+      "ref": "pkg:maven/com.squareup.okhttp3/mockwebserver@4.12.1"
     },
     {
-      "ref": "pkg:maven/com.squareup.okhttp3/okhttp@5.5.1"
+      "ref": "pkg:maven/com.squareup.okhttp3/okhttp@4.12.1"
     },
     {
       "ref": "pkg:maven/com.squareup.okio/okio@3.18.2"
@@ -30804,7 +30804,7 @@
       "ref": "pkg:maven/commons-codec/commons-codec@1.23.0"
     },
     {
-      "ref": "pkg:maven/commons-collections/commons-collections@20040616"
+      "ref": "pkg:maven/commons-collections/commons-collections@3.2.2"
     },
     {
       "ref": "pkg:maven/commons-configuration/commons-configuration@1.10"
@@ -30891,31 +30891,31 @@
       "ref": "pkg:maven/io.micrometer/micrometer-registry-prometheus@1.17.2"
     },
     {
-      "ref": "pkg:maven/io.netty/netty-all@4.2.19.Final"
+      "ref": "pkg:maven/io.netty/netty-all@4.1.139.Final"
     },
     {
-      "ref": "pkg:maven/io.netty/netty-buffer@4.2.19.Final"
+      "ref": "pkg:maven/io.netty/netty-buffer@4.1.139.Final"
     },
     {
-      "ref": "pkg:maven/io.netty/netty-codec-http@4.2.19.Final"
+      "ref": "pkg:maven/io.netty/netty-codec-http@4.1.139.Final"
     },
     {
-      "ref": "pkg:maven/io.netty/netty-codec@4.2.19.Final"
+      "ref": "pkg:maven/io.netty/netty-codec@4.1.139.Final"
     },
     {
-      "ref": "pkg:maven/io.netty/netty-common@4.2.19.Final"
+      "ref": "pkg:maven/io.netty/netty-common@4.1.139.Final"
     },
     {
-      "ref": "pkg:maven/io.netty/netty-handler@4.2.19.Final"
+      "ref": "pkg:maven/io.netty/netty-handler@4.1.139.Final"
     },
     {
       "ref": "pkg:maven/io.netty/netty-tcnative-boringssl-static@2.0.84.Final"
     },
     {
-      "ref": "pkg:maven/io.netty/netty-transport-native-epoll@4.2.19.Final"
+      "ref": "pkg:maven/io.netty/netty-transport-native-epoll@4.1.139.Final"
     },
     {
-      "ref": "pkg:maven/io.netty/netty-transport@4.2.19.Final"
+      "ref": "pkg:maven/io.netty/netty-transport@4.1.139.Final"
     },
     {
       "ref": "pkg:maven/io.netty/netty@3.10.6.Final"
@@ -30927,10 +30927,10 @@
       "ref": "pkg:maven/io.prometheus/simpleclient@0.16.0"
     },
     {
-      "ref": "pkg:maven/io.quarkus/quarkus-junit5@3.40.1"
+      "ref": "pkg:maven/io.quarkus/quarkus-junit5@3.40.1.1"
     },
     {
-      "ref": "pkg:maven/io.quarkus/quarkus-resteasy@3.40.1"
+      "ref": "pkg:maven/io.quarkus/quarkus-resteasy@3.40.1.1"
     },
     {
       "ref": "pkg:maven/io.reactivex.rxjava2/rxjava@2.2.21"
@@ -30954,7 +30954,7 @@
       "ref": "pkg:maven/io.swagger/swagger-annotations@1.6.16"
     },
     {
-      "ref": "pkg:maven/io.undertow/undertow-core@2.4.4.Final"
+      "ref": "pkg:maven/io.undertow/undertow-core@2.3.27.Final"
     },
     {
       "ref": "pkg:maven/io.vertx/vertx-core@5.2.2"
@@ -30975,7 +30975,7 @@
       "ref": "pkg:maven/jakarta.enterprise/jakarta.enterprise.cdi-api@5.0.0"
     },
     {
-      "ref": "pkg:maven/jakarta.inject/jakarta.inject-api@2.0.1.MR"
+      "ref": "pkg:maven/jakarta.inject/jakarta.inject-api@1.0.5"
     },
     {
       "ref": "pkg:maven/jakarta.persistence/jakarta.persistence-api@3.2.0"
@@ -31005,10 +31005,10 @@
       "ref": "pkg:maven/javax.annotation/jsr250-api@1.0"
     },
     {
-      "ref": "pkg:maven/javax.el/javax.el-api@3.0.0"
+      "ref": "pkg:maven/javax.el/javax.el-api@2.2.5"
     },
     {
-      "ref": "pkg:maven/javax.enterprise/cdi-api@2.0-PFD2"
+      "ref": "pkg:maven/javax.enterprise/cdi-api@2.0.SP1"
     },
     {
       "ref": "pkg:maven/javax.inject/javax.inject@1"
@@ -31023,7 +31023,7 @@
       "ref": "pkg:maven/javax.persistence/javax.persistence-api@2.2"
     },
     {
-      "ref": "pkg:maven/javax.persistence/persistence-api@1.0.2"
+      "ref": "pkg:maven/javax.persistence/persistence-api@1.0-rev-1"
     },
     {
       "ref": "pkg:maven/javax.portlet/portlet-api@3.0.1"
@@ -31038,7 +31038,7 @@
       "ref": "pkg:maven/javax.servlet/javax.servlet-api@4.0.1"
     },
     {
-      "ref": "pkg:maven/javax.servlet/jstl@1.0.3"
+      "ref": "pkg:maven/javax.servlet/jstl@1.1.2"
     },
     {
       "ref": "pkg:maven/javax.servlet/servlet-api@2.5"
@@ -31086,7 +31086,7 @@
       "ref": "pkg:maven/mysql/mysql-connector-java@8.0.33"
     },
     {
-      "ref": "pkg:maven/net.bytebuddy/byte-buddy@1.18.16-jdk5"
+      "ref": "pkg:maven/net.bytebuddy/byte-buddy@1.18.16"
     },
     {
       "ref": "pkg:maven/net.java.dev.jna/jna@5.19.1"
@@ -31113,7 +31113,7 @@
       "ref": "pkg:maven/org.apache.avro/avro@1.12.2"
     },
     {
-      "ref": "pkg:maven/org.apache.camel/camel-core@4.23.0"
+      "ref": "pkg:maven/org.apache.camel/camel-core@4.22.2"
     },
     {
       "ref": "pkg:maven/org.apache.commons/commons-collections4@4.6.0"
@@ -31158,13 +31158,13 @@
       "ref": "pkg:maven/org.apache.curator/curator-test@5.9.0"
     },
     {
-      "ref": "pkg:maven/org.apache.cxf/cxf-rt-frontend-jaxrs@4.2.4"
+      "ref": "pkg:maven/org.apache.cxf/cxf-rt-frontend-jaxrs@3.6.13"
     },
     {
-      "ref": "pkg:maven/org.apache.cxf/cxf-rt-frontend-jaxws@4.2.4"
+      "ref": "pkg:maven/org.apache.cxf/cxf-rt-frontend-jaxws@3.6.13"
     },
     {
-      "ref": "pkg:maven/org.apache.cxf/cxf-rt-transports-http@4.2.4"
+      "ref": "pkg:maven/org.apache.cxf/cxf-rt-transports-http@3.6.13"
     },
     {
       "ref": "pkg:maven/org.apache.derby/derby@10.17.1.0"
@@ -31200,28 +31200,28 @@
       "ref": "pkg:maven/org.apache.httpcomponents/httpmime@4.5.14"
     },
     {
-      "ref": "pkg:maven/org.apache.kafka/connect-api@4.4.0"
+      "ref": "pkg:maven/org.apache.kafka/connect-api@4.3.2"
     },
     {
-      "ref": "pkg:maven/org.apache.kafka/kafka-clients@4.4.0"
+      "ref": "pkg:maven/org.apache.kafka/kafka-clients@4.3.2"
     },
     {
-      "ref": "pkg:maven/org.apache.logging.log4j/log4j-1.2-api@2.26.1"
+      "ref": "pkg:maven/org.apache.logging.log4j/log4j-1.2-api@2.25.5"
     },
     {
-      "ref": "pkg:maven/org.apache.logging.log4j/log4j-api@2.26.1"
+      "ref": "pkg:maven/org.apache.logging.log4j/log4j-api@2.25.5"
     },
     {
-      "ref": "pkg:maven/org.apache.logging.log4j/log4j-core@2.26.1"
+      "ref": "pkg:maven/org.apache.logging.log4j/log4j-core@2.25.5"
     },
     {
-      "ref": "pkg:maven/org.apache.logging.log4j/log4j-jcl@2.26.1"
+      "ref": "pkg:maven/org.apache.logging.log4j/log4j-jcl@2.25.5"
     },
     {
-      "ref": "pkg:maven/org.apache.logging.log4j/log4j-slf4j-impl@2.26.1"
+      "ref": "pkg:maven/org.apache.logging.log4j/log4j-slf4j-impl@2.25.5"
     },
     {
-      "ref": "pkg:maven/org.apache.logging.log4j/log4j-web@2.26.1"
+      "ref": "pkg:maven/org.apache.logging.log4j/log4j-web@2.25.5"
     },
     {
       "ref": "pkg:maven/org.apache.lucene/lucene-analyzers-common@8.11.4"
@@ -31251,7 +31251,7 @@
       "ref": "pkg:maven/org.apache.maven/maven-plugin-api@3.10.0"
     },
     {
-      "ref": "pkg:maven/org.apache.maven/maven-project@2.2.1"
+      "ref": "pkg:maven/org.apache.maven/maven-project@2.0.11"
     },
     {
       "ref": "pkg:maven/org.apache.poi/poi-ooxml@6.0.0"
@@ -31278,10 +31278,10 @@
       "ref": "pkg:maven/org.apache.thrift/libthrift@0.25.0"
     },
     {
-      "ref": "pkg:maven/org.apache.tika/tika-core@4.1.0"
+      "ref": "pkg:maven/org.apache.tika/tika-core@3.3.3"
     },
     {
-      "ref": "pkg:maven/org.apache.tomcat.embed/tomcat-embed-core@11.0.27"
+      "ref": "pkg:maven/org.apache.tomcat.embed/tomcat-embed-core@10.1.61"
     },
     {
       "ref": "pkg:maven/org.apache.velocity/velocity@1.7"
@@ -31347,7 +31347,7 @@
       "ref": "pkg:maven/org.codehaus.plexus/plexus-container-default@2.1.1"
     },
     {
-      "ref": "pkg:maven/org.codehaus.plexus/plexus-utils@4.1.0"
+      "ref": "pkg:maven/org.codehaus.plexus/plexus-utils@3.6.2"
     },
     {
       "ref": "pkg:maven/org.dom4j/dom4j@2.2.0"
@@ -31362,16 +31362,16 @@
       "ref": "pkg:maven/org.easytesting/fest-assert@1.4"
     },
     {
-      "ref": "pkg:maven/org.eclipse.jetty/jetty-http@12.1.14"
+      "ref": "pkg:maven/org.eclipse.jetty/jetty-http@12.0.40"
     },
     {
-      "ref": "pkg:maven/org.eclipse.jetty/jetty-io@12.1.14"
+      "ref": "pkg:maven/org.eclipse.jetty/jetty-io@12.0.40"
     },
     {
-      "ref": "pkg:maven/org.eclipse.jetty/jetty-security@12.1.14"
+      "ref": "pkg:maven/org.eclipse.jetty/jetty-security@12.0.40"
     },
     {
-      "ref": "pkg:maven/org.eclipse.jetty/jetty-server@12.1.14"
+      "ref": "pkg:maven/org.eclipse.jetty/jetty-server@12.0.40"
     },
     {
       "ref": "pkg:maven/org.eclipse.jetty/jetty-servlet@11.0.26"
@@ -31380,10 +31380,10 @@
       "ref": "pkg:maven/org.eclipse.jetty/jetty-servlets@11.0.26"
     },
     {
-      "ref": "pkg:maven/org.eclipse.jetty/jetty-util@12.1.14"
+      "ref": "pkg:maven/org.eclipse.jetty/jetty-util@12.0.40"
     },
     {
-      "ref": "pkg:maven/org.eclipse.jetty/jetty-webapp@11.0.25"
+      "ref": "pkg:maven/org.eclipse.jetty/jetty-webapp@10.0.26"
     },
     {
       "ref": "pkg:maven/org.eclipse.jgit/org.eclipse.jgit@7.8.0.202609011348-r"
@@ -31428,7 +31428,7 @@
       "ref": "pkg:maven/org.glassfish.jersey.media/jersey-media-multipart@4.0.3"
     },
     {
-      "ref": "pkg:maven/org.glassfish/jakarta.el@4.0.2"
+      "ref": "pkg:maven/org.glassfish/jakarta.el@3.0.4"
     },
     {
       "ref": "pkg:maven/org.glassfish/javax.el@3.0.0"
@@ -31452,16 +31452,16 @@
       "ref": "pkg:maven/org.hibernate.javax.persistence/hibernate-jpa-2.1-api@1.0.2.Final"
     },
     {
-      "ref": "pkg:maven/org.hibernate.validator/hibernate-validator@9.1.5.Final"
+      "ref": "pkg:maven/org.hibernate.validator/hibernate-validator@7.0.7.Final"
     },
     {
       "ref": "pkg:maven/org.hibernate/hibernate-core@7.4.14.Final"
     },
     {
-      "ref": "pkg:maven/org.hibernate/hibernate-entitymanager@5.6.15.Final"
+      "ref": "pkg:maven/org.hibernate/hibernate-entitymanager@5.3.39.Final"
     },
     {
-      "ref": "pkg:maven/org.hibernate/hibernate-validator@8.0.6.Final"
+      "ref": "pkg:maven/org.hibernate/hibernate-validator@7.0.7.Final"
     },
     {
       "ref": "pkg:maven/org.hsqldb/hsqldb@2.7.4"
@@ -31662,7 +31662,7 @@
       "ref": "pkg:maven/org.pegdown/pegdown@1.6.0"
     },
     {
-      "ref": "pkg:maven/org.postgresql/postgresql@42.7.14"
+      "ref": "pkg:maven/org.postgresql/postgresql@42.2.29.jre7"
     },
     {
       "ref": "pkg:maven/org.powermock/powermock-api-mockito@1.7.4"
@@ -31716,19 +31716,19 @@
       "ref": "pkg:maven/org.scala-lang.modules/scala-collection-compat_2.13@2.14.0"
     },
     {
-      "ref": "pkg:maven/org.scala-lang/scala-compiler@2.13.18"
+      "ref": "pkg:maven/org.scala-lang/scala-compiler@2.12.21"
     },
     {
       "ref": "pkg:maven/org.scala-lang/scala-library@3.10.0"
     },
     {
-      "ref": "pkg:maven/org.scala-lang/scala-reflect@2.13.18"
+      "ref": "pkg:maven/org.scala-lang/scala-reflect@2.12.21"
     },
     {
-      "ref": "pkg:maven/org.scala-lang/scala3-library_3@3.10.0"
+      "ref": "pkg:maven/org.scala-lang/scala3-library_3@3.3.9"
     },
     {
-      "ref": "pkg:maven/org.scala-lang/scala3-library_sjs1_3@3.10.0"
+      "ref": "pkg:maven/org.scala-lang/scala3-library_sjs1_3@3.3.9"
     },
     {
       "ref": "pkg:maven/org.scalacheck/scalacheck_2.10@1.14.3"
@@ -31743,22 +31743,22 @@
       "ref": "pkg:maven/org.scalacheck/scalacheck_2.13@1.20.0"
     },
     {
-      "ref": "pkg:maven/org.scalatest/scalatest_2.10@3.3.0-SNAP3"
+      "ref": "pkg:maven/org.scalatest/scalatest_2.10@3.2.20"
     },
     {
-      "ref": "pkg:maven/org.scalatest/scalatest_2.11@3.3.0-SNAP4"
+      "ref": "pkg:maven/org.scalatest/scalatest_2.11@3.2.20"
     },
     {
-      "ref": "pkg:maven/org.scalatest/scalatest_2.12@3.3.0-SNAP4"
+      "ref": "pkg:maven/org.scalatest/scalatest_2.12@3.2.20"
     },
     {
-      "ref": "pkg:maven/org.scalatest/scalatest_2.13@3.3.0-SNAP4"
+      "ref": "pkg:maven/org.scalatest/scalatest_2.13@3.2.20"
     },
     {
-      "ref": "pkg:maven/org.scalatest/scalatest_3@3.3.0-SNAP4"
+      "ref": "pkg:maven/org.scalatest/scalatest_3@3.2.20"
     },
     {
-      "ref": "pkg:maven/org.scalatest/scalatest_sjs0.6_2.12@3.3.0-SNAP3"
+      "ref": "pkg:maven/org.scalatest/scalatest_sjs0.6_2.12@3.2.20"
     },
     {
       "ref": "pkg:maven/org.scoverage/scalac-scoverage-plugin_2.10@1.4.1"
@@ -31803,7 +31803,7 @@
       "ref": "pkg:maven/org.slf4j/slf4j-simple@2.0.20"
     },
     {
-      "ref": "pkg:maven/org.specs2/specs2_2.10@3.3.1"
+      "ref": "pkg:maven/org.specs2/specs2_2.10@2.5-scalaz-7.1.6"
     },
     {
       "ref": "pkg:maven/org.specs2/specs2-core_2.11@4.10.6"
@@ -31980,10 +31980,10 @@
       "ref": "pkg:maven/org.typelevel/cats-effect_2.13@3.7.1"
     },
     {
-      "ref": "pkg:maven/org.webjars.bowergithub.polymer/polymer@2.8.0"
+      "ref": "pkg:maven/org.webjars.bowergithub.polymer/polymer@1.10.1"
     },
     {
-      "ref": "pkg:maven/org.wso2.carbon/org.wso2.carbon.core@5.3.6"
+      "ref": "pkg:maven/org.wso2.carbon/org.wso2.carbon.core@4.12.60"
     },
     {
       "ref": "pkg:maven/org.xerial.snappy/snappy-java@1.1.10.12"
@@ -32013,7 +32013,7 @@
       "ref": "pkg:maven/xerces/xercesImpl@2.12.2"
     },
     {
-      "ref": "pkg:maven/xml-apis/xml-apis@2.0.2"
+      "ref": "pkg:maven/xml-apis/xml-apis@1.4.01"
     },
     {
       "ref": "pkg:maven/xmlunit/xmlunit@1.6"
@@ -35141,7 +35141,7 @@
       "updated": "2026-09-10T03:50:36.926Z",
       "affects": [
         {
-          "ref": "pkg:maven/io.undertow/undertow-core@2.4.4.Final"
+          "ref": "pkg:maven/io.undertow/undertow-core@2.3.27.Final"
         }
       ]
     },
@@ -35392,6 +35392,45 @@
       ]
     },
     {
+      "bom-ref": "GHSA-673j-qm5f-xpv8",
+      "id": "GHSA-673j-qm5f-xpv8",
+      "source": {
+        "name": "GHSA",
+        "url": "https://osv.dev/vulnerability/GHSA-673j-qm5f-xpv8"
+      },
+      "references": [
+        {
+          "id": "BIT-postgresql-jdbc-driver-2022-26520",
+          "source": {
+            "name": "BIT",
+            "url": "https://osv.dev/vulnerability/BIT-postgresql-jdbc-driver-2022-26520"
+          }
+        },
+        {
+          "id": "CVE-2022-26520",
+          "source": {
+            "name": "CVE",
+            "url": "https://osv.dev/vulnerability/CVE-2022-26520"
+          }
+        },
+        {
+          "id": "GHSA-727h-hrw8-jg8q",
+          "source": {
+            "name": "GHSA",
+            "url": "https://osv.dev/vulnerability/GHSA-727h-hrw8-jg8q"
+          }
+        }
+      ],
+      "description": "pgjdbc Arbitrary File Write Vulnerability",
+      "published": "2022-02-16T00:08:18.000Z",
+      "updated": "2026-09-10T03:49:16.897Z",
+      "affects": [
+        {
+          "ref": "pkg:maven/org.postgresql/postgresql@42.2.29.jre7"
+        }
+      ]
+    },
+    {
       "bom-ref": "GHSA-685w-q87j-wqw3",
       "id": "GHSA-685w-q87j-wqw3",
       "source": {
@@ -35587,6 +35626,38 @@
       "affects": [
         {
           "ref": "pkg:maven/org.bouncycastle/bcprov-jdk15on@1.70"
+        }
+      ]
+    },
+    {
+      "bom-ref": "GHSA-98qh-xjc8-98pq",
+      "id": "GHSA-98qh-xjc8-98pq",
+      "source": {
+        "name": "GHSA",
+        "url": "https://osv.dev/vulnerability/GHSA-98qh-xjc8-98pq"
+      },
+      "references": [
+        {
+          "id": "BIT-postgresql-jdbc-driver-2026-42198",
+          "source": {
+            "name": "BIT",
+            "url": "https://osv.dev/vulnerability/BIT-postgresql-jdbc-driver-2026-42198"
+          }
+        },
+        {
+          "id": "CVE-2026-42198",
+          "source": {
+            "name": "CVE",
+            "url": "https://osv.dev/vulnerability/CVE-2026-42198"
+          }
+        }
+      ],
+      "description": "pgjdbc: Unbounded PBKDF2 iterations in SCRAM authentication allows CPU exhaustion DoS",
+      "published": "2026-05-05T20:09:36.000Z",
+      "updated": "2026-09-10T03:51:05.114Z",
+      "affects": [
+        {
+          "ref": "pkg:maven/org.postgresql/postgresql@42.2.29.jre7"
         }
       ]
     },

@@ -19,10 +19,10 @@ What each column asks:
 - **Scoped, expiring tokens**: Can publish credentials be limited to specific packages and made to expire?
 - **No code at install**: Does installing or building leave dependency code unexecuted by default?
 
-Protections against tampering and bad releases, complementing the trust score, which measures whether
-an outsider can verify who published a release and from what source. Not part of the score: these
-describe ecosystem defaults, not the sampled packages. *since* marks a value that changed recently,
-so the backfill quarters predate it.
+Protections against tampering and bad releases, complementing the per-release signals, which measure whether
+an outsider can verify who published a release and from what source. These describe ecosystem defaults, not the
+sampled packages. *since* marks a value that changed recently, so the backfill quarters predate it. The threat
+coverage matrix maps them to the attacker entry points they address.
 
 #### Notes and sources
 

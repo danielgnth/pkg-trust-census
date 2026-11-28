@@ -1,0 +1,8 @@
+eco_index,ecosystem,identity_publish_top,identity_publish_top_lo,identity_publish_top_hi,identity_publish_top_n,identity_publish_top_lower_bound,signed_claim_top,signed_claim_top_lo,signed_claim_top_hi,signed_claim_top_n,signed_claim_top_lower_bound,source_named_top,source_named_top_lo,source_named_top_hi,source_named_top_n,source_named_top_lower_bound,identity_publish_random,identity_publish_random_lo,identity_publish_random_hi,identity_publish_random_n,identity_publish_random_lower_bound,signed_claim_random,signed_claim_random_lo,signed_claim_random_hi,signed_claim_random_n,signed_claim_random_lower_bound,source_named_random,source_named_random_lo,source_named_random_hi,source_named_random_n,source_named_random_lower_bound
+0,PyPI,44.4,40.1,48.8,500,1,44.4,40.1,48.8,500,0,41.0,36.8,45.4,500,0,21.5,19.1,24.2,1000,1,21.5,19.1,24.2,1000,0,21.5,19.1,24.2,1000,0
+1,npm,34.0,30.0,38.3,500,0,34.0,30.0,38.3,500,0,34.0,30.0,38.3,500,0,11.2,9.4,13.3,1000,0,12.8,10.9,15.0,1000,0,12.8,10.9,15.0,1000,0
+2,crates.io,15.8,12.9,19.3,500,0,nan,nan,nan,500,0,nan,nan,nan,500,0,7.2,5.8,9.0,1000,0,nan,nan,nan,1000,0,nan,nan,nan,1000,0
+3,RubyGems,22.4,19.0,26.3,500,1,15.6,12.7,19.0,500,1,15.6,12.7,19.0,500,1,11.5,9.7,13.6,1000,1,5.5,4.2,7.1,1000,1,5.5,4.2,7.1,1000,1
+4,Go,nan,nan,nan,500,0,nan,nan,nan,500,0,nan,nan,nan,500,0,nan,nan,nan,1000,0,nan,nan,nan,1000,0,nan,nan,nan,1000,0
+5,Maven Central,nan,nan,nan,500,0,96.2,94.1,97.6,500,0,0.4,0.1,1.4,500,0,nan,nan,nan,1000,0,99.4,98.7,99.7,1000,0,0.0,0.0,0.4,1000,0
+6,Packagist,nan,nan,nan,500,0,nan,nan,nan,500,0,nan,nan,nan,500,0,nan,nan,nan,1000,0,nan,nan,nan,1000,0,nan,nan,nan,1000,0

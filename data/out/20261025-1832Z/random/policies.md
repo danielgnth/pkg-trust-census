@@ -1,17 +1,19 @@
-### Registry governance and containment (verified 2026-10-14)
+### Registry governance and containment (verified 2026-10-21)
 
-| | Owned namespaces | Confusable names blocked | Uploads scanned | Withdraw, keep lockfiles | Deletion restricted | Client acts on advisories |
-|---|---|---|---|---|---|---|
-| **PyPI** | ✗ no | ◐ partial | ◐ partial | ✓ yes | ✗ no | ✗ no |
-| **npm** | ◐ partial | ◐ partial | ◐ partial | ◐ partial | ✓ yes | ◐ partial |
-| **crates.io** | ✗ no | ◐ partial | ◐ partial | ✓ yes | ✓ yes | ✗ no |
-| **RubyGems** | ✗ no | ◐ partial | ✓ yes | ✗ no | ✗ no | ✗ no |
-| **Go** | ✓ yes | – n/a | ✗ no | ✓ yes | ✓ yes | ✗ no |
-| **Maven Central** | ✓ yes | – n/a | ✗ no | ✗ no | ✓ yes | ✗ no |
-| **Packagist** | ✓ yes | ◐ partial | ✓ yes (since 2026-03) | ◐ partial (since 2026-07) | ◐ partial (since 2026-07) | ✓ yes |
+| | MFA required | Token lockout | Owned namespaces | Confusable names blocked | Uploads scanned | Withdraw, keep lockfiles | Deletion restricted | Client acts on advisories |
+|---|---|---|---|---|---|---|---|---|
+| **PyPI** | ✓ yes (since 2024-01) | ✗ no | ✗ no | ◐ partial | ◐ partial | ✓ yes | ✗ no | ✗ no |
+| **npm** | ◐ partial (since 2022-11) | ✓ yes | ◐ partial | ◐ partial | ◐ partial | ◐ partial | ✓ yes | ◐ partial |
+| **crates.io** | ✗ no | ✓ yes (since 2026-01) | ✗ no | ◐ partial | ◐ partial | ✓ yes | ✓ yes | ✗ no |
+| **RubyGems** | ◐ partial (since 2022-08) | ✗ no | ✗ no | ◐ partial | ✓ yes | ✗ no | ✗ no | ✗ no |
+| **Go** | – n/a | – n/a | ✓ yes | – n/a | ✗ no | ✓ yes | ✓ yes | ✗ no |
+| **Maven Central** | ✗ no | ✗ no | ✓ yes | – n/a | ✗ no | ✗ no | ✓ yes | ✗ no |
+| **Packagist** | ✗ no | – n/a | ✓ yes | ◐ partial | ✓ yes (since 2026-03) | ◐ partial (since 2026-07) | ◐ partial (since 2026-07) | ✓ yes |
 
 What each column asks:
 
+- **MFA required** (accounts): Must the accounts that can publish use a second factor, by registry rule rather than the owner's choice?
+- **Token lockout** (accounts): Can a package's owners lock out account tokens, so that only trusted publishing can publish it?
 - **Owned namespaces** (governance): Can a publisher own a name prefix that nobody else can publish into?
 - **Confusable names blocked** (governance): Does registration reject a name confusable with an existing package?
 - **Uploads scanned** (governance): Are new uploads analysed for malware automatically, by the registry or a feed it acts on?
@@ -19,7 +21,31 @@ What each column asks:
 - **Deletion restricted** (containment): Are authors prevented from deleting a published version after the fact?
 - **Client acts on advisories** (containment): Does the default client warn about or block known-vulnerable versions without extra tools?
 
+RubyGems only: 31% (310/1000) [28–34%] of the sampled latest releases (random active packages) set
+`metadata.rubygems_mfa_required`, so they and later versions can be pushed only by an owner with MFA. No other
+registry shows an MFA requirement per release, so this is not compared across registries.
+
 #### Notes and sources
+
+**MFA required**
+
+- PyPI: yes (since 2024-01). Every account must have 2FA, asked at web login; uploads then authenticate with an API token or trusted publishing, which take no second factor. [1](https://blog.pypi.org/posts/2024-01-01-2fa-enforced/ "“It's January 1st, 2024, and PyPI now requires Two-factor authentication (2FA) for all users.” … “Once 2FA is enabled, you may perform management actions, including generating API Tokens or setting up Trusted Publishers (preferred) to upload files.” (accessed 2026-10-14)") [2](https://pypi.org/help/#twofa "“During the web login process, users will be asked to provide their second method of identity verification.” (accessed 2026-10-14)")
+- npm: partial (since 2022-11). Required of maintainers of high-impact packages (more than 1M weekly downloads or 500 dependents). Tokens that bypass 2FA can no longer manage accounts or packages (2026-07), but can still publish. A package can require 2FA and disallow tokens for publishing, which npm recommends once trusted publishing is set up. [1](https://github.blog/changelog/2022-11-01-high-impact-package-maintainers-now-require-2fa/ "“Starting today, two-factor authentication (2FA) will be enforced for maintainers of all high-impact npm packages.” … “A package is marked as a high impact package when they have more than 1 million weekly downloads or have more than 500 dependents.” (accessed 2026-10-14)") [2](https://github.blog/changelog/2026-07-31-restricting-npm-bypass-2fa-granular-access-tokens/ "“npm granular access tokens (GATs) configured to bypass 2FA can no longer perform sensitive account, org, and package management actions.” (accessed 2026-10-14)") [3](https://docs.npmjs.com/trusted-publishers "“Once you've configured trusted publishers for your package, we strongly recommend restricting traditional token-based publishing access for enhanced security.” … “Select 'Require two-factor authentication and disallow tokens'” (accessed 2026-10-14)")
+- crates.io: no. crates.io has no MFA of its own; publishing authenticates with API tokens (optionally without expiry) or trusted publishing. [1](https://blog.rust-lang.org/2023/06/23/improved-api-tokens-for-crates-io/ "“Similar to the API token creation process on github.com, you can choose to not have any expiration date” (accessed 2026-10-14)")
+- RubyGems: partial (since 2022-08). Required of owners of gems above 180M total downloads. Other gems opt in per version (metadata.rubygems_mfa_required): that version and all later ones need an owner with MFA. [1](https://blog.rubygems.org/2022/08/15/requiring-mfa-on-popular-gems.html "“Today (August 15th, 2022), we will begin to enforce MFA on owners of gems with over 180 million total downloads.” (accessed 2026-10-14)") [2](https://guides.rubygems.org/mfa-requirement-opt-in/ "“The version being released with `rubygems_mfa_required` set and all the following versions will require you to have MFA enabled.” (accessed 2026-10-14)")
+- Go: n/a. There are no registry accounts; whoever controls the repository publishes. [1](https://go.dev/blog/supply-chain "“In Go, there is no such thing as a package repository account.” (accessed 2026-10-14)")
+- Maven Central: no. Account MFA is optional and protects the portal login; deployments authenticate with a user token. [1](https://help.sonatype.com/en/authentication-with-sonatype-cloud.html "“Multi-factor authentication (MFA) may be configured with an authenticator of your choice.” (accessed 2026-10-14)") [2](https://central.sonatype.org/publish/publish-portal-api/ "“Requests to the API must be authenticated via a user token header.” (accessed 2026-10-14)")
+- Packagist: no. MFA is optional; requiring it of all accounts is a stated plan without a date. [1](https://blog.packagist.com/an-update-on-composer-packagist-supply-chain-security/ "“Beyond that, we intend to implement FIDO2 support and eventually require MFA for all Packagist.org accounts.” (accessed 2026-10-14)")
+
+**Token lockout**
+
+- PyPI: no. Uncertain: the trusted-publishing documentation presents it as complementing API tokens and documents no setting that disables them; an absence cannot be quoted. [1](https://docs.pypi.org/trusted-publishers/ "“OpenID Connect (OIDC) publishing is a mechanism for uploading packages to PyPI, _complementing_ API tokens.” (accessed 2026-10-14)")
+- npm: yes. Opt-in per package: "Require two-factor authentication and disallow tokens". Not shown in any public response, so it cannot be measured. [1](https://docs.npmjs.com/trusted-publishers "“Once you've configured trusted publishers for your package, we strongly recommend restricting traditional token-based publishing access for enhanced security.” … “Select 'Require two-factor authentication and disallow tokens'” (accessed 2026-10-14)")
+- crates.io: yes (since 2026-01). Opt-in per crate: Trusted Publishing Only mode. The crate endpoint and the database dump show the setting as `trustpub_only`, so the census reads it (current value, not per release). [1](https://blog.rust-lang.org/2026/01/21/crates-io-development-update "“When enabled in the crate settings, traditional API token-based publishing is disabled, and only Trusted Publishing can be used to publish new versions.” (accessed 2026-10-14)") [2](https://github.com/rust-lang/crates.io/blob/main/crates/crates_io_database_dump/src/dump-db.toml "“trustpub_only = 'public'” (accessed 2026-10-21)")
+- RubyGems: no. Uncertain: the trusted-publishing guide documents no setting that disables API keys for a gem; an absence cannot be quoted. [1](https://guides.rubygems.org/trusted-publishing/ "“RubyGems.org’s normal API tokens are long-lived, meaning an attacker who obtains one can use it indefinitely.” (accessed 2026-10-14)")
+- Go: n/a. No upload and no publish credential. [1](https://go.dev/blog/supply-chain "“In Go, there is no such thing as a package repository account.” (accessed 2026-10-14)")
+- Maven Central: no. No trusted publishing: every deployment uses a user token. [1](https://central.sonatype.org/publish/publish-portal-api/ "“Requests to the API must be authenticated via a user token header.” (accessed 2026-10-14)")
+- Packagist: n/a. No upload: releases are fetched from VCS tags. [1](https://packagist.org/about "“New versions of your package are automatically fetched from tags you create in your VCS repository.” (accessed 2026-10-14)")
 
 **Owned namespaces**
 

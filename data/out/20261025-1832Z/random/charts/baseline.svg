@@ -2,7 +2,7 @@
 <defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#f0efec"/><line x1="0" y1="0" x2="0" y2="6" stroke="#c9c8c2" stroke-width="2"/></pattern></defs>
 <rect width="988" height="576" fill="#fcfcfb"/>
 <text x="16" y="24" font-size="15" font-weight="600" fill="#0b0b0b">Registry baseline: what the default toolchain protects</text>
-<text x="16" y="42" font-size="11" fill="#52514e">Ecosystem defaults from primary sources, verified 14 Oct 2026 · not part of the trust score · snapshot 25 Oct 2026, 18:32 UTC</text>
+<text x="16" y="42" font-size="11" fill="#52514e">Ecosystem defaults from primary sources, verified 14 Oct 2026 · snapshot 25 Oct 2026, 18:32 UTC</text>
 <rect x="16" y="58" width="14" height="10" rx="2" fill="#1c5cab"/><text x="38" y="67" font-size="11" fill="#52514e">yes</text>
 <rect x="73" y="58" width="14" height="10" rx="2" fill="#6da7ec"/><text x="95" y="67" font-size="11" fill="#52514e">partial</text>
 <rect x="155" y="58" width="14" height="10" rx="2" fill="#f0efec" stroke="#c9c8c2" stroke-width="1.2"/><text x="177" y="67" font-size="11" fill="#52514e">no</text>
