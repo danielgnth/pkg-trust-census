@@ -58,7 +58,7 @@ export const ecosystemFacts = sqliteTable(
 );
 
 /**
- * Whether each ecosystem exposes each signal at all — what lets the maturity matrix
+ * Whether each ecosystem exposes each signal at all — what lets the adoption matrix
  * distinguish "0% adoption" from "the registry will not tell us".
  */
 export const signalAvailability = sqliteTable(
@@ -105,6 +105,24 @@ export const packages = sqliteTable(
     fetchError: text("fetch_error"),
     /** Why `extract` produced no versions for this package, e.g. a missing cache entry. */
     extractError: text("extract_error"),
+    /**
+     * Why the registry serves nothing installable under this name although it was sampled (only
+     * npm's security holding package is left). Such a package is no package and is left out of its
+     * layer's counts; the row stays so the gap is visible.
+     */
+    notPackage: text("not_package"),
+    /**
+     * Trust evidence of the latest release and the strongest evidence published before it, by
+     * pnpm's no-downgrade rule (src/extract/trust.ts). Null where the cache lacks the history.
+     */
+    trustLatest: text("trust_latest"),
+    trustPrior: text("trust_prior"),
+    trustPriorVersion: text("trust_prior_version"),
+    /**
+     * Token lockout: only trusted publishing may publish (crates.io `trustpub_only`), as the registry
+     * shows it now; `true`, `false` or `unknown`. Null where the registry does not show it.
+     */
+    tokenLockout: text("token_lockout"),
     /**
      * When OSV was asked about this package's versions. Null means not asked, so "no advisory"
      * cannot be told apart from "not checked" and the package is left out of advisory counts.
@@ -174,6 +192,15 @@ export const packageVersions = sqliteTable(
     quarterAnchor: text("quarter_anchor"),
     /** Package URL of this release, e.g. `pkg:npm/chalk@5.6.1`. */
     purl: text("purl"),
+    /**
+     * What the release's signed claim names about its source (Sigstore certificate, npm SLSA
+     * statement), each part apart so "repository but no commit" stays countable. All null where
+     * there is no signed claim; `claim_read` is false where one exists but could not be read.
+     */
+    claimRepository: text("claim_repository"),
+    claimCommit: text("claim_commit"),
+    claimWorkflow: text("claim_workflow"),
+    claimRead: integer("claim_read", { mode: "boolean" }),
   },
   (t) => [
     primaryKey({ columns: [t.snapshotId, t.ecosystem, t.packageName, t.version] }),

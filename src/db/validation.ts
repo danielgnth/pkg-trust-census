@@ -11,9 +11,10 @@
  * package and field. The CHECK constraints remain as the backstop.
  */
 
-import { createInsertSchema } from "drizzle-zod";
+import { createInsertSchema, createUpdateSchema } from "drizzle-zod";
 import { z } from "zod";
 import { ECOSYSTEMS, RANK_FRAMES, SAMPLE_LAYERS, SIGNALS, WITHDRAWAL_KINDS } from "../types.ts";
+import { TRUST_LEVELS } from "../extract/trust.ts";
 import {
   advisories,
   advisoryMatches,
@@ -73,14 +74,23 @@ export const signalAvailabilityInsert = createInsertSchema(signalAvailability, {
   availability: z.enum(["observable", "inferred", "not_exposed", "no_mechanism"]),
 });
 
-export const packageInsert = createInsertSchema(packages, {
-  ecosystem: ecosystemEnum,
-  packageName: z.string().min(1),
+const packageColumns = {
   maintainerCount: z.int().min(0).nullish(),
   latestPublishDate: isoTimestamp.nullish(),
   fetchTimestamp: isoTimestamp.nullish(),
   repositoryUrl: z.url().nullish(),
-});
+  trustLatest: z.enum(TRUST_LEVELS).nullish(),
+  trustPrior: z.enum(TRUST_LEVELS).nullish(),
+  tokenLockout: z.enum(["true", "false", "unknown"]).nullish(),
+};
+
+export const packageInsert = createInsertSchema(packages, { ecosystem: ecosystemEnum, packageName: z.string().min(1), ...packageColumns });
+
+/** What `extract` writes onto a sampled package's row. Trust evidence comes as a pair or not at all. */
+export const packageExtractUpdate = createUpdateSchema(packages, packageColumns).refine(
+  (p) => (p.trustLatest == null) === (p.trustPrior == null),
+  { message: "trustLatest and trustPrior are set together" },
+);
 
 export const sampleMemberInsert = createInsertSchema(sampleMembers, {
   layer: z.enum(SAMPLE_LAYERS),

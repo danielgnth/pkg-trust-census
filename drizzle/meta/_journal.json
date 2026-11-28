@@ -50,6 +50,20 @@
       "when": 1792579112604,
       "tag": "0006_sample_layers",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1795515764036,
+      "tag": "0007_package_status",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1795682183703,
+      "tag": "0008_paper_dimensions",
+      "breakpoints": true
     }
   ]
 }
