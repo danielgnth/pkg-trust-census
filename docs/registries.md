@@ -19,16 +19,29 @@ These shaped the signal model ([methodology](methodology.md#signals)):
   which trusted publishing is inferred. npm is the exception that reports both. One "trusted publishing"
   boolean is therefore not comparable across registries.
 - **Equivalent mechanisms land in one signal each.** npm's `dist.signatures` and Go's checksum database are
-  both registry-applied integrity statements (`registry_integrity`). A commit recorded by someone other than
-  the uploader (a Fulcio certificate's source digest, crates.io `trustpub_data.sha`, Go `Origin`, Packagist
-  `source.reference`) is a `source_link`. Only SLSA statements are `build_provenance`.
-- **One attestation drives several columns.** On PyPI and RubyGems a Sigstore bundle is a publisher
-  signature, a source link and a transparency-log entry, so those columns are not independent.
+  both registry-applied integrity statements (`registry_integrity`). Only SLSA statements are
+  `build_provenance`.
+- **A recorded commit means something different in each registry.** A Fulcio certificate's source digest
+  (PyPI, RubyGems, Maven) and npm's SLSA statement are signed by the CI; crates.io's `trustpub_data.sha` is
+  the registry's record of a signed OIDC claim; Go's `Origin` and Packagist's `source.reference` are the
+  registry's own record of the tag it resolved. All are stored as `source_link`, but the column is not
+  compared across registries ([methodology](methodology.md#signals)).
+- **One attestation drives several columns.** On npm, PyPI and RubyGems a Sigstore bundle is a publisher
+  signature, a source link and a transparency-log entry (and on PyPI the trusted-publishing inference), so
+  those columns are not independent. The census reads it once, as a level of the signed-claim ladder.
+- **What a signed claim names is read from the signed content.** The Fulcio certificate's Source Repository
+  URI, Source Repository Digest and Build Config URI (else Build Signer URI) extensions (PyPI, RubyGems,
+  Maven), or npm's SLSA statement (`resolvedDependencies`, `externalParameters.workflow`), give repository,
+  commit and workflow, stored apart (`package_versions.claim_*`).
+- **Token lockout is visible on crates.io only.** `trustpub_only` is in the crate endpoint and the database
+  dump; npm's "disallow tokens" setting is in no public response; PyPI and RubyGems document none.
 - **Version order differs by API.** PyPI's Simple API and npm's `time` map run oldest first, RubyGems'
   `/versions` newest first, Go's `@v/list` is unordered. Each adapter sorts explicitly.
 - **Whether a maintainer has 2FA enabled is public nowhere.** Checked: npm packument and collaborators
   endpoint, RubyGems owners and profiles, crates.io users and owners, Packagist user pages and package JSON,
-  Maven Central namespace pages. PyPI mandates 2FA for every account; Go has no accounts.
+  Maven Central namespace pages. PyPI mandates 2FA for every account; Go has no accounts. MFA is therefore
+  recorded as registry policy (`mfa_required` in the governance table), not per release; only RubyGems
+  shows a per-gem requirement (`metadata.rubygems_mfa_required`).
 
 ## Sampling
 
@@ -61,7 +74,7 @@ months before the snapshot; [methodology](methodology.md#random-sample)). Inputs
 | npm | deps.dev BigQuery `PackageVersions`, `System = 'NPM'` | the packument (the adapter's request): `time` of versions still in `versions` |
 | crates.io | `static.crates.io/db-dump.tar.gz` (daily, 2 GB): `crates.csv` | from the dump: newest `versions.csv` `created_at` |
 | RubyGems | weekly PostgreSQL dump (680 MB), the newest taken before the snapshot: `rubygems` | from the dump: newest `versions.created_at`, yanked versions included; a gem with no `versions.indexed` left is no package |
-| Go | `index.golang.org/index?since=…`, paged 2,000 at a time over the window | from the index: newest non-pseudo version's `Timestamp` |
+| Go | `index.golang.org/index?since=…`, paged 2,000 at a time over the window | `proxy.golang.org/{m}/@latest` (the adapter's request) and, if needed, `@v/{v}.info` for the module's tagged index candidates: `.info` `Time` (pseudo-versions excluded offline; zero-time `0001-01-01` treated as undated) |
 | Maven Central | deps.dev BigQuery `PackageVersions`, `System = 'MAVEN'` | `maven-metadata.xml` (the adapter's request): `<lastUpdated>` |
 | Packagist | `GET /packages/list.json`: `packageNames` | `repo.packagist.org/p2/{p}.json`: `time` of tagged releases |
 
@@ -100,6 +113,12 @@ months before the snapshot; [methodology](methodology.md#random-sample)). Inputs
 - **"Uploaded using Trusted Publishing?"** appears on the file page but in no API, and the HTML answers
   bots with a JavaScript challenge, so it is not read. Credential uploads therefore stay `unknown`.
 - **Yanked files:** `files[].yanked`.
+- **MFA** is not read: 2FA is mandatory for every account (policy), but no response shows how an upload was
+  authenticated, so `mfa_enforced` is `not_exposed`.
+- **Trust history:** every file's `provenance` is in the Simple API. The provenance object of one attested file
+  is fetched for the kept releases and for every other attested, non-yanked release published by the
+  snapshot, so each release is placed by its own certificate: trusted publisher with source named, or signed
+  (a Google Cloud publisher's certificate names no repository).
 
 ## npm
 
@@ -110,17 +129,27 @@ months before the snapshot; [methodology](methodology.md#random-sample)). Inputs
 | signature, tlog | `versions[v].dist.attestations` |
 | SLSA, source link | `dist.attestations.provenance.predicateType` |
 | registry integrity | `versions[v].dist.signatures` |
-| MFA | weekly downloads before the release: `api.npmjs.org/downloads/point/{start}:{end}/{p}` |
+| claim (repository, commit, workflow) | `GET registry.npmjs.org/-/npm/v1/attestations/{p}@{v}` (the `dist.attestations.url`) for the kept attested releases: the SLSA statement's `resolvedDependencies[0]` and `externalParameters.workflow` (v1), or `invocation.configSource` (v0.2) |
+| trust history | every listed version: `_npmUser.approver`, `_npmUser.trustedPublisher`, `dist.attestations.provenance`, with `time` |
 
 - **The abbreviated packument is unusable**: it keeps `dist.attestations` but drops `time` and
   `maintainers`, so the full form (several MB for large packages) is fetched.
 - **`dist.signatures` is on every version**, including 2016 tarballs: npm signs on serve, so it measures
   registry behaviour, not publisher choice.
-- **Trusted publishing is observable**, so its absence is a real negative (a token or login session).
+- **Trusted publishing is observable**, so its absence is a real negative: an account credential. Which kind
+  (token or session, long-lived or expiring) is in no response.
+- **Provenance names the source.** npm accepts provenance only as an SLSA statement from a CI provider, so the
+  trust history, which reads the packument alone, counts provenance as "source named"; the attestation bundles
+  of the kept releases confirm it.
 - **Withdrawals:** unpublished versions keep their entry in `time` but leave `versions`;
   `versions[v].deprecated` marks deprecation.
-- **MFA rule:** the per-package "require 2FA" setting is write-only and not in the packument, so MFA is
-  inferred from the high-impact threshold (methodology, limitation 4).
+- **MFA is not read.** The per-package "require 2FA" setting is write-only and not in the packument, and
+  the high-impact rule is registry policy, so `mfa_enforced` is `not_exposed` (the rule is in the governance
+  table).
+- **Security holding packages.** After a takedown npm publishes `0.0.1-security` (then `.0`, `.1`, … if the
+  name is taken down again), described as `security holding package`. These versions are left out of the
+  latest release, the quarter anchors, withdrawals and advisories. A package with nothing else listed is
+  no package. `5.0.0-security.0` and the like are real releases and are kept.
 
 ## crates.io
 
@@ -130,11 +159,17 @@ months before the snapshot; [methodology](methodology.md#random-sample)). Inputs
 | latest | `GET /api/v1/crates/{c}?include=default_version` |
 | identity | `versions[].trustpub_data = {provider, repository, run_id, sha}` |
 | source link | `trustpub_data.sha` |
+| token lockout | `crate.trustpub_only` on `GET /api/v1/crates/{c}` (Trusted Publishing Only mode; current value) |
+| trust history | `trustpub_data` of every non-yanked version in the walk |
 | owners | `/api/v1/crates/{c}/owners` (`kind: "user"` and `"team"`) |
 
 - **No MFA of its own.** Login is GitHub OAuth, which does not reveal whether 2FA was used, and publishing
-  uses API tokens, so `mfa_enforced` is no mechanism. A per-crate `trustpub_only` flag can forbid token
-  publishing; only its current value is visible.
+  uses API tokens, so `mfa_enforced` is no mechanism.
+- **Token lockout.** `trustpub_only` is the crate's Trusted Publishing Only mode (since 2026-01): token
+  publishing is disabled. Only its current value is visible, so it is a package property, not per release.
+- **Trusted publishing is a registry record, not a signature.** `trustpub_data` is unsigned, so crates.io has
+  no level on the signed-claim ladder; its trust history has two levels, none and trusted publisher. The walk
+  holds every version since before the first quarter, which predates trusted publishing (2025-07).
 - **No signing.** `.cargo_vcs_info.json` is asserted by the uploader's machine and is not counted.
 - **Withdrawals:** `versions[].yanked`. The version walk stops at the first stable release older than the
   first quarter boundary, so withdrawals are counted from there.
@@ -146,6 +181,7 @@ months before the snapshot; [methodology](methodology.md#random-sample)). Inputs
 | versions, dates | `GET /api/v1/versions/{g}.json` (newest first; one entry per platform build) |
 | MFA | `metadata.rubygems_mfa_required` per version |
 | signature, SLSA, source link, tlog | `GET /api/v1/attestations/{g}-{v}.json` (`[]` when none) |
+| trust history | the same endpoint for every version published since 2024-11-14 (the first accepted attestation) |
 | identity | version page `/gems/{g}/versions/{v}`, "Pushed by" |
 
 - **Trusted publishing has no field in any JSON endpoint**, not even on Ruby Central's own
@@ -154,7 +190,7 @@ months before the snapshot; [methodology](methodology.md#random-sample)). Inputs
   recorded pushers show none (`rails` 4.0.0) and stay `unknown`. The page is allowed by robots.txt.
 - **Attestations imply trusted publishing**: rubygems.org rejects an attestation unless the push used a
   trusted-publisher token (`Pusher#verify_sigstore`). The bundles seen so far are message signatures, not
-  in-toto statements.
+  in-toto statements. The trust history places each attested version by its own certificate.
 - **Legacy `gem cert` signatures** are not exposed, so an empty attestation list is `unknown` for the
   publisher signature.
 - **Yanked versions vanish** from `/api/v1/versions` and 404 on the v2 endpoint, so yanks cannot be counted.
@@ -179,17 +215,31 @@ months before the snapshot; [methodology](methodology.md#random-sample)). Inputs
 
 | Signal | Source |
 |---|---|
-| versions | `repo1.maven.org/.../maven-metadata.xml` (deploy order, undated) |
+| versions | `repo1.maven.org/.../maven-metadata.xml` (undated; usually deploy order, not always) |
+| deploy order | `GET repo1.maven.org/.../{artifact}/` directory listing: the time of each version directory |
 | dates | `HEAD {a}-{v}.pom` → `Last-Modified` |
-| signature | `HEAD {a}-{v}.pom.asc` or `GET .pom.sigstore.json` → 200 |
-| tlog, source link | `.pom.sigstore.json` (Fulcio certificate source digest) |
+| latest | the newest `Last-Modified` among the stable candidates (deploy order's last, metadata order's last, the highest version) |
+| signature | `HEAD {a}-{v}.pom.asc` or `GET .pom.sigstore.json` → 200; else `HEAD {a}-{v}.jar.asc` |
+| tlog, source link, claim | `.pom.sigstore.json` (Fulcio certificate: repository, commit, workflow) |
 | SLSA | `HEAD {a}-{v}.jar.build.slsa` → 200 (slsa-github-generator naming) |
 
 - **`search.maven.org` is not used.** In October 2026 its newest Guava release lagged `maven-metadata.xml`
   by a year and some queries returned non-JSON. Its `ec[]` file list also omits `.asc` signatures, so
   signatures are confirmed with a HEAD instead.
 - The `.pom` is probed rather than the `.jar` because every artifact has one, including BOMs.
-- `<release>` can name a pre-release (`slf4j-api` → `2.1.0-alpha1`); the newest stable entry is used.
+- `<release>` can name a pre-release (`slf4j-api` → `2.1.0-alpha1`); a stable version is used.
+- **The list is not always in deploy order.** Metadata rebuilt from old repositories is sorted by version,
+  so `commons-collections` ends with its 2003–2004 date-named builds (`20040616`) after `3.2.2` (2015). The
+  versions are therefore ordered by the directory listing's times first. Those are missing ("-") or shared
+  for directories from Central's bulk imports, and can be later than the deploy for old ones, so "latest"
+  is settled by the POMs: the last stable version in deploy order, the last in metadata order and the
+  highest by version number are each dated by their POM's `Last-Modified` (a HEAD, usually already made by
+  the binary search), and the newest wins, ties to the highest version. Where the three agree, nothing more
+  is requested. POMs from one bulk import share a time, so a few legacy artifacts can still get an old
+  "latest" (methodology, limitation 5).
+- **Trust history** is the latest release against its stored quarter anchors: signatures are probed for the
+  stored releases only.
+- **Some releases sign only the jar.** `commons-httpclient` 3.1 has `.jar.asc` but no `.pom.asc`.
 - Publishing authenticates with Portal user tokens only: identity and MFA are no mechanism.
 - Nothing can be withdrawn.
 

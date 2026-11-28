@@ -28,7 +28,7 @@ bun run cli --help
 | `src/sample/` | the random draw: seeded shuffle, activity rule, each registry's name list and activity check |
 | `src/bigquery/` | deps.dev's BigQuery dataset: client, stored queries, npm/Maven name lists, the whole-registry query |
 | `src/publish/` | redaction of personal data, and the publish stage for the cache release |
-| `src/facts/` | curated tables: availability classes, registry policies, baseline, Sigstore, post-quantum, advisory method notes |
+| `src/facts/` | curated tables: availability classes, registry policies, baseline, Sigstore, post-quantum, advisory method notes, and the threat coverage matrix built on them |
 | `src/sources/` | the source registry, citations and quote matching |
 | `src/http/` | the shared client (ky for retries, p-queue for per-host pacing), the response cache, transports |
 | `src/report/` | labels, the SVG charts (Observable Plot, rendered headlessly through linkedom), the CycloneDX SBOM, the sample comparison and the whole-registry page |
@@ -121,19 +121,23 @@ Results land in `data/out/<snapshot>/`:
 | `registry.md` / `registry.csv` | Whole-registry Sigstore attestations from deps.dev, by quarter (after `cli registry`) |
 | `requests.json` | Responses per host and status, and the sha256 of the full manifest published with the cache |
 | `summary.md` | Coverage, error rate, headline numbers |
-| `matrix.md` / `matrix.csv` | Ecosystem × signal adoption table (paste-ready) |
-| `scores.csv`, `score_series.csv` | Trust summary score per ecosystem (overall and per category), and over time |
-| `timeseries.csv` | Signal adoption per quarter |
+| `paper.md` | Every number the paper uses, top and random side by side: trusted publishing, signed claim strength and what the claims name, downgrades, eligible-release denominators, activity, token lockout, RubyGems MFA flag, coverage (top folder only) |
+| `paper/*.csv` | The paper's figures as plain pgfplots tables (`col sep=comma`, `nan` for missing): adoption top/random, adoption over time per signal and sample, claim ladder, downgrades, threat coverage, eligible, activity (top folder only) |
+| `matrix.md` / `matrix.csv` | Ecosystem × signal adoption table (paste-ready): trusted publishing, Signed, Source named |
+| `coverage.md` / `coverage.csv` | Threat coverage: mechanisms per ecosystem and attacker entry point, their level, who acts, measured adoption (top and random) and sources (top folder only) |
+| `timeseries.csv` | Signal adoption per quarter, the three matrix signals |
+| `trust_downgrades.csv` | Packages whose latest release is below an earlier one on the trust ladder (npm, PyPI, RubyGems, crates.io; Maven against its anchors) |
+| `claims.csv` | Every stored release's signed claim level, with the repository, commit and workflow its claim names, apart |
 | `baseline.md` / `baseline.csv` | Registry baseline (ecosystem-level properties) |
 | `sigstore.md` / `sigstore.csv` | Which registries accept Sigstore bundles, who verifies them, nearest equivalents |
 | `pqc.md` / `pqc.csv` | Post-quantum exposure of each mechanism, per ecosystem |
-| `policies.md` / `policies.csv` | Governance (namespaces, confusable names, upload scanning) and containment (yank, deletion, advisories) |
+| `policies.md` / `policies.csv` | Accounts (MFA required), governance (namespaces, confusable names, upload scanning) and containment (yank, deletion, advisories) |
 | `withdrawals.csv` | Per package: versions yanked, unpublished, deprecated or retracted, with the version numbers |
 | `advisories.md` / `advisories.csv` | Known advisories (OSV): exposure, known then and now, malware reports, database lag; every match with its purl and dates |
 | `sbom.cdx.json` | CycloneDX 1.6 SBOM: the latest version of every sampled package and the vulnerabilities known for it |
 | `packages.csv` | The sampled packages |
 | `signals.csv` | Every signal with its evidence, rule (`signal_source`) and the responses it was read from |
-| `charts/*.svg` | Charts: trust matrix, scores, top vs. random comparison (`layers.svg`), publish authentication, registry baseline, governance and containment, withdrawals, known advisories, Sigstore, post-quantum exposure, adoption overview (`adoption.svg`) and per signal |
+| `charts/*.svg` | Charts: threat coverage (`coverage.svg`), adoption matrix, top vs. random comparison (`layers.svg`), signed claim strength (`claims.svg`) and trust downgrades (`downgrades.svg`), top and random, publishing credential, registry baseline, governance and containment, withdrawals, known advisories, Sigstore, post-quantum exposure, adoption over time (`adoption.svg`) and per matrix signal |
 
 ## Results site
 

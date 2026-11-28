@@ -23,7 +23,9 @@ package managers?"*
 | | |
 |---|---|
 | **Ecosystems** | PyPI · npm · crates.io · RubyGems · Go · Maven Central · Packagist |
-| **Signals** | identity-bound publish · publisher signature · registry integrity · SLSA provenance · source link · transparency log · MFA enforced |
+| **Census** | per release: trusted publishing (and the publishing credential otherwise) · signed claim strength (none < signed < source named, with repository, commit and workflow apart) · trust downgrades · adoption over eligible releases · activity |
+| **Survey** | per ecosystem, with cited sources: token lockout · MFA policy · registry integrity; crates.io's per-crate `trustpub_only` and RubyGems' per-gem MFA flag measured beside them |
+| **Coverage** | which mechanisms address each attacker entry point, per ecosystem: enforced, opt-in (and who acts) or none, with measured adoption |
 | **Sample** | top 500 and a random 1000 active packages per ecosystem (pilot: top 50), each share with its 95% interval; Sigstore attestations across whole registries from deps.dev |
 | **Timeline** | quarterly, back to 2024-01 |
 | **Advisories** | known vulnerabilities and malware reports per sampled release (OSV), with a CycloneDX SBOM of the sample |
