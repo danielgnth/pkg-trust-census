@@ -133,25 +133,23 @@ describe("pipeline", () => {
     // A publish attestation is not SLSA provenance.
     expect(aggregate.matrix.find((c) => c.signal === "build_provenance")).toMatchObject({ t: 0, f: 2 });
 
-    // attested@2.0: publisher auth 1 (identity), authenticity 1 (signature), source 0 = 2 of 3.
-    // plain@0.9 (2022): nothing true; identity unknown = 0 of 3, up to 1 of 3.
-    // PyPI offers identity, signature and SLSA, so every category is fully offered.
-    const score = aggregate.scores.find((s) => s.ecosystem === "pypi")!;
-    expect(score).toMatchObject({ capability: 1, auditable: 1, n: 2 });
-    expect(score.assuranceLow).toBeCloseTo(1 / 3, 6);
-    expect(score.assuranceHigh).toBeCloseTo(1 / 2, 6);
-    expect(score.categories.map((c) => [c.category, c.assuranceLow, c.assuranceHigh])).toEqual([
-      ["publisher_auth", 0.5, 1],
-      ["artifact_authenticity", 0.5, 0.5],
-      ["source_provenance", 0, 0],
-    ]);
+    // The merged signals are derived when aggregating, never stored.
+    expect(aggregate.matrix.find((c) => c.ecosystem === "pypi" && c.signal === "sigstore_attestation")).toMatchObject({ availability: "observable", n: 2, t: 1, f: 1 });
+    expect(aggregate.matrix.find((c) => c.ecosystem === "pypi" && c.signal === "pgp_signature")).toMatchObject({ availability: "no_mechanism" });
+    expect(db.select().from(versionSignals).where(eq(versionSignals.signalId, "sigstore_attestation" as never)).all()).toHaveLength(0);
+    // attested@2.0 carries the publish predicate, not SLSA provenance.
+    expect(aggregate.attestations).toEqual([{ ecosystem: "pypi", attested: 1, slsa: 0, otherPredicate: 1, predicateUnknown: 0, withCommit: 0, withoutCommit: 1, commitUnknown: 0 }]);
+    // No aggregated score: the report shows the threat coverage matrix instead.
+    expect(aggregate).not.toHaveProperty("scores");
+    // Both latest releases are at or above their history: attested@2.0 keeps its attestation.
+    expect(aggregate.trustDowngrades).toMatchObject([{ ecosystem: "pypi", n: 2, t: 0 }]);
     const identity = aggregate.matrix.find((c) => c.signal === "identity_publish")!;
     expect(identity).toMatchObject({ availability: "inferred", t: 1, u: 1 });
 
     // Before the attested release existed, neither package had provenance.
     const q1 = aggregate.series.find((p) => p.quarter === "2024Q1" && p.signal === "artifact_signature")!;
     expect(q1).toMatchObject({ n: 2, t: 0 });
-    expect(aggregate.coverage[0]).toMatchObject({ sampled: 2, fetched: 2, extracted: 2, extractErrors: 0 });
+    expect(aggregate.coverage[0]).toMatchObject({ sampled: 2, notPackages: 0, fetched: 2, extracted: 2, extractErrors: 0 });
 
     // Advisories: one vulnerability under two ids, unknown at 2024Q1, known now; one malware report.
     expect(db.select().from(advisoryMatches).all().map((m) => `${m.packageName}@${m.version} ${m.advisoryId}`).sort()).toEqual([
@@ -185,31 +183,57 @@ describe("pipeline", () => {
     expect(files).toContain("charts/matrix.svg");
     const matrixSvgText = await Bun.file(join(dir, "charts/matrix.svg")).text();
     expect(matrixSvgText).toContain("Publisher opt-in (cryptographic / observed)");
-    expect(matrixSvgText).toContain("Registry-enforced / policy-inferred");
-    expect(matrixSvgText).toContain("Unsigned VCS metadata");
-    expect(matrixSvgText).toContain("1 mechanism: PEP 740 provenance");
+    expect(matrixSvgText).toContain("Registry-wide rule");
+    expect(matrixSvgText).toContain("1 mechanism: PEP 740 attestation");
+    // MFA, source link and transparency log are stored, not shown as cross-registry adoption.
+    expect(matrixSvgText).not.toContain("MFA enforced");
     const matrix = await Bun.file(join(dir, "matrix.md")).text();
     expect(matrix).toContain("≥ 50% (1/2)");
     expect(matrix).toContain("Inferred cells");
+    expect(matrix.split("\n").find((l) => l.startsWith("| |"))).toBe("| | Trusted publishing | Signed | Source named |");
+    expect((await Bun.file(join(dir, "matrix.csv")).text()).match(/mfa_enforced|source_link|transparency_log|registry_integrity|sigstore_attestation/)).toBeNull();
+    expect((await Bun.file(join(dir, "timeseries.csv")).text()).match(/mfa_enforced|source_link|transparency_log/)).toBeNull();
     const summary = await Bun.file(join(dir, "summary.md")).text();
     expect(summary).toContain("error rate 0.0%");
-    expect(summary).toContain("Trust summary per platform");
+    expect(summary).not.toContain("Trust summary");
+    expect(summary).toContain("Trust downgrades of the latest release");
     expect(summary).toContain("Registry baseline");
     expect(summary).toMatch(/\| \*\*PyPI\*\* \| ✓ yes \(since 2026-07\) \| ✓ yes \|/);
     const baseline = await Bun.file(join(dir, "baseline.md")).text();
     expect(baseline).toContain("#### Notes and sources");
     expect(baseline).toContain("https://blog.pypi.org/posts/2026-07-22-releases-now-reject-new-files-after-14-days/");
-    expect(summary).toMatch(/\| \*\*PyPI\*\* \| 3\/3 \| 3\/3 \| 33%–50% \| [^|]+ \| 50%–100% \| 50% \| 0% \|/);
     const signalsCsv = await Bun.file(join(dir, "signals.csv")).text();
     expect(signalsCsv.split("\n")[0]).toEndWith("signal_source,response_urls,response_sha256s");
-    expect(await Bun.file(join(dir, "charts/scores.svg")).text()).toContain("Trust summary per platform");
+    expect(files).not.toContain("scores.csv");
+    expect(files).not.toContain("charts/scores.svg");
     // Charts name the snapshot by a readable instant, never by its id.
-    const scoresChart = await Bun.file(join(dir, "charts/scores.svg")).text();
-    expect(scoresChart).toMatch(/snapshot \d{1,2} [A-Z][a-z]{2} \d{4}, \d{2}:\d{2} UTC/);
-    expect(scoresChart).not.toContain("snap-e2e");
-    // The chart summarises level shares and category means on a 0-100% scale.
-    expect(scoresChart).toContain("50% strong · 50% unknown");
-    expect(scoresChart).toContain("cap. 3/3 · mean of 50%, 50%, 0%");
+    const coverageChart = await Bun.file(join(dir, "charts/coverage.svg")).text();
+    expect(coverageChart).toMatch(/snapshot \d{1,2} [A-Z][a-z]{2} \d{4}, \d{2}:\d{2} UTC/);
+    expect(coverageChart).not.toContain("snap-e2e");
+    // Login-only 2FA is partial; trusted publishing alone does not count while tokens work.
+    expect(coverageChart).toContain("partial (registry)");
+    const coverage = await Bun.file(join(dir, "coverage.md")).text();
+    expect(coverage).toContain("**opt-in (consumer)**");
+    expect(coverage).toContain("*Does not count:* Trusted publishing: removes no other credential");
+    // Its adoption is still shown: attested@2.0 is the one of two with trusted publishing.
+    expect(coverage).toContain("(Trusted publishing: top ≥50%)");
+    expect(coverage).toContain("## Unsourced cells");
+    const sigstoreMd = await Bun.file(join(dir, "sigstore.md")).text();
+    expect(sigstoreMd).toContain("#### Source binding");
+    expect(sigstoreMd).toContain("- **PyPI: signed claim.**");
+    expect((await Bun.file(join(dir, "coverage.csv")).text()).split("\n")[0]).toStartWith("ecosystem,threat,threat_label,cell_level,cell_actors,cell_uncertain,cell_uncertain_reason,cell_unsourced,mechanism,counts");
+    // The paper's page and its pgfplots tables.
+    expect(files).toContain("paper.md");
+    expect(files).toContain("paper/adoption.csv");
+    expect(files).toContain("paper/adoption_over_time_signed_claim_top.csv");
+    expect(files).toContain("charts/claims.svg");
+    expect(files).toContain("charts/downgrades.svg");
+    const paper = await Bun.file(join(dir, "paper.md")).text();
+    expect(paper).toContain("## 3. Trust downgrade");
+    expect(paper).toContain("| **PyPI** | all releases |");
+    expect((await Bun.file(join(dir, "paper/adoption.csv")).text()).split("\n")[0]).toStartWith("eco_index,ecosystem,identity_publish_top,");
+    expect((await Bun.file(join(dir, "claims.csv")).text()).split("\n")[0]).toBe("ecosystem,package,version,published_at,is_latest,quarter_anchor,claim_level,claim_read,repository,commit,workflow");
+    expect((await Bun.file(join(dir, "trust_downgrades.csv")).text()).trim()).toBe("ecosystem,package,latest_version,latest_publish_date,latest_evidence,earlier_evidence,earlier_version");
     expect(await Bun.file(join(dir, "charts/adoption.svg")).text()).toContain("Trust-mechanism adoption over time");
     const baselineChart = await Bun.file(join(dir, "charts/baseline.svg")).text();
     expect(baselineChart).toContain("Registry baseline");
@@ -222,7 +246,7 @@ describe("pipeline", () => {
     const sigstoreChart = await Bun.file(join(dir, "charts/sigstore.svg")).text();
     expect(sigstoreChart).toContain("Sigstore across registries");
     expect(sigstoreChart).toContain("since Nov 2024");
-    expect(summary).toContain("How the latest releases were published");
+    expect(summary).toContain("Publishing credential of the latest releases");
     expect(summary).toContain("Registry governance and containment");
     expect(summary).toContain("Withdrawn versions since");
     // Every chart must be well-formed XML: a bare "<" in a label breaks the whole file.
@@ -243,7 +267,7 @@ describe("pipeline", () => {
     expect(summary).toContain("Post-quantum exposure");
     const csv = await Bun.file(join(dir, "signals.csv")).text();
     expect(csv.split("\n")[0]).toStartWith("ecosystem,package,version");
-    expect(await Bun.file(join(dir, "charts/adoption-build_provenance.svg")).text()).toStartWith("<svg");
+    expect(await Bun.file(join(dir, "charts/adoption-source_named.svg")).text()).toStartWith("<svg");
     closeDb(db);
   });
 
@@ -309,7 +333,9 @@ describe("pipeline", () => {
     expect((await Bun.file(join(dir, "packages.csv")).text()).split("\n").filter(Boolean)).toHaveLength(3);
     const compared = await runLayersReport(db, "snap-layers");
     const layers = await Bun.file(join(compared!.dir, "layers.md")).text();
-    expect(layers).toContain("| Publisher signature | PyPI | 50% [9–91%] (n=2) | 50% [9–91%] (n=2) |");
+    expect(layers).toContain("| Signed ⇄ | PyPI | 50% [9–91%] (n=2) | 50% [9–91%] (n=2) |");
+    expect(layers).not.toContain("Trust summary");
+    expect(layers).toContain("| PyPI | 0% [0–66%] (n=2); 0 with earlier evidence |");
     expect(layers).toContain("| PyPI | 2 | 2 | 1 |");
     expect(layers).toMatch(/\| PyPI \| every project in the Simple API root \(PEP 691 JSON\) \| 4 \| [34] \| 0 \| 2 \|/);
     expect(layers).toContain("## Method and sources");
@@ -341,6 +367,19 @@ describe("pipeline", () => {
     expect(errors).toHaveLength(2);
     expect(errors[0]!.err).toContain("run `fetch` first");
     expect(db.select().from(packageVersions).all()).toHaveLength(0);
+    closeDb(db);
+  });
+
+  test("an OSV query fetch never sent leaves the package extracted and not asked, not failed", async () => {
+    const { db } = await pipeline("snap-osv");
+    // As if a later rule had changed the version set: the cached query no longer matches.
+    const manifest = join(TMP, "cache", "manifest.jsonl");
+    const lines = (await Bun.file(manifest).text()).split("\n").filter((l) => !l.includes("api.osv.dev/v1/querybatch"));
+    await Bun.write(manifest, lines.join("\n"));
+    const [summary] = await runExtract(["pypi"], "snap-osv", db, new ResponseCache());
+    expect(summary).toMatchObject({ extracted: 2, failed: 0, osvNotAsked: 2, advisoryMatches: 0 });
+    expect(db.select().from(packages).where(isNotNull(packages.osvQueriedAt)).all()).toHaveLength(0);
+    expect(db.select().from(packageVersions).all().length).toBeGreaterThan(0);
     closeDb(db);
   });
 

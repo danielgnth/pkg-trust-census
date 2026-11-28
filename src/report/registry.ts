@@ -14,11 +14,11 @@ import { citeLinks } from "../sources/index.ts";
 import { ECOSYSTEM_LABEL, intervalText, pctText } from "./labels.ts";
 
 /** The signal of ours that reads the same mechanism deps.dev records (scripts/check-depsdev.ts). */
-const SAME_MECHANISM: Partial<Record<EcosystemId, "artifact_signature" | "transparency_log">> = {
-  npm: "artifact_signature",
-  pypi: "artifact_signature",
-  rubygems: "transparency_log",
-  maven: "transparency_log",
+const SAME_MECHANISM: Partial<Record<EcosystemId, "sigstore_attestation">> = {
+  npm: "sigstore_attestation",
+  pypi: "sigstore_attestation",
+  rubygems: "sigstore_attestation",
+  maven: "sigstore_attestation",
 };
 
 /** One decimal: across millions of packages, 0.2% is thousands of them. */

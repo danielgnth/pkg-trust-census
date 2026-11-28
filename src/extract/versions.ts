@@ -19,10 +19,11 @@ export function isPep440Prerelease(v: string): boolean {
 
 /**
  * Maven has no enforced convention; these are the qualifiers Maven's own ComparableVersion
- * ranks below a release, plus `SNAPSHOT`.
+ * ranks below a release, plus `SNAPSHOT`, ScalaTest's `SNAP`, and the JCP specification stages
+ * (early draft review, public review, proposed final draft, drafts, developer previews).
  */
 export function isMavenPrerelease(v: string): boolean {
-  return /(^|[.\-_])(alpha|beta|milestone|rc|cr|m|a|b|snapshot|preview|ea|dev)[.\-_]?\d*([.\-_]|$)/i.test(v);
+  return /(^|[.\-_])(alpha|beta|milestone|rc|cr|m|a|b|snapshot|snap|preview|devpreview|ea|dev|edr|prd|pfd|draft)[.\-_]?\d*([.\-_]|$)/i.test(v);
 }
 
 /** Composer: `dev-main`, `1.x-dev`, and stability suffixes `alpha|beta|RC`. */

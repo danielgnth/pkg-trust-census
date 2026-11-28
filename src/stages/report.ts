@@ -10,14 +10,18 @@ import { citeLinks, citeUrls } from "../sources/index.ts";
 import { stringify } from "csv-stringify/sync";
 import { and, asc, eq } from "drizzle-orm";
 import { mkdir } from "node:fs/promises";
-import { join } from "node:path";
-import { ECOSYSTEMS, SIGNALS, type EcosystemId, type SampleLayer } from "../types.ts";
+import { join, relative } from "node:path";
+import { ECOSYSTEMS, MATRIX_SIGNALS, type EcosystemId, type SampleLayer, type SignalId, type SignalValue } from "../types.ts";
 import type { Db } from "../db/open.ts";
 import { advisories, advisoryMatches, packageVersions, packageWithdrawals, packages, sampleMembers, versionSignals } from "../db/schema.ts";
-import { CATEGORIES, aggregatePath, outDir, type Aggregate, type Score } from "./aggregate.ts";
-import { adoptionOverviewSvg, adoptionSvg, advisoriesSvg, baselineSvg, layersSvg, matrixSvg, measurable, policiesSvg, pqcSvg, publishAuthSvg, scoresSvg, sigstoreSvg, withdrawalsSvg } from "../report/charts.ts";
-import { CATEGORY_LABEL, ECOSYSTEM_LABEL, LAYER_LABEL, NO_UPLOAD, PUBLISH_CREDENTIAL, SHARED_MECHANISM, SIGNAL_LABEL, WITHDRAWAL_BLIND, WITHDRAWAL_LABEL, cellText, pctSmall, pctText, pointsText } from "../report/labels.ts";
-import { availabilityOf } from "../facts/index.ts";
+import { aggregatePath, outDir, type Aggregate } from "./aggregate.ts";
+import { adoptionOverviewSvg, adoptionSvg, advisoriesSvg, baselineSvg, claimsSvg, coverageSvg, downgradesSvg, layersSvg, matrixSvg, measurable, policiesSvg, pqcSvg, publishAuthSvg, sigstoreSvg, withdrawalsSvg } from "../report/charts.ts";
+import { TRUST_LEVEL_LABEL, paperCsvs, paperMarkdown } from "../report/paper.ts";
+import { TRUST_HISTORY } from "../extract/trust.ts";
+import { ECOSYSTEM_LABEL, LAYER_LABEL, NO_UPLOAD, PUBLISH_CREDENTIAL, SHARED_MECHANISM, SIGNAL_LABEL, WITHDRAWAL_BLIND, WITHDRAWAL_LABEL, cellText, intervalText, pctSmall, pctText } from "../report/labels.ts";
+import { coverageCsv, coverageMarkdown } from "../report/coverage.ts";
+import { isDowngrade, type TrustLevel } from "../extract/trust.ts";
+import { claimLevel, reportAvailability, type StoredValue } from "./derived.ts";
 import { BASELINE, BASELINE_PROPERTIES, BASELINE_VERIFIED, baselineOf, type BaselineFact } from "../facts/baseline.ts";
 import { SIGSTORE, SIGSTORE_SIGNAL, bestClient, sigstoreOf, type SigstoreFact } from "../facts/sigstore.ts";
 import { PQC, PQC_LAYERS, PQC_VERIFIED, pqcOf, type PqcStatus } from "../facts/pqc.ts";
@@ -45,15 +49,20 @@ export async function runReport(db: Db, snapshotId: string, layer: SampleLayer =
 
   const dir = outDir(snapshotId, layer);
   await mkdir(join(dir, "charts"), { recursive: true });
+  if (layer === "top") await mkdir(join(dir, "paper"), { recursive: true });
   const compared = layer === "top" && snapshotLayers(db, snapshotId).includes("random");
   // The whole-registry layer, when its query has run (`cli registry`, behind a Google login).
   const registry = layer === "top" ? await storedRegistryAttestations(snapshotId) : null;
+  // The coverage matrix shows both samples' adoption; aggregate has run for every layer before report.
+  const randomFile = Bun.file(aggregatePath(snapshotId, "random"));
+  const randomAgg = layer === "top" && (await randomFile.exists()) ? ((await randomFile.json()) as Aggregate) : null;
   const files: Array<[string, string]> = [
     ["README.md", readmeMarkdown(agg, compared, registry != null)],
     ["matrix.md", matrixMarkdown(agg)],
     ["summary.md", summaryMarkdown(agg)],
     ["matrix.csv", matrixCsv(agg)],
-    ["scores.csv", scoresCsv(agg)],
+    ["trust_downgrades.csv", trustDowngradesCsv(db, snapshotId, members)],
+    ["claims.csv", claimsCsv(db, snapshotId, members)],
     ["baseline.md", baselineMarkdown(agg, true)],
     ["baseline.csv", baselineCsv()],
     ["charts/baseline.svg", baselineSvg(agg)],
@@ -72,25 +81,28 @@ export async function runReport(db: Db, snapshotId: string, layer: SampleLayer =
     ["pqc.md", pqcMarkdown(agg, true)],
     ["pqc.csv", pqcCsv()],
     ["charts/pqc.svg", pqcSvg(agg)],
-    ["score_series.csv", scoreSeriesCsv(agg)],
-    ["charts/scores.svg", scoresSvg(agg)],
     ["timeseries.csv", seriesCsv(agg)],
     ["packages.csv", packagesCsv(db, snapshotId, layer)],
     ["signals.csv", signalsCsv(db, snapshotId, members)],
     ["charts/matrix.svg", matrixSvg(agg)],
     ["charts/publish-auth.svg", publishAuthSvg(agg)],
     ["charts/adoption.svg", adoptionOverviewSvg(agg)],
-    ...SIGNALS.map((s): [string, string] => [`charts/adoption-${s}.svg`, adoptionSvg(agg, s)]),
+    ...MATRIX_SIGNALS.map((s): [string, string] => [`charts/adoption-${s}.svg`, adoptionSvg(agg, s)]),
   ];
 
   if (layer === "top") {
+    files.push(
+      ["paper.md", paperMarkdown(agg, randomAgg)],
+      ...paperCsvs(agg, randomAgg, csv).map(([name, body]): [string, string] => [`paper/${name}`, body]),
+      ["charts/claims.svg", claimsSvg(agg, randomAgg)],
+      ["charts/downgrades.svg", downgradesSvg(agg, randomAgg)],
+      ["coverage.md", coverageMarkdown(agg, randomAgg, dir)],
+      ["coverage.csv", coverageCsv(agg, randomAgg, csv)],
+      ["charts/coverage.svg", coverageSvg(agg, randomAgg)],
+    );
     const requests = await requestSummary(snapshotId);
     if (requests) files.push(["requests.json", JSON.stringify(requests, null, 2) + "\n"]);
-    if (registry) {
-      const random = Bun.file(aggregatePath(snapshotId, "random"));
-      const randomAgg = (await random.exists()) ? ((await random.json()) as Aggregate) : null;
-      files.push(["registry.md", registryMarkdown(registry, randomAgg, agg.quarters, snapshotId)], ["registry.csv", registryCsv(registry, csv)]);
-    }
+    if (registry) files.push(["registry.md", registryMarkdown(registry, randomAgg, agg.quarters, snapshotId)], ["registry.csv", registryCsv(registry, csv)]);
   }
   for (const [name, body] of files) await Bun.write(join(dir, name), body);
   return { dir, files: files.map(([name]) => name) };
@@ -138,14 +150,24 @@ export function readmeMarkdown(agg: Aggregate, compared = false, registry = fals
     "> read from, and every curated claim quotes an archived source, so results can be checked independently.",
     "> Please verify findings before relying on them.",
     "",
-    "## Trust summary",
+    ...(agg.layer === "top"
+      ? [
+          "## Threat coverage",
+          "",
+          ...chart("coverage", "Threat coverage per attacker entry point"),
+          "Mechanisms, levels, who has to act, measured adoption and sources for every cell: [threat coverage](coverage.md).",
+          "",
+        ]
+      : ["The threat coverage matrix, with this sample's adoption beside the top sample's, is on the [top sample's page](../coverage.md).", ""]),
+    ...(agg.layer === "top" ? ["Every number the paper uses, top and random side by side: [paper dimensions](paper.md) (pgfplots tables in [`paper/`](paper/)).", ""] : []),
+    "## Trusted publishing and signed claim strength",
     "",
-    ...chart("scores", "Trust summary per platform"),
-    "## Signal adoption",
-    "",
-    ...chart("matrix", "Trust-signal adoption matrix"),
+    ...chart("matrix", "Census adoption matrix"),
     "The [adoption matrix](matrix.md) as a table, with what each inferred cell is inferred from.",
     "",
+    ...(agg.layer === "top"
+      ? [...chart("claims", "Signed claim strength, top and random"), ...chart("downgrades", "Trust downgrades, top and random")]
+      : []),
     ...(compared
       ? [
           "## Top vs. random active packages",
@@ -155,13 +177,13 @@ export function readmeMarkdown(agg: Aggregate, compared = false, registry = fals
           "",
         ]
       : []),
-    "## How releases were published",
+    "## Publishing credential",
     "",
-    ...chart("publish-auth", "Publish authentication"),
+    ...chart("publish-auth", "Trusted publishing and the publishing credential"),
     "## Adoption over time",
     "",
     ...chart("adoption", "Trust-mechanism adoption over time"),
-    ...SIGNALS.flatMap((s) => chart(`adoption-${s}`, `${SIGNAL_LABEL[s]} adoption per quarter`)),
+    ...MATRIX_SIGNALS.flatMap((s) => chart(`adoption-${s}`, `${SIGNAL_LABEL[s]} adoption per quarter`)),
     "## Registry baseline",
     "",
     ...chart("baseline", "Registry baseline"),
@@ -201,7 +223,9 @@ export function readmeMarkdown(agg: Aggregate, compared = false, registry = fals
     "| [signals.csv](signals.csv) | Every signal with its evidence, rule and the responses it was read from |",
     "| [matrix.csv](matrix.csv) | Ecosystem × signal adoption |",
     "| [timeseries.csv](timeseries.csv) | Signal adoption per quarter |",
-    "| [scores.csv](scores.csv), [score_series.csv](score_series.csv) | Trust summary per ecosystem, overall and per quarter |",
+    ...(agg.layer === "top" ? ["| [coverage.csv](coverage.csv) | Threat coverage: every mechanism per ecosystem and entry point, with its level, measured adoption and sources |"] : []),
+    "| [trust_downgrades.csv](trust_downgrades.csv) | Packages whose latest release has weaker trust evidence than an earlier one |",
+    "| [claims.csv](claims.csv) | Every stored release's signed claim level, with the repository, commit and workflow its claim names |",
     "| [baseline.csv](baseline.csv), [policies.csv](policies.csv), [sigstore.csv](sigstore.csv), [pqc.csv](pqc.csv) | The curated tables, with their sources |",
     "| [withdrawals.csv](withdrawals.csv) | Versions yanked, unpublished, deprecated or retracted, per package |",
     "| [advisories.csv](advisories.csv) | Every OSV record matched to a sampled or withdrawn version, with its purl and dates |",
@@ -214,12 +238,13 @@ export function readmeMarkdown(agg: Aggregate, compared = false, registry = fals
 
 export function matrixMarkdown(agg: Aggregate): string {
   const ecosystems = ECOSYSTEMS.filter((e) => agg.matrix.some((c) => c.ecosystem === e));
-  const header = `| | ${SIGNALS.map((s) => SIGNAL_LABEL[s]).join(" | ")} |`;
-  const rule = `|---|${SIGNALS.map(() => "---").join("|")}|`;
+  const header = `| | ${MATRIX_SIGNALS.map((s) => SIGNAL_LABEL[s]).join(" | ")} |`;
+  const rule = `|---|${MATRIX_SIGNALS.map(() => "---").join("|")}|`;
+  const shared = (e: EcosystemId, s: string) => SHARED_MECHANISM.some((g) => g.ecosystem === e && (g.signals as string[]).includes(s));
   const rows = ecosystems.map((e) => {
-    const cells = SIGNALS.map((s) => {
+    const cells = MATRIX_SIGNALS.map((s) => {
       const c = agg.matrix.find((m) => m.ecosystem === e && m.signal === s);
-      return c ? cellText(c) : "";
+      return c ? `${cellText(c)}${shared(e, s) ? " ⇄" : ""}` : "";
     });
     return `| **${ECOSYSTEM_LABEL[e]}** | ${cells.join(" | ")} |`;
   });
@@ -240,38 +265,46 @@ export function matrixMarkdown(agg: Aggregate): string {
     "Inferred cells, and what they are inferred from:",
     "",
     ...agg.matrix
-      .filter((c) => c.availability === "inferred")
+      .filter((c) => c.availability === "inferred" && (MATRIX_SIGNALS as readonly string[]).includes(c.signal))
       .map((c) => {
-        const f = availabilityOf(c.ecosystem, c.signal);
+        const f = reportAvailability(c.ecosystem, c.signal);
         return `- **${ECOSYSTEM_LABEL[c.ecosystem]} · ${SIGNAL_LABEL[c.signal]}**: ${f.detectionMethod}.${f.notes ? ` ${f.notes}` : ""}`;
       }),
     "",
-    "Columns read from one mechanism move together and are not independent evidence. The trust score therefore",
-    "groups signals into categories and counts each category once:",
+    "⇄ marks columns read from one mechanism. They move together and are one piece of evidence, not two:",
     "",
     ...SHARED_MECHANISM.filter((g) => agg.matrix.some((c) => c.ecosystem === g.ecosystem)).map(
-      (g) => `- **${ECOSYSTEM_LABEL[g.ecosystem]}**: ${g.signals.map((s) => SIGNAL_LABEL[s]).join(", ")} are ${g.signals.length === 2 ? "both" : "all"} read from ${g.mechanism}.`,
+      (g) => `- **${ECOSYSTEM_LABEL[g.ecosystem]}**: ${g.signals.map((s) => SIGNAL_LABEL[s]).join(" and ")} are both read from ${g.mechanism}.`,
     ),
+    "",
+    "*Signed* and *Source named* are the signed-claim ladder (none < signed < source named), derived from the stored signals",
+    `and claim columns when aggregating ([methodology](${relative(outDir(agg.snapshotId, agg.layer), "docs/methodology.md")}#census-dimensions)): *Signed* is any signature, whatever`,
+    "its content names (Maven's PGP `.asc`, present but not verified, included); *Source named* is a Sigstore certificate or",
+    "npm SLSA statement naming repository and commit. MFA is a registry policy (governance table; RubyGems' per-gem flag is",
+    "footnote data there), and registry integrity is entry point (F) of the threat coverage matrix. The stored signals stay",
+    "in `signals.csv` with their evidence, and each release's claim in `claims.csv`.",
     "",
   ].join("\n");
 }
 
 export function summaryMarkdown(agg: Aggregate): string {
   const cov = agg.coverage;
-  const sampled = cov.reduce((a, c) => a + c.sampled, 0);
+  // Names that turned out to be no package are out of the population, not failures.
+  const sampled = cov.reduce((a, c) => a + c.sampled - c.notPackages, 0);
   const extracted = cov.reduce((a, c) => a + c.extracted, 0);
   const failed = sampled - extracted;
   const rate = sampled ? failed / sampled : 0;
+  const notPackages = cov.reduce((a, c) => a + c.notPackages, 0);
 
   const coverageRows = cov.map(
     (c) =>
-      `| ${ECOSYSTEM_LABEL[c.ecosystem]} | ${c.rankFrame} | ${c.sampled} | ${c.fetched} | ${c.fetchErrors} | ${c.extracted} | ${c.extractErrors} |`,
+      `| ${ECOSYSTEM_LABEL[c.ecosystem]} | ${c.rankFrame} | ${c.sampled} | ${c.notPackages} | ${c.fetched} | ${c.fetchErrors} | ${c.extracted} | ${c.extractErrors} |`,
   );
 
   // Headline: the latest-version figure for every measurable cell, with its 2024Q1 value.
   const first = agg.quarters[0];
   const headlines: string[] = [];
-  for (const s of SIGNALS) {
+  for (const s of MATRIX_SIGNALS) {
     for (const e of measurable(agg, s)) {
       const c = agg.matrix.find((m) => m.ecosystem === e && m.signal === s)!;
       const then = agg.series.find((p) => p.quarter === first && p.ecosystem === e && p.signal === s);
@@ -290,12 +323,19 @@ export function summaryMarkdown(agg: Aggregate): string {
     "",
     "## Coverage",
     "",
-    "| Ecosystem | Ranked by | Sampled | Fetched | Fetch errors | Extracted | Extract errors |",
-    "|---|---|---:|---:|---:|---:|---:|",
+    "| Ecosystem | Ranked by | Sampled | No package | Fetched | Fetch errors | Extracted | Extract errors |",
+    "|---|---|---:|---:|---:|---:|---:|---:|",
     ...coverageRows,
     "",
-    scoresMarkdown(agg),
+    ...(notPackages
+      ? [
+          "*No package*: sampled names the registry serves nothing installable under (npm: only its security holding package",
+          "`0.0.1-security` is left). They are left out of every count below; see the methodology's random sample.",
+          "",
+        ]
+      : []),
     publishAuthMarkdown(agg),
+    trustDowngradesMarkdown(agg),
     baselineMarkdown(agg, false),
     policiesMarkdown(agg, false),
     withdrawalsMarkdown(agg),
@@ -315,8 +355,8 @@ export function summaryMarkdown(agg: Aggregate): string {
 }
 
 /**
- * Trusted publishing against everything else: the identity signal's three values read as
- * OIDC, account credential and unknown, with what "credential" means per registry.
+ * The publishing-credential view: the trusted-publishing field's three values read the other way
+ * round (trusted publisher, account credential, unknown). Not a separate signal.
  */
 export function publishAuthMarkdown(agg: Aggregate): string {
   const rows = ECOSYSTEMS.flatMap((e) => {
@@ -328,44 +368,44 @@ export function publishAuthMarkdown(agg: Aggregate): string {
     return [`| **${ECOSYSTEM_LABEL[e]}** | ${bound}${share(c.t)} | ${share(c.f)} | ${share(c.u)} | ${PUBLISH_CREDENTIAL[e]} |`];
   });
   return [
-    `### How the latest releases were published (snapshot ${agg.snapshotId})`,
+    `### Publishing credential of the latest releases (snapshot ${agg.snapshotId})`,
     "",
-    "| Platform | Trusted publishing (OIDC) | Account credential | Unknown | Credential used otherwise |",
+    "The trusted-publishing field read the other way round, not a separate signal.",
+    "",
+    "| Platform | Trusted publisher | Account credential | Unknown | Account credential means |",
     "|---|---:|---:|---:|---|",
     ...rows,
     "",
-    "No registry reveals whether a credential was long-lived, so \"account credential\" covers expiring tokens too",
-    "(npm write tokens expire after at most 90 days since 2025-11).",
+    "No response shows whether an account credential was a token or a login session, or whether it was long-lived or",
+    "expiring, so the census does not tell them apart. PyPI and RubyGems uploads without an attestation are unknown, so",
+    "their trusted-publisher cells are lower bounds.",
     "",
   ].join("\n");
 }
 
-export function scoresMarkdown(agg: Aggregate): string {
-  const rows = [...agg.scores].sort((a, b) => (b.assuranceLow ?? 0) - (a.assuranceLow ?? 0));
-  const first = agg.quarters[0];
-  const range = (lo: number | null, hi: number | null) =>
-    lo == null ? "–" : hi != null && hi - lo >= 0.005 ? `${pctText(lo)}–${pctText(hi)}` : pctText(lo);
-  const level = (c: Score["categories"][number]) =>
-    c.capability === 0 ? "— no mechanism" : range(c.assuranceLow, c.assuranceHigh);
+/** Latest releases with weaker trust evidence than an earlier one (pnpm's no-downgrade rule, on the paper's ladder). */
+export function trustDowngradesMarkdown(agg: Aggregate): string {
+  if (agg.trustDowngrades.length === 0) return "";
+  const left = ECOSYSTEMS.filter((e) => agg.coverage.some((c) => c.ecosystem === e)).flatMap((e) => {
+    const h = TRUST_HISTORY[e];
+    return h.scope == null ? [`${ECOSYSTEM_LABEL[e]} (${h.why})`] : [];
+  });
   return [
-    `### Trust summary per platform (snapshot ${agg.snapshotId})`,
+    `### Trust downgrades of the latest release (snapshot ${agg.snapshotId})`,
     "",
-    `| Platform | Capability | Auditable | Assurance (latest) | Assurance (${first ?? "first quarter"}) | ${CATEGORIES.map((c) => CATEGORY_LABEL[c.id]).join(" | ")} |`,
-    `|---|---:|---:|---:|---:|${CATEGORIES.map(() => "---:").join("|")}|`,
-    ...rows.map((r) => {
-      const then = agg.scoreSeries.find((p) => p.quarter === first && p.ecosystem === r.ecosystem);
-      return `| **${ECOSYSTEM_LABEL[r.ecosystem]}** | ${pointsText(r.capability)} | ${pointsText(r.auditable)} | ${range(r.assuranceLow, r.assuranceHigh)} | ${then ? range(then.assuranceLow, then.assuranceHigh) : "–"} | ${r.categories.map(level).join(" | ")} |`;
+    "| Platform | History | Latest release weaker than an earlier one | Packages with earlier trust evidence | Transitions |",
+    "|---|---|---:|---:|---|",
+    ...agg.trustDowngrades.map((d) => {
+      const transitions = Object.entries(d.transitions).map(([k, n]) => `${k.replace(/[a-z_]+/g, (l) => TRUST_LEVEL_LABEL[l as TrustLevel] ?? l)}: ${n}`).join("; ") || "–";
+      return `| **${ECOSYSTEM_LABEL[d.ecosystem]}** | ${d.scope} | ${d.scope === "stored releases" ? "≥ " : ""}${pctText(d.pct)} (${d.t}/${d.n}) ${intervalText(d.lo, d.hi)} | ${d.withPriorEvidence} | ${transitions} |`;
     }),
     "",
-    "Three categories, each answered by the strongest signal a release has: 1 point for the strong level, ½ for",
-    "the weak one. *Publisher authentication*: identity-bound publish (1) or enforced MFA (½). *Artifact",
-    "authenticity*: publisher signature (1) or registry signature (½). *Source provenance*: SLSA provenance (1)",
-    "or source link (½). Transparency log is reported in the matrix but not scored, because every Sigstore",
-    "signature is logged and would count twice.",
-    "",
-    "*Capability*: the points the platform offers at all. *Auditable*: those the public API lets an outsider",
-    "check. *Assurance*: the average share of the points a sampled package's release actually has; a range",
-    "means some signals are unknown (low end counts them as absent, high end as present).",
+    "The ladder: none < signed < source named < trusted publisher with source named < staged publish, compared by publish",
+    "date; for a stable release, pre-releases are left out of its history. npm's levels are pnpm's `trustPolicy:",
+    "no-downgrade`. crates.io's trusted publishing is an unsigned registry record, its own level above none. On PyPI and",
+    "RubyGems a downgrade means the attestation was lost. Maven's history is its stored quarter anchors only (a lower bound).",
+    ...(left.length ? [`Left out, one level only: ${left.join("; ")}.`] : []),
+    "The packages are in `trust_downgrades.csv`.",
     "",
   ].join("\n");
 }
@@ -377,7 +417,7 @@ const BASELINE_SYMBOL: Record<BaselineFact["value"], string> = { yes: "✓ yes",
  * bad releases. Ecosystem-level and curated, so it is not part of the per-package score.
  */
 export function baselineMarkdown(agg: Aggregate, withNotes: boolean): string {
-  const ecosystems = ECOSYSTEMS.filter((e) => agg.scores.some((s) => s.ecosystem === e));
+  const ecosystems = presentIn(agg);
   const cell = (b: BaselineFact) => `${BASELINE_SYMBOL[b.value]}${b.since ? ` (since ${b.since})` : ""}`;
   const lines = [
     `### Registry baseline (default toolchain, verified ${BASELINE_VERIFIED})`,
@@ -392,10 +432,10 @@ export function baselineMarkdown(agg: Aggregate, withNotes: boolean): string {
     "",
     ...BASELINE_PROPERTIES.map((p) => `- **${p.label}**: ${p.question}`),
     "",
-    "Protections against tampering and bad releases, complementing the trust score, which measures whether",
-    "an outsider can verify who published a release and from what source. Not part of the score: these",
-    "describe ecosystem defaults, not the sampled packages. *since* marks a value that changed recently,",
-    "so the backfill quarters predate it.",
+    "Protections against tampering and bad releases, complementing the per-release signals, which measure whether",
+    "an outsider can verify who published a release and from what source. These describe ecosystem defaults, not the",
+    "sampled packages. *since* marks a value that changed recently, so the backfill quarters predate it. The threat",
+    "coverage matrix maps them to the attacker entry points they address.",
     "",
   ];
   if (!withNotes) return lines.join("\n");
@@ -420,27 +460,35 @@ const SIGSTORE_STATUS: Record<SigstoreFact["status"], string> = { yes: "✓ yes"
  * where there is none. Ecosystem-level and curated, like the baseline.
  */
 export function sigstoreMarkdown(agg: Aggregate, withNotes: boolean): string {
-  const ecosystems = ECOSYSTEMS.filter((e) => agg.scores.some((s) => s.ecosystem === e));
+  const ecosystems = presentIn(agg);
   const using = SIGSTORE.filter((s) => s.status === "yes" && ecosystems.includes(s.ecosystem));
   const lines = [
     `### Sigstore across registries (verified ${BASELINE_VERIFIED})`,
     "",
     `${using.length} of ${ecosystems.length} registries accept Sigstore bundles (${using.map((s) => ECOSYSTEM_LABEL[s.ecosystem]).join(", ")}), all logged in the`,
-    "public Rekor instance. In the trust matrix each bundle counts as a publisher signature and a transparency-log entry.",
+    "public Rekor instance. In the adoption matrix each bundle counts as a publisher signature (the share below is the",
+    "per-release transparency-log signal, which on these four registries is the bundle itself).",
     "",
-    "| | Sigstore | Since | Latest releases with a bundle | Registry verifies on upload | Best install client | Nearest equivalent |",
-    "|---|---|---|---:|---|---|---|",
+    "| | Sigstore | Since | Latest releases with a bundle | Registry verifies on upload | Best install client | Source binding | Nearest equivalent |",
+    "|---|---|---|---:|---|---|---|---|",
     ...ecosystems.map((e) => {
       const f = sigstoreOf(e);
       const c = agg.matrix.find((m) => m.ecosystem === e && m.signal === SIGSTORE_SIGNAL);
       const share = f.status === "yes" && c ? `${pctText(c.pct)} (${c.t}/${c.n})` : "–";
       const best = bestClient(f);
       const client = best.verifies === "n/a" ? "n/a" : `${best.verifies} (${best.client})`;
-      return `| **${ECOSYSTEM_LABEL[e]}** | ${SIGSTORE_STATUS[f.status]} | ${f.since ?? "–"} | ${share} | ${f.registryVerifies} | ${client} | ${f.similar} |`;
+      return `| **${ECOSYSTEM_LABEL[e]}** | ${SIGSTORE_STATUS[f.status]} | ${f.since ?? "–"} | ${share} | ${f.registryVerifies} | ${client} | ${f.sourceBinding.kind}${f.sourceBinding.uncertain ? " (?)" : ""} | ${f.similar} |`;
     }),
     "",
+    ...attestationDetailMarkdown(agg),
     "No install client checks Sigstore bundles by default, including newer ones (uv, pnpm, Yarn, Bun, Gradle).",
     "The only check is npm's opt-in `npm audit signatures`, run after install.",
+    "",
+    "*Source binding*: how a release is bound to the commit it was built from. *Signed claim*: the build workflow signs a",
+    "statement naming repository and commit that a consumer can verify (opt-in per release). *Registry record*: the registry",
+    "stores the commit from the CI's OIDC token, which a consumer cannot verify. *By construction*: there is no separate build",
+    "artifact; the registry or proxy serves the repository content at the tagged commit. (?) marks a binding the curated",
+    "sources do not state outright; the notes say what the data shows.",
     "",
   ];
   if (!withNotes) return lines.join("\n");
@@ -450,6 +498,11 @@ export function sigstoreMarkdown(agg: Aggregate, withNotes: boolean): string {
     const f = sigstoreOf(e);
     const links = citeLinks(f.sources, outDir(agg.snapshotId, agg.layer));
     lines.push(`- **${ECOSYSTEM_LABEL[e]}**: ${f.signs} ${links}`);
+  }
+  lines.push("", "#### Source binding", "");
+  for (const e of ecosystems) {
+    const b = sigstoreOf(e).sourceBinding;
+    lines.push(`- **${ECOSYSTEM_LABEL[e]}: ${b.kind}.** ${b.note}${b.uncertain ? ` *Uncertain:* ${b.uncertain}` : ""} ${citeLinks(b.sources, outDir(agg.snapshotId, agg.layer))}`);
   }
   lines.push("", "#### Install clients", "", "| Ecosystem | Client | Checks bundles | Note |", "|---|---|---|---|");
   for (const e of ecosystems) {
@@ -468,7 +521,7 @@ const PQC_SYMBOL: Record<PqcStatus, string> = { safe: "✓", partial: "◐", vul
  * and whether a cryptographically relevant quantum computer would break it.
  */
 export function pqcMarkdown(agg: Aggregate, withNotes: boolean): string {
-  const ecosystems = ECOSYSTEMS.filter((e) => agg.scores.some((s) => s.ecosystem === e));
+  const ecosystems = presentIn(agg);
   const lines = [
     `### Post-quantum exposure (verified ${PQC_VERIFIED}, TLS measured live)`,
     "",
@@ -512,11 +565,12 @@ function pqcCsv(): string {
 
 function sigstoreCsv(): string {
   return csv(
-    ["ecosystem", "status", "since", "registry_verifies", "best_client", "best_client_verifies", "clients", "signs", "similar", "sources"],
+    ["ecosystem", "status", "since", "registry_verifies", "best_client", "best_client_verifies", "clients", "signs", "similar", "source_binding", "source_binding_note", "source_binding_uncertain", "sources", "source_binding_sources"],
     SIGSTORE.map((s) => {
       const best = bestClient(s);
       const clients = s.clients.map((c) => `${c.client}: ${c.verifies}`).join("; ");
-      return [s.ecosystem, s.status, s.since ?? null, s.registryVerifies, best.client, best.verifies, clients, s.signs, s.similar, citeUrls(s.sources)];
+      const b = s.sourceBinding;
+      return [s.ecosystem, s.status, s.since ?? null, s.registryVerifies, best.client, best.verifies, clients, s.signs, s.similar, b.kind, b.note, b.uncertain ?? null, citeUrls(s.sources), citeUrls(b.sources)];
     }),
   );
 }
@@ -526,7 +580,7 @@ function sigstoreCsv(): string {
  * release), as registry rules. Ecosystem-level and curated, like the baseline.
  */
 export function policiesMarkdown(agg: Aggregate, withNotes: boolean): string {
-  const ecosystems = ECOSYSTEMS.filter((e) => agg.scores.some((s) => s.ecosystem === e));
+  const ecosystems = presentIn(agg);
   const cell = (b: { value: BaselineFact["value"]; since?: string }) => `${BASELINE_SYMBOL[b.value]}${b.since ? ` (since ${b.since})` : ""}`;
   const lines = [
     `### Registry governance and containment (verified ${POLICIES_VERIFIED})`,
@@ -539,6 +593,7 @@ export function policiesMarkdown(agg: Aggregate, withNotes: boolean): string {
     "",
     ...POLICY_PROPERTIES.map((p) => `- **${p.label}** (${p.group}): ${p.question}`),
     "",
+    ...rubygemsMfaNote(agg),
   ];
   if (!withNotes) return lines.join("\n");
 
@@ -555,9 +610,52 @@ export function policiesMarkdown(agg: Aggregate, withNotes: boolean): string {
   return lines.join("\n");
 }
 
+/**
+ * RubyGems is the one registry where an MFA requirement is visible per release: the publisher's
+ * `metadata.rubygems_mfa_required`. A RubyGems-only observation, not cross-registry adoption.
+ */
+function rubygemsMfaNote(agg: Aggregate): string[] {
+  const c = agg.matrix.find((m) => m.ecosystem === "rubygems" && m.signal === "mfa_enforced");
+  if (!c || c.n === 0) return [];
+  return [
+    `RubyGems only: ${pctText(c.pct)} (${c.t}/${c.n}) ${intervalText(c.lo, c.hi)} of the sampled latest releases (${LAYER_LABEL[agg.layer]}) set`,
+    "`metadata.rubygems_mfa_required`, so they and later versions can be pushed only by an owner with MFA. No other",
+    "registry shows an MFA requirement per release, so this is not compared across registries.",
+    "",
+  ];
+}
+
+/**
+ * What the latest releases' Sigstore attestations carry: an SLSA provenance predicate or another
+ * (PyPI's publish predicate, a bare message signature), and whether they name the source commit.
+ */
+function attestationDetailMarkdown(agg: Aggregate): string[] {
+  const rows = (agg.attestations ?? []).filter((d) => d.attested > 0);
+  if (rows.length === 0) return [];
+  const n = (k: number, unknown: number) => `${k}${unknown ? ` (+${unknown} unknown)` : ""}`;
+  return [
+    `Latest releases with a Sigstore attestation, by what it carries (${LAYER_LABEL[agg.layer]}):`,
+    "",
+    "| | With an attestation | SLSA provenance predicate | Other predicate or bare signature | Names the source commit | Names none |",
+    "|---|---:|---:|---:|---:|---:|",
+    ...rows.map((d) => `| **${ECOSYSTEM_LABEL[d.ecosystem]}** | ${d.attested} | ${n(d.slsa, d.predicateUnknown)} | ${d.otherPredicate} | ${n(d.withCommit, d.commitUnknown)} | ${d.withoutCommit} |`),
+    "",
+    "In this snapshot's cache, every PyPI attestation uses PyPI's publish predicate (`https://docs.pypi.org/attestations/publish/v1`),",
+    "every RubyGems one is a bare message signature, and npm accepts only SLSA provenance; a commit is named by the Fulcio",
+    "certificate's source repository digest (PyPI, RubyGems, Maven; Google Cloud publishers on PyPI name none) or by npm's SLSA",
+    "statement (its certificate is not read).",
+    "",
+  ];
+}
+
+/** Ecosystems with sampled packages in this layer. */
+function presentIn(agg: Aggregate): EcosystemId[] {
+  return ECOSYSTEMS.filter((e) => agg.coverage.some((c) => c.ecosystem === e));
+}
+
 /** How often each withdrawal mechanism was used in the sample. */
 export function withdrawalsMarkdown(agg: Aggregate): string {
-  const ecosystems = ECOSYSTEMS.filter((e) => agg.scores.some((s) => s.ecosystem === e));
+  const ecosystems = presentIn(agg);
   const cells = agg.withdrawals ?? [];
   const rows = ecosystems.flatMap((e) => {
     const mine = cells.filter((c) => c.ecosystem === e);
@@ -724,34 +822,58 @@ function baselineCsv(): string {
   );
 }
 
-function scoresCsv(agg: Aggregate): string {
-  return csv(
-    ["ecosystem", "capability", "auditable", "assurance_low", "assurance_high", "n", ...CATEGORIES.flatMap((c) => [`${c.id}_low`, `${c.id}_high`])],
-    agg.scores.map((s) => [
-      s.ecosystem, s.capability, s.auditable, s.assuranceLow, s.assuranceHigh, s.n,
-      ...s.categories.flatMap((c) => [c.assuranceLow, c.assuranceHigh]),
-    ]),
-  );
-}
-
-function scoreSeriesCsv(agg: Aggregate): string {
-  return csv(
-    ["quarter", "ecosystem", "assurance_low", "assurance_high", "n"],
-    agg.scoreSeries.map((p) => [p.quarter, p.ecosystem, p.assuranceLow, p.assuranceHigh, p.n]),
-  );
-}
+const inMatrix = (signal: string) => (MATRIX_SIGNALS as readonly string[]).includes(signal);
 
 function matrixCsv(agg: Aggregate): string {
   return csv(
     ["ecosystem", "signal", "availability", "mandatory", "n", "true", "false", "unknown", "pct", "pct_lo", "pct_hi", "pct_known"],
-    agg.matrix.map((c) => [c.ecosystem, c.signal, c.availability, c.mandatory, c.n, c.t, c.f, c.u, c.pct, c.lo, c.hi, c.pctKnown]),
+    agg.matrix.filter((c) => inMatrix(c.signal)).map((c) => [c.ecosystem, c.signal, c.availability, c.mandatory, c.n, c.t, c.f, c.u, c.pct, c.lo, c.hi, c.pctKnown]),
   );
 }
 
 function seriesCsv(agg: Aggregate): string {
   return csv(
     ["quarter", "ecosystem", "signal", "n", "true", "false", "unknown", "pct", "pct_lo", "pct_hi", "pct_known"],
-    agg.series.map((p) => [p.quarter, p.ecosystem, p.signal, p.n, p.t, p.f, p.u, p.pct, p.lo, p.hi, p.pctKnown]),
+    agg.series.filter((p) => inMatrix(p.signal)).map((p) => [p.quarter, p.ecosystem, p.signal, p.n, p.t, p.f, p.u, p.pct, p.lo, p.hi, p.pctKnown]),
+  );
+}
+
+/** The layer's packages whose latest release is a trust downgrade (src/extract/trust.ts). */
+function trustDowngradesCsv(db: Db, snapshotId: string, members: Set<string>): string {
+  const rows = db
+    .select()
+    .from(packages)
+    .where(eq(packages.snapshotId, snapshotId))
+    .orderBy(asc(packages.ecosystem), asc(packages.packageName))
+    .all()
+    .filter((p) => members.has(`${p.ecosystem}/${p.packageName}`) && p.trustLatest && isDowngrade({ latest: p.trustLatest as TrustLevel, prior: p.trustPrior as TrustLevel }));
+  return csv(
+    ["ecosystem", "package", "latest_version", "latest_publish_date", "latest_evidence", "earlier_evidence", "earlier_version"],
+    rows.map((p) => [p.ecosystem, p.packageName, p.latestVersion, p.latestPublishDate, p.trustLatest, p.trustPrior, p.trustPriorVersion]),
+  );
+}
+
+/** Every stored release of the layer with its signed claim level and what the claim names, each part apart. */
+function claimsCsv(db: Db, snapshotId: string, members: Set<string>): string {
+  const versions = db
+    .select()
+    .from(packageVersions)
+    .where(eq(packageVersions.snapshotId, snapshotId))
+    .orderBy(asc(packageVersions.ecosystem), asc(packageVersions.packageName), asc(packageVersions.publishedAt))
+    .all()
+    .filter((v) => members.has(`${v.ecosystem}/${v.packageName}`));
+  const stored = new Map<string, Partial<Record<SignalId, StoredValue>>>();
+  for (const r of db.select().from(versionSignals).where(eq(versionSignals.snapshotId, snapshotId)).all()) {
+    const key = `${r.ecosystem}/${r.packageName}@${r.version}`;
+    stored.set(key, { ...stored.get(key), [r.signalId]: { value: r.value as SignalValue, evidence: r.evidence } });
+  }
+  return csv(
+    ["ecosystem", "package", "version", "published_at", "is_latest", "quarter_anchor", "claim_level", "claim_read", "repository", "commit", "workflow"],
+    versions.flatMap((v) => {
+      const claim = { read: v.claimRead, repository: v.claimRepository, commit: v.claimCommit, workflow: v.claimWorkflow };
+      const level = claimLevel(v.ecosystem as EcosystemId, stored.get(`${v.ecosystem}/${v.packageName}@${v.version}`) ?? {}, claim);
+      return level == null ? [] : [[v.ecosystem, v.packageName, v.version, v.publishedAt, v.isLatest, v.quarterAnchor, level, v.claimRead, v.claimRepository, v.claimCommit, v.claimWorkflow]];
+    }),
   );
 }
 
@@ -774,11 +896,13 @@ function packagesCsv(db: Db, snapshotId: string, layer: SampleLayer): string {
   return csv(
     [
       "ecosystem", "package", "rank", "rank_frame", "download_count", "dependent_count", "in_layers", "latest_version",
-      "latest_publish_date", "maintainer_count", "maintainer_count_source", "repository_url", "fetch_error", "extract_error", "osv_queried_at",
+      "latest_publish_date", "maintainer_count", "maintainer_count_source", "repository_url", "fetch_error", "extract_error", "not_package",
+      "trust_latest", "trust_earlier", "trust_earlier_version", "token_lockout", "osv_queried_at",
     ],
     rows.map((r) => [
       r.ecosystem, r.packageName, r.rank, r.rankFrame, r.downloadCount, r.dependentCount, (layersOf.get(`${r.ecosystem}/${r.packageName}`) ?? []).sort().join(" "), r.latestVersion,
-      r.latestPublishDate, r.maintainerCount, r.maintainerCountSource, r.repositoryUrl, r.fetchError, r.extractError, r.osvQueriedAt,
+      r.latestPublishDate, r.maintainerCount, r.maintainerCountSource, r.repositoryUrl, r.fetchError, r.extractError, r.notPackage,
+      r.trustLatest, r.trustPrior, r.trustPriorVersion, r.tokenLockout, r.osvQueriedAt,
     ]),
   );
 }

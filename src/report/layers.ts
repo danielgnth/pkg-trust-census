@@ -7,13 +7,13 @@
 
 import { and, eq } from "drizzle-orm";
 import { join } from "node:path";
-import { ECOSYSTEMS, SIGNALS, type EcosystemId } from "../types.ts";
+import { ECOSYSTEMS, MATRIX_SIGNALS, type EcosystemId, type ReportSignalId } from "../types.ts";
 import type { Db } from "../db/open.ts";
 import { sampleMembers } from "../db/schema.ts";
-import { wilson, type Aggregate, type MatrixCell } from "../stages/aggregate.ts";
+import { wilson, type Aggregate, type Counts, type MatrixCell } from "../stages/aggregate.ts";
 import { rankingPath } from "../stages/rank.ts";
 import type { DrawRecord } from "../sample/draw.ts";
-import { ECOSYSTEM_LABEL, SIGNAL_LABEL, intervalText, pctText } from "./labels.ts";
+import { ECOSYSTEM_LABEL, SHARED_MECHANISM, SIGNAL_LABEL, intervalText, pctText } from "./labels.ts";
 import { citeLinks } from "../sources/index.ts";
 import { SAMPLE_NOTES } from "../facts/samples.ts";
 import { outDir } from "../stages/aggregate.ts";
@@ -54,29 +54,32 @@ export async function drawRecords(db: Db, snapshotId: string): Promise<DrawRecor
   return out;
 }
 
-const cell = (c: MatrixCell | undefined) => {
+const cell = (c: (Counts & Partial<Pick<MatrixCell, "availability">>) | undefined) => {
   if (!c || c.n === 0) return "–";
   const bound = c.availability === "inferred" && c.u > 0 ? "≥ " : "";
   return `${bound}${pctText(c.pct)} ${intervalText(c.lo, c.hi)} (n=${c.n})`;
 };
 
-/** Cells whose adoption the registry reveals; the others have no share to compare. */
-const measured = (agg: Aggregate) => agg.matrix.filter((c) => c.availability === "observable" || c.availability === "inferred");
+const matrixOrder = (s: ReportSignalId) => (MATRIX_SIGNALS as readonly ReportSignalId[]).indexOf(s);
+
+/** Matrix cells whose adoption the registry reveals; the others have no share to compare. */
+const measured = (agg: Aggregate) => agg.matrix.filter((c) => matrixOrder(c.signal) >= 0 && (c.availability === "observable" || c.availability === "inferred"));
 
 export function layersMarkdown(top: Aggregate, random: Aggregate, overlaps: Overlap[], draws: DrawRecord[]): string {
   const randomCells = new Map(random.matrix.map((c) => [`${c.ecosystem}/${c.signal}`, c]));
   const rows = measured(top)
     .filter((c) => randomCells.has(`${c.ecosystem}/${c.signal}`))
-    .sort((a, b) => SIGNALS.indexOf(a.signal) - SIGNALS.indexOf(b.signal) || ECOSYSTEMS.indexOf(a.ecosystem) - ECOSYSTEMS.indexOf(b.ecosystem))
-    .map((c) => `| ${SIGNAL_LABEL[c.signal]} | ${ECOSYSTEM_LABEL[c.ecosystem]} | ${cell(c)} | ${cell(randomCells.get(`${c.ecosystem}/${c.signal}`))} |`);
+    .sort((a, b) => matrixOrder(a.signal) - matrixOrder(b.signal) || ECOSYSTEMS.indexOf(a.ecosystem) - ECOSYSTEMS.indexOf(b.ecosystem))
+    .map((c) => {
+      const shared = SHARED_MECHANISM.find((g) => g.ecosystem === c.ecosystem && g.signals.includes(c.signal as never));
+      return `| ${SIGNAL_LABEL[c.signal]}${shared ? " ⇄" : ""} | ${ECOSYSTEM_LABEL[c.ecosystem]} | ${cell(c)} | ${cell(randomCells.get(`${c.ecosystem}/${c.signal}`))} |`;
+    });
 
-  const score = (agg: Aggregate, e: EcosystemId) => {
-    const s = agg.scores.find((x) => x.ecosystem === e);
-    if (!s || s.assuranceLow == null) return "–";
-    const hi = s.assuranceHigh != null && s.assuranceHigh - s.assuranceLow >= 0.005 ? `–${pctText(s.assuranceHigh)}` : "";
-    return `${pctText(s.assuranceLow)}${hi} (n=${s.n})`;
+  const downgrades = ECOSYSTEMS.filter((e) => top.trustDowngrades.some((d) => d.ecosystem === e) || random.trustDowngrades.some((d) => d.ecosystem === e));
+  const downgrade = (agg: Aggregate, e: EcosystemId) => {
+    const d = agg.trustDowngrades.find((x) => x.ecosystem === e);
+    return d ? `${cell(d)}; ${d.withPriorEvidence} with earlier evidence` : "–";
   };
-  const scored = ECOSYSTEMS.filter((e) => top.scores.some((s) => s.ecosystem === e) && random.scores.some((s) => s.ecosystem === e));
 
   return [
     `# Top and random samples — snapshot ${top.snapshotId}`,
@@ -84,7 +87,7 @@ export function layersMarkdown(top: Aggregate, random: Aggregate, overlaps: Over
     "The top sample answers what the most-used packages do; the random sample, drawn uniformly from each registry's",
     "*active* packages (a release in the 36 months before the snapshot), what a typical active package does. Both are",
     "measured by the same pipeline, so their shares compare directly. Brackets are 95% Wilson intervals. With",
-    "7 registries × 7 signals × 2 samples, no per-cell significance test is made: where the intervals do not overlap,",
+    `7 registries × ${MATRIX_SIGNALS.length} signals × 2 samples, no per-cell significance test is made: where the intervals do not overlap,`,
     "the difference is larger than sampling error. `≥` marks an inferred share, a lower bound an interval cannot repair.",
     "",
     "Full reports: [top sample](README.md) · [random sample](random/README.md).",
@@ -97,11 +100,24 @@ export function layersMarkdown(top: Aggregate, random: Aggregate, overlaps: Over
     "|---|---|---:|---:|",
     ...rows,
     "",
-    "## Trust summary (assurance, latest release)",
+    "⇄ marks a row read from the same mechanism as another row of the platform, so the two are one piece of evidence:",
+    "",
+    ...SHARED_MECHANISM.filter((g) => top.matrix.some((c) => c.ecosystem === g.ecosystem)).map(
+      (g) => `- **${ECOSYSTEM_LABEL[g.ecosystem]}**: ${g.signals.map((s) => SIGNAL_LABEL[s]).join(" and ")} are both read from ${g.mechanism}.`,
+    ),
+    "",
+    "## Trust downgrades",
+    "",
+    "Latest releases below the strongest level of a release published before them, on the ladder none < signed < source",
+    "named < trusted publisher with source named < staged publish (on npm, pnpm's `trustPolicy: no-downgrade`), ordered by",
+    "publish date, with pre-releases left out of a stable release's history. crates.io's unsigned trusted publishing is its",
+    "own level above none; on PyPI and RubyGems a downgrade means the attestation was lost; Maven's history is its stored",
+    "quarter anchors only (`≥`). Go and Packagist have one level and are left out. The packages are listed in",
+    "`trust_downgrades.csv` in each sample's folder.",
     "",
     "| Platform | Top | Random |",
     "|---|---:|---:|",
-    ...scored.map((e) => `| ${ECOSYSTEM_LABEL[e]} | ${score(top, e)} | ${score(random, e)} |`),
+    ...downgrades.map((e) => `| ${ECOSYSTEM_LABEL[e]} | ${downgrade(top, e)} | ${downgrade(random, e)} |`),
     "",
     "## Overlap",
     "",
@@ -143,7 +159,7 @@ export function layersCsv(top: Aggregate, random: Aggregate, csv: (header: strin
   const randomCells = new Map(random.matrix.map((c) => [`${c.ecosystem}/${c.signal}`, c]));
   return csv(
     ["ecosystem", "signal", "availability", "top_n", "top_true", "top_pct", "top_lo", "top_hi", "random_n", "random_true", "random_pct", "random_lo", "random_hi"],
-    top.matrix.map((c) => {
+    top.matrix.filter((c) => matrixOrder(c.signal) >= 0).map((c) => {
       const r = randomCells.get(`${c.ecosystem}/${c.signal}`);
       return [c.ecosystem, c.signal, c.availability, c.n, c.t, c.pct, c.lo, c.hi, r?.n ?? null, r?.t ?? null, r?.pct ?? null, r?.lo ?? null, r?.hi ?? null];
     }),

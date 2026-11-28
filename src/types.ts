@@ -1,5 +1,8 @@
 /** Core domain types. Kept dependency-free so both pipeline stages and tests can import them. */
 
+import type { TrustHistory } from "./extract/trust.ts";
+import type { SourceClaim } from "./extract/fulcio.ts";
+
 export const ECOSYSTEMS = [
   "pypi",
   "npm",
@@ -21,7 +24,10 @@ export type EcosystemId = (typeof ECOSYSTEMS)[number];
  * a commit recorded by the registry. Each pair is now its own signal.
  */
 export const SIGNALS = [
-  /** Published via OIDC / trusted publishing rather than a long-lived API token. */
+  /**
+   * Trusted publishing: published through the registry's OIDC trusted publisher, `false` for an
+   * account credential. The publishing-credential view is this field read the other way round.
+   */
   "identity_publish",
   /** Signed by (or for) the publisher: GPG, or Sigstore from the publisher's CI. */
   "artifact_signature",
@@ -39,6 +45,40 @@ export const SIGNALS = [
 export type SignalId = (typeof SIGNALS)[number];
 
 /**
+ * Signals derived at aggregate time from the stored ones (src/stages/derived.ts), never stored:
+ * one per mechanism, so a Sigstore bundle is counted once whatever its predicate, and Maven's PGP
+ * signature apart from its optional Sigstore bundle.
+ */
+export const DERIVED_SIGNALS = [
+  /** Any Sigstore attestation, whatever its predicate type (SLSA provenance, PyPI publish, a bare signature). */
+  "sigstore_attestation",
+  /** A PGP signature uploaded with the release (Maven Central). */
+  "pgp_signature",
+] as const;
+export type DerivedSignalId = (typeof DERIVED_SIGNALS)[number];
+
+/**
+ * The signed-claim ladder (none < signed < source named; src/stages/derived.ts `claimLevel`) as two
+ * report signals, so it can be shown like any other: `signed_claim` is "signed or source named",
+ * `source_named` the top level alone. Derived at aggregate time from the stored signals and the
+ * stored claim columns; never stored.
+ */
+export const CLAIM_SIGNALS = ["signed_claim", "source_named"] as const;
+export type ClaimSignalId = (typeof CLAIM_SIGNALS)[number];
+
+/** Any signal the aggregate reports: stored or derived. */
+export type ReportSignalId = SignalId | DerivedSignalId | ClaimSignalId;
+
+/**
+ * The census dimensions reported as cross-ecosystem adoption: the matrix, the quarterly series and
+ * their charts (docs/methodology.md, Census dimensions): trusted publishing, and the signed claim's
+ * two upper levels. The stored signals stay in `signals.csv` with their evidence; registry integrity
+ * is reported under entry point (F) of the threat coverage matrix, MFA as registry policy.
+ */
+export const MATRIX_SIGNALS = ["identity_publish", "signed_claim", "source_named"] as const satisfies readonly ReportSignalId[];
+export type MatrixSignalId = (typeof MATRIX_SIGNALS)[number];
+
+/**
  * Three-state per the design decision: `unknown` must stay distinguishable from `false`,
  * so that "nobody adopted it" and "the registry will not tell us" never collapse together.
  */
@@ -46,7 +86,7 @@ export type SignalValue = "true" | "false" | "unknown";
 
 /**
  * Whether an ecosystem exposes a signal at all. Recorded once per (ecosystem, signal) in
- * `signal_availability`, and it is what lets the maturity matrix render "n/a — not auditable"
+ * `signal_availability`, and it is what lets the adoption matrix render "n/a — not auditable"
  * as a visibly different cell from "0%".
  */
 export type Availability =
@@ -136,6 +176,12 @@ export interface ExtractedVersion {
   /** e.g. "2024Q1" when this version is the anchor for that quarter, else null. */
   quarterAnchor: string | null;
   signals: ExtractedSignal[];
+  /**
+   * What the release's signed content names about its source (a Sigstore certificate, npm's SLSA
+   * statement): repository, commit and workflow, each kept apart. Undefined where the ecosystem has
+   * no signed claim or the release carries none; null where a claim exists but could not be read.
+   */
+  claim?: SourceClaim | null;
 }
 
 /**
@@ -167,4 +213,17 @@ export interface ExtractedPackage {
   versions: ExtractedVersion[];
   /** One entry per withdrawal kind the registry exposes; empty where none is visible. */
   withdrawals?: Withdrawal[];
+  /**
+   * Set when the registry serves nothing installable under the name although it was sampled,
+   * e.g. npm's security holding package is all that is left. Such a package is no package
+   * (docs/methodology.md, Random sample) and is left out of its layer.
+   */
+  notPackage?: string;
+  /** The latest release's trust evidence against its history (src/extract/trust.ts). */
+  trust?: TrustHistory | null;
+  /**
+   * Token lockout: only trusted publishing may publish (crates.io's per-crate `trustpub_only`).
+   * The current setting, not per release. Undefined where the registry does not show it.
+   */
+  tokenLockout?: SignalValue;
 }

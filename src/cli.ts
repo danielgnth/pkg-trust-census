@@ -267,7 +267,7 @@ const extract = defineCommand({
       });
       s.stop("extract complete");
       for (const sum of summaries) {
-        const line = `${sum.ecosystem}: ${sum.extracted}/${sum.packages} packages, ${sum.versions} versions, ${sum.signals} signals, ${sum.advisoryMatches} advisory matches`;
+        const line = `${sum.ecosystem}: ${sum.extracted}/${sum.packages} packages, ${sum.versions} versions, ${sum.signals} signals, ${sum.advisoryMatches} advisory matches${sum.osvNotAsked ? ` (${sum.osvNotAsked} not asked of OSV for this version set: re-fetch to ask)` : ""}`;
         if (sum.failed) p.log.warn(`${line} (${sum.failed} failed — recorded as extract_error)`);
         else p.log.success(line);
       }
@@ -283,7 +283,7 @@ const extract = defineCommand({
 });
 
 const aggregate = defineCommand({
-  meta: { name: "aggregate", description: "Compute the maturity matrix and adoption series, per sample layer" },
+  meta: { name: "aggregate", description: "Compute the adoption matrix and series, per sample layer" },
   args: { snapshot: sharedArgs.snapshot },
   async run({ args }) {
     const db = openDb();

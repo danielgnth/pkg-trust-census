@@ -1,6 +1,6 @@
 /**
- * Static SVG figures for the paper: the maturity heatmap, the curated fact grids, and one
- * adoption-over-time chart per signal. Drawn with Observable Plot, rendered headlessly via
+ * Static SVG figures for the paper: the adoption heatmap, the threat coverage matrix, the curated
+ * fact grids, and one adoption-over-time chart per matrix signal. Drawn with Observable Plot, rendered headlessly via
  * linkedom; `figure` adds the title, legend and notes around one or more Plot panels.
  * Colours are plain hex attributes rather than CSS variables so the files survive conversion
  * to PDF (rsvg, Inkscape) for LaTeX.
@@ -11,9 +11,10 @@
 
 import * as Plot from "@observablehq/plot";
 import { parseHTML } from "linkedom";
-import { ECOSYSTEMS, SIGNALS, type EcosystemId, type SignalId } from "../types.ts";
-import { CATEGORIES, type Aggregate, type CategoryId, type MatrixCell, type SeriesPoint } from "../stages/aggregate.ts";
-import { CATEGORY_LABEL, ECOSYSTEM_LABEL, LAYER_LABEL, NO_UPLOAD, PUBLISH_CREDENTIAL, SIGNAL_LABEL, WITHDRAWAL_BLIND, WITHDRAWAL_LABEL, humanDate, humanMonth, pctSmall, pctText, pointsText } from "./labels.ts";
+import { ECOSYSTEMS, MATRIX_SIGNALS, type EcosystemId, type ReportSignalId } from "../types.ts";
+import type { Aggregate, MatrixCell, SeriesPoint } from "../stages/aggregate.ts";
+import { ECOSYSTEM_LABEL, LAYER_LABEL, NO_UPLOAD, PUBLISH_CREDENTIAL, SIGNAL_LABEL, WITHDRAWAL_BLIND, WITHDRAWAL_LABEL, humanDate, humanMonth, pctSmall, pctText } from "./labels.ts";
+import { THREATS, cellActors, cellLevel, cellUncertain, coverageOf, levelText, type CoverageLevel, type MeasuredId } from "../facts/coverage.ts";
 import { BASELINE_PROPERTIES, BASELINE_VERIFIED, baselineOf, type BaselineProperty, type BaselineValue } from "../facts/baseline.ts";
 import { POLICIES_VERIFIED, POLICY_PROPERTIES, policyOf, type PolicyProperty } from "../facts/policies.ts";
 import { SIGSTORE_SIGNAL, bestClient, sigstoreOf, type SigstoreFact } from "../facts/sigstore.ts";
@@ -93,6 +94,14 @@ function swatchAdvance(label: string, size = 11): number {
   return Math.ceil(38 + label.length * size * 0.56);
 }
 
+/**
+ * A generous estimate of a text run's width: the frame is laid out without a browser, so it cannot
+ * measure. Errs wide (0.6 em per character for system-ui, 0.62 bold) so the frame never cuts text off.
+ */
+function textWidth(text: string, size: number, bold = false): number {
+  return Math.ceil(text.length * size * (bold ? 0.62 : 0.6));
+}
+
 function swatches(items: Swatch[], x0: number, y: number, size = 11): string {
   let x = x0;
   return items
@@ -123,7 +132,6 @@ function figure(o: {
   const top = o.legend ? 80 : 56;
   const body = Math.max(...o.panels.map((p) => p.height));
   const notes = o.notes ?? [];
-  const width = Math.max(...o.panels.map((p) => (p.x ?? 0) + p.width));
   const height = top + body + (notes.length ? 16 + notes.length * 14 : 0) + 8;
 
   const legend: string[] = [];
@@ -137,6 +145,15 @@ function figure(o: {
       lx += swatchAdvance(item.label, 11);
     }
   }
+  // The frame covers its own text as well as the panels, so a narrow panel never cuts off a title,
+  // legend or note.
+  const width = Math.max(
+    ...o.panels.map((p) => (p.x ?? 0) + p.width),
+    16 + textWidth(o.title, 15, true) + 16,
+    16 + textWidth(o.subtitle, 11) + 16,
+    lx,
+    ...notes.map((n) => 16 + textWidth(n, 10) + 16),
+  );
 
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" font-family="${FONT}" color="${INK}">`,
@@ -338,21 +355,19 @@ function spanCapsules(spans: readonly GridSpan[], rowGap: number, colGap: number
 }
 
 function present(agg: Aggregate): EcosystemId[] {
-  return ECOSYSTEMS.filter((e) => agg.scores.some((s) => s.ecosystem === e));
+  return ECOSYSTEMS.filter((e) => agg.coverage.some((c) => c.ecosystem === e));
 }
 
-// ---------------------------------------------------------------------------------------
-// Maturity matrix
+const isMatrixSignal = (s: ReportSignalId) => (MATRIX_SIGNALS as readonly ReportSignalId[]).includes(s);
 
-/** Columns ordered by trust stage so coupled mechanisms form contiguous spans. */
+// ---------------------------------------------------------------------------------------
+// Adoption matrix
+
+/** `MATRIX_SIGNALS`, ordered so that columns read from one mechanism are adjacent and form spans. */
 const MATRIX_COLUMNS: readonly GridColumn[] = [
-  { id: "mfa_enforced", label: SIGNAL_LABEL.mfa_enforced, group: "Publisher auth" },
-  { id: "identity_publish", label: SIGNAL_LABEL.identity_publish, group: "Publisher auth" },
-  { id: "artifact_signature", label: SIGNAL_LABEL.artifact_signature, group: "Artifact & log" },
-  { id: "transparency_log", label: SIGNAL_LABEL.transparency_log, group: "Artifact & log" },
-  { id: "build_provenance", label: SIGNAL_LABEL.build_provenance, group: "Build & source" },
-  { id: "source_link", label: SIGNAL_LABEL.source_link, group: "Build & source" },
-  { id: "registry_integrity", label: SIGNAL_LABEL.registry_integrity, group: "Registry" },
+  { id: "identity_publish", label: SIGNAL_LABEL.identity_publish, group: "Publishing" },
+  { id: "signed_claim", label: SIGNAL_LABEL.signed_claim, group: "Signed claim" },
+  { id: "source_named", label: SIGNAL_LABEL.source_named, group: "Signed claim" },
 ];
 
 type MatrixCellMode = "opt_in" | "policy" | "unverified";
@@ -364,41 +379,23 @@ interface MatrixCellMeta {
 }
 
 const MATRIX_CELL_META: Record<string, MatrixCellMeta> = {
-  "pypi/mfa_enforced": { mode: "policy", sub: "release ≥ 2024-01", detail: "mandate (inferred)" },
   "pypi/identity_publish": { mode: "opt_in", sub: "Trusted Publishing", detail: "inferred via PEP 740" },
-  "pypi/artifact_signature": { mode: "opt_in", sub: "Sigstore (PEP 740)", detail: "signed bundle" },
-  "pypi/transparency_log": { mode: "opt_in", sub: "Rekor log (PEP 740)", detail: "public inclusion log" },
-  "pypi/build_provenance": { mode: "opt_in", sub: "SLSA predicate", detail: "in PEP 740 bundle" },
-  "pypi/source_link": { mode: "opt_in", sub: "Fulcio CI cert", detail: "signed CI repo+SHA" },
-  "npm/mfa_enforced": { mode: "policy", sub: ">1M dl/wk rule", detail: "cohort (inferred)" },
-  "npm/identity_publish": { mode: "opt_in", sub: "Trusted Publisher", detail: "OIDC publish (_npmUser)" },
-  "npm/artifact_signature": { mode: "opt_in", sub: "Sigstore bundle", detail: "signed CI attestation" },
-  "npm/transparency_log": { mode: "opt_in", sub: "Rekor log", detail: "public inclusion log" },
-  "npm/build_provenance": { mode: "opt_in", sub: "SLSA provenance", detail: "signed CI predicate" },
-  "npm/source_link": { mode: "opt_in", sub: "SLSA dependencies", detail: "signed CI repo+SHA" },
-  "npm/registry_integrity": { mode: "policy", sub: "registry ECDSA", detail: "registry-signed all" },
-  "crates/identity_publish": { mode: "opt_in", sub: "Trusted Publishing", detail: "signed OIDC claim" },
-  "crates/source_link": { mode: "opt_in", sub: "OIDC token SHA", detail: "signed CI claim" },
-  "rubygems/mfa_enforced": { mode: "opt_in", sub: "per-gem metadata", detail: "publisher opt-in" },
+  "pypi/signed_claim": { mode: "opt_in", sub: "PEP 740 attestation", detail: "Sigstore" },
+  "pypi/source_named": { mode: "opt_in", sub: "certificate names repo + commit", detail: "Fulcio extensions" },
+  "npm/identity_publish": { mode: "opt_in", sub: "Trusted Publisher", detail: "_npmUser.trustedPublisher" },
+  "npm/signed_claim": { mode: "opt_in", sub: "dist.attestations", detail: "Sigstore" },
+  "npm/source_named": { mode: "opt_in", sub: "SLSA statement names repo + commit", detail: "resolvedDependencies" },
+  "crates/identity_publish": { mode: "opt_in", sub: "Trusted Publishing", detail: "trustpub_data (unsigned)" },
   "rubygems/identity_publish": { mode: "opt_in", sub: "Trusted Publisher", detail: "push log / attestation" },
-  "rubygems/artifact_signature": { mode: "opt_in", sub: "Sigstore bundle", detail: "signed CI bundle" },
-  "rubygems/transparency_log": { mode: "opt_in", sub: "Rekor log", detail: "public inclusion log" },
-  "rubygems/build_provenance": { mode: "opt_in", sub: "SLSA predicate", detail: "in Sigstore bundle" },
-  "rubygems/source_link": { mode: "opt_in", sub: "Fulcio CI cert", detail: "signed CI repo+SHA" },
-  "go/transparency_log": { mode: "policy", sub: "⇄ sum.golang.org", detail: "mandatory proxy log" },
-  "go/source_link": { mode: "unverified", sub: "proxy .info VCS hash", detail: "unsigned VCS ref" },
-  "go/registry_integrity": { mode: "policy", sub: "⇄ sum.golang.org", detail: "mandatory proxy log" },
-  "maven/artifact_signature": { mode: "policy", sub: "developer PGP .asc", detail: "mandatory at upload" },
-  "maven/transparency_log": { mode: "opt_in", sub: "Rekor (.sigstore)", detail: "optional bundle" },
-  "maven/build_provenance": { mode: "opt_in", sub: ".build.slsa sidecar", detail: "optional predicate" },
-  "maven/source_link": { mode: "opt_in", sub: "Fulcio CI / SLSA", detail: "signed CI repo+SHA" },
-  "packagist/source_link": { mode: "unverified", sub: "Git tag (composer)", detail: "unsigned VCS ref" },
+  "rubygems/signed_claim": { mode: "opt_in", sub: "Sigstore bundle", detail: "gem cert not exposed" },
+  "rubygems/source_named": { mode: "opt_in", sub: "certificate names repo + commit", detail: "Fulcio extensions" },
+  "maven/signed_claim": { mode: "policy", sub: "PGP .asc (not verified)", detail: "mandatory at upload" },
+  "maven/source_named": { mode: "opt_in", sub: ".sigstore.json certificate", detail: "optional bundle" },
 };
 
-const MATRIX_SPANS: ReadonlyArray<{ ecosystem: EcosystemId; fromCol: SignalId; toCol: SignalId; label: string }> = [
-  { ecosystem: "pypi", fromCol: "identity_publish", toCol: "transparency_log", label: "⇄ 1 mechanism: PEP 740 provenance" },
-  { ecosystem: "npm", fromCol: "artifact_signature", toCol: "source_link", label: "⇄ 1 mechanism: dist.attestations bundle" },
-  { ecosystem: "rubygems", fromCol: "artifact_signature", toCol: "transparency_log", label: "⇄ 1 mechanism: Sigstore attestation" },
+/** `SHARED_MECHANISM` as spans: one capsule over the columns that read one mechanism. */
+const MATRIX_SPANS: ReadonlyArray<{ ecosystem: EcosystemId; fromCol: ReportSignalId; toCol: ReportSignalId; label: string }> = [
+  { ecosystem: "pypi", fromCol: "identity_publish", toCol: "signed_claim", label: "⇄ 1 mechanism: PEP 740 attestation" },
 ];
 
 const POLICY_STYLE = {
@@ -417,13 +414,16 @@ export function matrixSvg(agg: Aggregate): string {
   const ecosystems = ECOSYSTEMS.filter((e) => agg.matrix.some((c) => c.ecosystem === e));
   const step = (p: number) => Math.min(RAMP.length - 1, Math.floor(p * RAMP.length));
   const cells: GridCell[] = agg.matrix
-    .filter((c) => ecosystems.includes(c.ecosystem))
+    .filter((c) => ecosystems.includes(c.ecosystem) && isMatrixSignal(c.signal))
     .map((c) => {
       const base = { column: c.signal, row: ECOSYSTEM_LABEL[c.ecosystem] };
       const meta = MATRIX_CELL_META[`${c.ecosystem}/${c.signal}`];
       const title =
         `${ECOSYSTEM_LABEL[c.ecosystem]} · ${SIGNAL_LABEL[c.signal]}: ${c.availability}${c.mandatory ? ", mandatory" : ""} ` +
         `· true ${c.t}, false ${c.f}, unknown ${c.u} of ${c.n}${meta ? ` · ${meta.sub} (${meta.detail})` : ""}`;
+      if (c.signal === "identity_publish" && NO_UPLOAD.has(c.ecosystem)) {
+        return { ...base, fill: NEUTRAL, ink: INK_2, label: "n/a: the forge account publishes", title, quiet: true };
+      }
       if (c.availability === "no_mechanism" || c.availability === "not_exposed" || c.n === 0 || c.pct == null) {
         const label = c.availability === "no_mechanism" ? "no mechanism" : c.availability === "not_exposed" ? "not exposed" : "no data";
         return { ...base, fill: c.availability === "not_exposed" ? HATCH_FILL : NEUTRAL, ink: INK_2, label, title, quiet: true };
@@ -479,21 +479,20 @@ export function matrixSvg(agg: Aggregate): string {
     label: s.label,
   }));
   const notes = [
-    "≥ marks an inferred lower bound (unknowns count as not adopted). Enclosed spans read a single mechanism across columns" +
-      (ecosystems.includes("go") ? "; Go Transparency log and Registry integrity both read ⇄ sum.golang.org." : "."),
-    "Blue cells show publisher opt-in (verified / observed); teal cells show registry-enforced or policy-inferred rules; dashed amber cells mark unsigned VCS metadata.",
+    "≥ marks a lower bound (unknowns count as not adopted). A capsule spans columns read from one mechanism: one piece of evidence, not two.",
+    "Blue cells show publisher opt-in; teal cells show registry-wide rules. Signed counts signed and source named together; Maven's signed is",
+    "the mandatory PGP .asc (present, not verified). Source named: the signed content names repository and commit.",
   ];
   return figure({
-    title: "Trust-signal adoption, latest version",
+    title: "Trusted publishing and signed claim strength, latest version",
     subtitle: `Share of sampled packages whose latest release carries the signal (${LAYER_LABEL[agg.layer]}) · snapshot ${humanDate(agg.asOf)}`,
     legend: [
       ramp,
-      { label: "Registry-enforced / policy-inferred", fill: "#d9eeec", outlineColor: POLICY_STYLE.stroke },
-      { label: "Unsigned VCS metadata", fill: UNVERIFIED_STYLE.fill, dashed: true, dashedStroke: UNVERIFIED_STYLE.dashedStroke },
+      { label: "Registry-wide rule", fill: "#d9eeec", outlineColor: POLICY_STYLE.stroke },
       { label: "no mechanism", fill: NEUTRAL, outline: true },
       { label: "not exposed", fill: HATCH_FILL, outline: true },
     ],
-    panels: [grid({ columns: MATRIX_COLUMNS, rows: ecosystems.map((e) => ECOSYSTEM_LABEL[e]), cells, cellW: 144, cellH: 62, colGap: 8, spans, labelSize: 13 })],
+    panels: [grid({ columns: MATRIX_COLUMNS, rows: ecosystems.map((e) => ECOSYSTEM_LABEL[e]), cells, cellW: 204, cellH: 62, colGap: 8, spans, labelSize: 13 })],
     notes,
   });
 }
@@ -543,6 +542,13 @@ const BASELINE_SHORT: Record<string, string> = {
 };
 
 const POLICY_SHORT: Record<string, string> = {
+  "pypi/mfa_required": "all accounts, at login",
+  "npm/mfa_required": "high-impact maintainers",
+  "rubygems/mfa_required": "> 180M dl; per-gem opt-in",
+  "crates/mfa_required": "tokens only",
+  "maven/mfa_required": "optional, login only",
+  "packagist/mfa_required": "optional; planned",
+  "go/mfa_required": "no accounts",
   "maven/owned_namespaces": "domain TXT / io.github.*",
   "go/owned_namespaces": "domain / repo path",
   "packagist/owned_namespaces": "first-claimer vendor",
@@ -627,7 +633,7 @@ export function baselineSvg(agg: Aggregate): string {
   return factGridSvg({
     agg,
     title: "Registry baseline: what the default toolchain protects",
-    subtitle: `Ecosystem defaults from primary sources, verified ${humanDate(BASELINE_VERIFIED, true)} · not part of the trust score · snapshot ${humanDate(agg.asOf)}`,
+    subtitle: `Ecosystem defaults from primary sources, verified ${humanDate(BASELINE_VERIFIED, true)} · snapshot ${humanDate(agg.asOf)}`,
     columns: BASELINE_PROPERTIES,
     cell: (e, id) => baselineOf(e, id as BaselineProperty),
     short: BASELINE_SHORT,
@@ -635,13 +641,19 @@ export function baselineSvg(agg: Aggregate): string {
   });
 }
 
-/** Governance (what keeps malicious names out) and containment (what happens after). */
+const POLICY_GROUP_LABEL: Record<(typeof POLICY_PROPERTIES)[number]["group"], string> = {
+  accounts: "Accounts",
+  governance: "Governance: keeping malicious packages out",
+  containment: "Containment: after a bad release",
+};
+
+/** Accounts (MFA), governance (what keeps malicious names out) and containment (what happens after). */
 export function policiesSvg(agg: Aggregate): string {
   return factGridSvg({
     agg,
     title: "Registry governance and incident containment",
-    subtitle: `Registry rules from primary sources and registry code, verified ${humanDate(POLICIES_VERIFIED, true)} · not part of the trust score · snapshot ${humanDate(agg.asOf)}`,
-    columns: POLICY_PROPERTIES.map((p) => ({ ...p, group: p.group === "governance" ? "Governance: keeping malicious packages out" : "Containment: after a bad release" })),
+    subtitle: `Registry rules from primary sources and registry code, verified ${humanDate(POLICIES_VERIFIED, true)} · snapshot ${humanDate(agg.asOf)}`,
+    columns: POLICY_PROPERTIES.map((p) => ({ ...p, group: POLICY_GROUP_LABEL[p.group] })),
     cell: (e, id) => policyOf(e, id as PolicyProperty),
     short: POLICY_SHORT,
     note: '"since" marks a recent change. Hover a cell for the rule and its source; full notes and links in policies.md.',
@@ -735,7 +747,7 @@ export function sigstoreSvg(agg: Aggregate): string {
   type Row = { eco: EcosystemId; name: string; f: SigstoreFact; t: number; n: number; pct: number | null; gpgPct: number | null };
   const data: Row[] = ecosystems.map((e) => {
     const c = agg.matrix.find((m) => m.ecosystem === e && m.signal === SIGSTORE_SIGNAL);
-    const sig = e === "maven" ? agg.matrix.find((m) => m.ecosystem === e && m.signal === "artifact_signature") : undefined;
+    const sig = e === "maven" ? agg.matrix.find((m) => m.ecosystem === e && m.signal === "pgp_signature") : undefined;
     const gpgPct = sig && sig.pct != null && sig.pct > (c?.pct ?? 0) ? sig.pct : null;
     return { eco: e, name: ECOSYSTEM_LABEL[e], f: sigstoreOf(e), t: c?.t ?? 0, n: c?.n ?? 0, pct: c?.pct ?? null, gpgPct };
   });
@@ -843,7 +855,7 @@ export function pqcSvg(agg: Aggregate): string {
  */
 export function publishAuthSvg(agg: Aggregate): string {
   const SEG = [
-    { key: "t", label: "trusted publishing (OIDC)", fill: RAMP[9]! },
+    { key: "t", label: "trusted publisher", fill: RAMP[9]! },
     { key: "f", label: "account credential", fill: RAMP[3]! },
     { key: "u", label: "unknown", fill: HATCH_FILL },
   ] as const;
@@ -861,10 +873,10 @@ export function publishAuthSvg(agg: Aggregate): string {
   const share = (k: number, n: number) => `${Math.round((k / n) * 100)}%`;
   const authLabel = (c: MatrixCell) => {
     if (c.availability === "inferred" && c.f === 0 && c.u > 0) {
-      return `≥ ${share(c.t, c.n)} OIDC · ${share(c.u, c.n)} unknown (token or unattested OIDC)`;
+      return `≥ ${share(c.t, c.n)} trusted · ${share(c.u, c.n)} unknown`;
     }
     const bound = c.availability === "inferred" && c.u > 0 ? "≥ " : "";
-    return `${bound}${share(c.t, c.n)} OIDC · ${share(c.f, c.n)} credential${c.u ? ` · ${share(c.u, c.n)} unknown` : ""}`;
+    return `${bound}${share(c.t, c.n)} trusted · ${share(c.f, c.n)} credential${c.u ? ` · ${share(c.u, c.n)} unknown` : ""}`;
   };
   const rowH = 38;
 
@@ -888,15 +900,18 @@ export function publishAuthSvg(agg: Aggregate): string {
         fontSize: 11,
         text: authLabel,
       }),
-      Plot.text(cells.filter((c) => !uploads.includes(c)), { x: 0, y: (c: MatrixCell) => ECOSYSTEM_LABEL[c.ecosystem], textAnchor: "start", fontSize: 11, fill: INK_2, text: () => "no upload: a release is a VCS tag" }),
+      Plot.text(cells.filter((c) => !uploads.includes(c)), { x: 0, y: (c: MatrixCell) => ECOSYSTEM_LABEL[c.ecosystem], textAnchor: "start", fontSize: 11, fill: INK_2, text: () => "not applicable: the forge account publishes" }),
     ],
   });
   return figure({
-    title: "How the latest releases were published",
-    subtitle: `Share of sampled packages by upload authentication (${LAYER_LABEL[agg.layer]}) · snapshot ${humanDate(agg.asOf)}`,
+    title: "Trusted publishing, and the publishing credential otherwise",
+    subtitle: `Latest release, ${LAYER_LABEL[agg.layer]}: the trusted-publishing field read both ways · snapshot ${humanDate(agg.asOf)}`,
     legend: SEG.map((s) => ({ label: s.label, fill: s.fill, outline: s.key === "u" })),
     panels: [panel],
-    notes: ["Maven has no OIDC path, so every upload uses a token. PyPI shows trusted publishing only through attestations, so credential uploads stay unknown."],
+    notes: [
+      "Maven Central has no trusted publishing, so every upload uses an account credential. PyPI and RubyGems show trusted publishing only through",
+      "an attestation (RubyGems also on the version page), so their other uploads stay unknown. No response shows which kind of credential was used.",
+    ],
   });
 }
 
@@ -1065,39 +1080,25 @@ export function advisoriesSvg(agg: Aggregate): string {
 // Adoption over time
 
 /** Ecosystems whose availability for this signal yields a measurable series. */
-export function measurable(agg: Aggregate, signal: SignalId): EcosystemId[] {
+export function measurable(agg: Aggregate, signal: ReportSignalId): EcosystemId[] {
   return ECOSYSTEMS.filter((e) => {
     const c = agg.matrix.find((m) => m.ecosystem === e && m.signal === signal);
     return c && (c.availability === "observable" || c.availability === "inferred");
   });
 }
 
-const ADOPTION_NOTES: Partial<Record<SignalId, (ecosystems: EcosystemId[]) => string[]>> = {
-  mfa_enforced: (ecosystems) =>
-    ecosystems.includes("pypi")
-      ? [
-          "PyPI mandated 2FA for all accounts on 2024-01-01; its curve shows packages",
-          "with a release published since the mandate (earlier releases are unknown).",
-        ]
-      : [],
-  registry_integrity: (ecosystems) =>
-    ecosystems.length
-      ? [
-          "Registry-wide mechanisms: npm signs all served tarballs and Go logs all",
-          "module hashes in sum.golang.org (100% across all quarters).",
-        ]
-      : [],
-  build_provenance: (ecosystems) =>
-    ecosystems.some((e) => e !== "npm")
-      ? [
-          "PyPI, RubyGems and Maven Central sit at 0% because their attestations mostly",
-          "use publish or bare message signatures rather than SLSA provenance predicates.",
-        ]
-      : [],
-  source_link: () => [
-    "Packagist releases are VCS tags by construction (100%); Go records commits in",
-    "proxy Origin metadata; PyPI, npm and RubyGems verify via Sigstore, crates.io via OIDC.",
+const ADOPTION_NOTES: Partial<Record<ReportSignalId, (ecosystems: EcosystemId[]) => string[]>> = {
+  identity_publish: (ecosystems) => [
+    "npm and crates.io show trusted publishing per release; PyPI and RubyGems only through an attestation (RubyGems also on the",
+    "version page), so their other uploads are unknown and the line is a lower bound. Maven Central has none; on Go and Packagist",
+    "the forge account publishes.",
+    ...(ecosystems.includes("pypi") ? ["PyPI's line is its Signed line: both read the PEP 740 attestation."] : []),
   ],
+  signed_claim: () => [
+    "A signature exists, whatever its content names: Sigstore attestations (npm, PyPI, RubyGems, Maven) and Maven's mandatory PGP .asc",
+    "(present, not verified). RubyGems without an attestation is unknown: legacy gem-cert signatures are not exposed.",
+  ],
+  source_named: () => ["The signed content (Sigstore certificate, or npm's SLSA statement) names repository and commit."],
 };
 
 interface EndLabel extends SeriesPoint {
@@ -1106,21 +1107,12 @@ interface EndLabel extends SeriesPoint {
   tag?: string | undefined;
 }
 
-const ADOPTION_TAG_FULL: Partial<Record<`${EcosystemId}/${SignalId}`, string>> = {
-  "maven/artifact_signature": "mandatory PGP",
-  "pypi/mfa_enforced": "≥2024 mandate",
-  "npm/mfa_enforced": ">1M dl rule",
-  "packagist/source_link": "unsigned VCS tag",
-  "go/source_link": "proxy VCS hash",
-  "npm/registry_integrity": "registry ECDSA",
-  "go/registry_integrity": "sum.golang.org",
-  "go/transparency_log": "sum.golang.org",
+const ADOPTION_TAG_FULL: Partial<Record<`${EcosystemId}/${ReportSignalId}`, string>> = {
+  "maven/signed_claim": "mandatory PGP",
 };
 
-const ADOPTION_TAG_COMPACT: Partial<Record<`${EcosystemId}/${SignalId}`, string>> = {
-  "maven/artifact_signature": "PGP",
-  "pypi/mfa_enforced": "mandate",
-  "npm/mfa_enforced": ">1M dl",
+const ADOPTION_TAG_COMPACT: Partial<Record<`${EcosystemId}/${ReportSignalId}`, string>> = {
+  "maven/signed_claim": "PGP",
 };
 
 /** Draw thin leader lines connecting displaced end labels back to their Latest point. */
@@ -1147,7 +1139,7 @@ function adoptionLeaders(labels: readonly EndLabel[]): Plot.RenderFunction {
  */
 function adoptionPanel(
   agg: Aggregate,
-  signal: SignalId,
+  signal: ReportSignalId,
   opts: { width: number; height: number; marginTop: number; marginLeft: number; marginRight: number; compact?: boolean },
 ): { panel: Panel; ecosystems: EcosystemId[]; inferred: EcosystemId[] } {
   const ecosystems = measurable(agg, signal);
@@ -1268,7 +1260,7 @@ function adoptionPanel(
   return { panel, ecosystems, inferred };
 }
 
-export function adoptionSvg(agg: Aggregate, signal: SignalId): string {
+export function adoptionSvg(agg: Aggregate, signal: ReportSignalId): string {
   const { panel, ecosystems, inferred } = adoptionPanel(agg, signal, {
     width: 790,
     height: 260,
@@ -1289,12 +1281,9 @@ export function adoptionSvg(agg: Aggregate, signal: SignalId): string {
   });
 }
 
-/**
- * Consolidated adoption-over-time overview across the three signals that reflect distinct,
- * actively changing trust mechanisms: Identity-bound publish (OIDC), Publisher signature, and MFA enforced.
- */
+/** Adoption over time for the census dimensions: trusted publishing, signed, source named. */
 export function adoptionOverviewSvg(agg: Aggregate): string {
-  const signals: SignalId[] = ["identity_publish", "artifact_signature", "mfa_enforced"];
+  const signals = MATRIX_SIGNALS;
   const built = signals.map((s) =>
     adoptionPanel(agg, s, { width: 410, height: 220, marginTop: 28, marginLeft: 44, marginRight: 152, compact: true }),
   );
@@ -1308,155 +1297,90 @@ export function adoptionOverviewSvg(agg: Aggregate): string {
     panels,
     notes: [
       "(≥) inferred signal: unknowns count as not adopted, so the line is a lower bound. Dashed vertical line marks the latest release at snapshot.",
-      "PyPI mandated 2FA on 2024-01-01, so its MFA curve reflects packages with a release since then; npm's MFA line reflects packages above 1M weekly downloads.",
+      "PyPI's trusted-publishing and signed lines read one mechanism: its trusted publishing is inferred from the PEP 740 attestation.",
+      "Quarter: the newest stable release published by the quarter's end that the registry still lists (yanked excluded).",
     ],
   });
 }
 
 // ---------------------------------------------------------------------------------------
-// Trust summary
+// Threat coverage
 
-const STRONG = RAMP[9];
-const WEAK = RAMP[3];
-const TRACK_OUTER = "#f6f5f1";
-const SCORE_ROW = 50;
-const SCORE_HEADER = 62;
-const SCORE_BAR = 12;
-const SCORE_BAR_W = 160;
-/** Bar sits in the upper part of the row, its summary below it; offsets from the row centre. */
-const BAR_TOP = 9;
-const BAR_DY = BAR_TOP + SCORE_BAR / 2 - SCORE_ROW / 2;
-const FORMULA_DY = BAR_DY + 17;
-
-/** "½" for a half, else the number. */
-const half = (k: number) => (k === 0.5 ? "½" : String(k));
-
-const SCORE_CONTEXT: Partial<Record<`${EcosystemId}/${CategoryId}`, { strong?: string; weak?: string; weakOrStrong?: string }>> = {
-  "pypi/publisher_auth": { weakOrStrong: "weak (≥2024 mandate)" },
-  "npm/publisher_auth": { weak: "weak (>1M dl rule)" },
-  "npm/artifact_authenticity": { weak: "weak (registry ECDSA)" },
-  "go/artifact_authenticity": { weak: "weak (sumdb)" },
-  "maven/artifact_authenticity": { strong: "strong (mandatory PGP)" },
-  "go/source_provenance": { weak: "weak (proxy VCS)" },
-  "packagist/source_provenance": { weak: "weak (VCS tag)" },
+const COVERAGE_STYLE: Record<CoverageLevel, { fill: string; ink: string }> = {
+  enforced: { fill: RAMP[9]!, ink: "#ffffff" },
+  partial: { fill: RAMP[5]!, ink: INK },
+  "opt-in": { fill: RAMP[1]!, ink: INK },
+  none: { fill: NEUTRAL, ink: INK_2 },
+  "n/a": { fill: HATCH_FILL, ink: INK_2 },
 };
 
+/** The counts behind a measured mechanism: a matrix cell, or the package-level token lockout. */
+export function measuredCell(agg: Aggregate | null, ecosystem: EcosystemId, signal: MeasuredId): (Pick<MatrixCell, "n" | "t" | "u" | "pct"> & { lowerBound: boolean }) | null {
+  if (signal === "token_lockout") {
+    const c = agg?.tokenLockout.find((x) => x.ecosystem === ecosystem);
+    return c ? { ...c, lowerBound: c.u > 0 } : null;
+  }
+  const c = agg?.matrix.find((m) => m.ecosystem === ecosystem && m.signal === signal);
+  return c ? { ...c, lowerBound: c.availability === "inferred" && c.u > 0 } : null;
+}
+
+/** A measured share as "39%", with "≥" for an inferred lower bound; "–" without data. */
+export function shareText(agg: Aggregate | null, ecosystem: EcosystemId, signal: MeasuredId): string {
+  const c = measuredCell(agg, ecosystem, signal);
+  if (!c || c.n === 0 || c.pct == null) return "–";
+  return `${c.lowerBound ? "≥" : ""}${pctText(c.pct)}`;
+}
+
 /**
- * The trust summary on a uniform 0–100% score scale across all four panels. Each category
- * shows the platform capability ceiling track alongside strong points, weak points and the
- * unknown range; the last panel averages the three categories into the overall score.
+ * The threat coverage matrix: ecosystem × attacker entry point (the paper's Figure 1), each cell
+ * the strongest level of the mechanisms that address it, who has to act for an opt-in one, and
+ * the measured adoption of a per-package mechanism (top · random).
  */
-export function scoresSvg(agg: Aggregate): string {
-  const mid = (r: { assuranceLow: number | null; assuranceHigh: number | null }) =>
-    r.assuranceLow == null ? -1 : ((r.assuranceLow ?? 0) + (r.assuranceHigh ?? r.assuranceLow ?? 0)) / 2;
-  const rows = [...agg.scores]
-    .sort((a, b) => mid(b) - mid(a) || (b.assuranceLow ?? 0) - (a.assuranceLow ?? 0) || b.capability - a.capability)
-    .map((r) => ({ ...r, name: ECOSYSTEM_LABEL[r.ecosystem] }));
-  const names = rows.map((r) => r.name);
-  const range = (lo: number | null, hi: number | null) =>
-    lo == null ? "–" : hi != null && hi - lo >= 0.005 ? `${Math.round(lo * 100)}–${pctText(hi)}` : pctText(lo);
-
-  const frame = (marginLeft: number, marginRight: number, header: string[]) => ({
-    width: marginLeft + SCORE_BAR_W + marginRight,
-    height: SCORE_HEADER + rows.length * SCORE_ROW,
-    marginTop: SCORE_HEADER,
-    marginLeft,
-    marginRight,
-    marginBottom: 0,
-    x: { domain: [0, 1], axis: null },
-    y: { domain: names, padding: 0, axis: null },
-    header: header.map((text, i) =>
-      Plot.text([text], { frameAnchor: "top-left", dy: -SCORE_HEADER + 10 + i * 15, textAnchor: "start", fontSize: i ? 10.5 : 12, fontWeight: i ? 400 : 600, fill: i ? INK_2 : INK }),
-    ),
-  });
-  const bar = { y: "name", insetTop: BAR_TOP, insetBottom: SCORE_ROW - BAR_TOP - SCORE_BAR } as const;
-
-  const categoryPanels = CATEGORIES.map((cat, i) => {
-    const [strong, weak] = cat.levels;
-    const f = frame(i === 0 ? 120 : 0, 120, [CATEGORY_LABEL[cat.id], `${SIGNAL_LABEL[strong.signal]} = ${half(strong.points)}`, `${SIGNAL_LABEL[weak.signal]} = ${half(weak.points)}`]);
-    const cells = rows.map((r) => ({ name: r.name, n: r.n, ecosystem: r.ecosystem, ...r.categories[i]! }));
-    const offered = cells.filter((c) => c.capability > 0);
-    const where = (c: (typeof cells)[number]) => `${ECOSYSTEM_LABEL[c.ecosystem]} · ${CATEGORY_LABEL[cat.id]}`;
-
-    // Score contributions on the 0–1 point scale: strong points, weak points, and unknown range.
-    const segments = offered.flatMap((c) => {
-      const strongShare = c.n ? c.counts.strong / c.n : 0;
-      const weakShare = c.n ? ((c.counts.weak + c.counts.weakOrStrong) * 0.5) / c.n : 0;
-      const low = c.assuranceLow ?? strongShare + weakShare;
-      const high = c.assuranceHigh ?? low;
-      const tip = `${where(c)}: ${c.counts.strong} strong, ${c.counts.weak + c.counts.weakOrStrong} weak, ${c.counts.weakOrStrong + c.counts.unknown} unknown of ${c.n}`;
-      const out: Array<{ name: string; x1: number; x2: number; fill: string; title: string }> = [];
-      if (strongShare > 0) out.push({ name: c.name, x1: 0, x2: strongShare, fill: STRONG!, title: tip });
-      if (weakShare > 0) out.push({ name: c.name, x1: strongShare, x2: strongShare + weakShare, fill: WEAK!, title: tip });
-      if (high - low >= 0.005) out.push({ name: c.name, x1: low, x2: high, fill: HATCH_FILL, title: `${where(c)}: up to ${pctText(high)} if unknown signals hold` });
-      return out;
-    });
-    const summary = (c: (typeof cells)[number]) => {
-      const ctx = SCORE_CONTEXT[`${c.ecosystem}/${cat.id}`];
-      const parts: string[] = [];
-      if (c.counts.strong > 0) parts.push(`${pctSmall(c.counts.strong / c.n)} ${ctx?.strong ?? "strong"}`);
-      if (c.counts.weak > 0) parts.push(`${pctSmall(c.counts.weak / c.n)} ${ctx?.weak ?? "weak"}`);
-      if (c.counts.weakOrStrong > 0) parts.push(`${pctSmall(c.counts.weakOrStrong / c.n)} ${ctx?.weakOrStrong ?? "weak (strong?)"}`);
-      if (c.counts.unknown > 0) parts.push(`${pctSmall(c.counts.unknown / c.n)} unknown`);
-      if (parts.length === 0) parts.push("0% adopted");
-      if (c.capability < 1) parts.push(`max ${half(c.capability)}`);
-      return parts.join(" · ");
-    };
-
-    return plot({
-      ...f,
-      marks: [
-        ...f.header,
-        i === 0 ? Plot.axisY({ tickSize: 0, tickPadding: 12, fontSize: 12, fill: INK, label: null, dy: BAR_DY }) : null,
-        Plot.barX(offered, { ...bar, x1: 0, x2: 1, fill: TRACK_OUTER, rx: 3 }),
-        Plot.barX(offered, { ...bar, x1: 0, x2: "capability", fill: NEUTRAL, rx: 3, title: (c) => `${where(c)}: capability ${half(c.capability)}, ${c.counts.none} of ${c.n} packages at no level` }),
-        Plot.barX(segments, { ...bar, x1: "x1", x2: "x2", fill: "fill", insetRight: 0.5, insetLeft: 0.5, title: "title" }),
-        Plot.tickX(offered.filter((c) => c.capability < 1), { x: "capability", y: "name", stroke: INK_2, strokeWidth: 1.5, insetTop: BAR_TOP - 1, insetBottom: SCORE_ROW - BAR_TOP - SCORE_BAR - 1 }),
-        Plot.text(offered, { y: "name", x: 1, dx: 10, dy: BAR_DY, textAnchor: "start", fontSize: 12, fontWeight: 600, text: (c) => range(c.assuranceLow, c.assuranceHigh) }),
-        Plot.text(offered, { y: "name", x: 0, dy: FORMULA_DY, textAnchor: "start", fontSize: 10, fill: INK_2, text: summary }),
-        Plot.text(cells.filter((c) => c.capability === 0), { y: "name", x: 0, dy: BAR_DY, textAnchor: "start", fontSize: 11, fill: MUTED, text: () => "no mechanism (0)" }),
-      ],
-    });
-  });
-
-  const f = frame(0, 104, ["Score", `Mean of the ${CATEGORIES.length} categories`, "Track shows platform capability"]);
-  const scorePanel = plot({
-    ...f,
-    marks: [
-      ...f.header,
-      Plot.barX(rows, { ...bar, x1: 0, x2: 1, fill: TRACK_OUTER, rx: 3 }),
-      Plot.barX(rows, { ...bar, x1: 0, x2: "capability", fill: NEUTRAL, rx: 3, title: (r) => `${r.name}: capability ${pointsText(r.capability)}` }),
-      Plot.barX(rows.filter((r) => (r.assuranceLow ?? 0) > 0), { ...bar, x1: 0, x2: "assuranceLow", fill: STRONG, insetRight: 0.5, title: (r) => `${r.name}: score ${range(r.assuranceLow, r.assuranceHigh)}` }),
-      Plot.barX(rows.filter((r) => (r.assuranceHigh ?? 0) - (r.assuranceLow ?? 0) >= 0.005), { ...bar, x1: "assuranceLow", x2: "assuranceHigh", fill: HATCH_FILL, insetLeft: 0.5, title: (r) => `${r.name}: up to ${pctText(r.assuranceHigh)} if unknown signals hold` }),
-      Plot.tickX(rows.filter((r) => r.capability < 1), { x: "capability", y: "name", stroke: INK_2, strokeWidth: 1.5, insetTop: BAR_TOP - 1, insetBottom: SCORE_ROW - BAR_TOP - SCORE_BAR - 1 }),
-      Plot.text(rows, { y: "name", x: 1, dx: 10, dy: BAR_DY, textAnchor: "start", fontSize: 13, fontWeight: 700, text: (r) => range(r.assuranceLow, r.assuranceHigh) }),
-      Plot.text(rows, {
-        y: "name", x: 0, dy: FORMULA_DY, textAnchor: "start", fontSize: 10, fill: INK_2,
-        text: (r: (typeof rows)[number]) => `cap. ${pointsText(r.capability)} · mean of ${r.categories.map((c) => pctText(c.assuranceLow)).join(", ")}`,
-      }),
-    ],
-  });
-
-  const GAP = 20;
-  let x = 0;
-  const panels = [...categoryPanels, scorePanel].map((p, i) => {
-    const placed = { ...p, x: x + (i === 0 ? 0 : GAP) };
-    x = placed.x + p.width;
-    return placed;
-  });
+export function coverageSvg(top: Aggregate, random: Aggregate | null): string {
+  const ecosystems = present(top);
+  const columns: GridColumn[] = THREATS.map((t) => ({ id: t.id, label: `(${t.id}) ${t.short}`, question: t.label }));
+  const cells: GridCell[] = ecosystems.flatMap((e) =>
+    THREATS.map((t) => {
+      const c = coverageOf(e, t.id);
+      const level = cellLevel(c);
+      const actors = cellActors(c);
+      const strongest = c.mechanisms.filter((m) => m.level === level);
+      // An enforced cell shows only its enforced mechanism's share, so an opt-in check's never reads as enforced.
+      const measured = strongest.find((m) => m.measured) ?? (level === "opt-in" ? c.mechanisms.find((m) => m.measured) : undefined);
+      const sub = level === "opt-in" ? actors.join(" · ") : strongest[0]?.short ?? (c.unsourced ? "unsourced" : level === "n/a" && /construction/.test(c.note ?? "") ? "by construction" : null);
+      const shares = measured?.measured ? `${shareText(top, e, measured.measured)}${random ? ` · ${shareText(random, e, measured.measured)}` : ""}` : null;
+      const share = shares && measured!.short !== sub ? `${measured!.short} ${shares}` : shares;
+      const detail = level === "opt-in" ? share ?? strongest[0]?.short ?? null : share;
+      const mechanisms = c.mechanisms
+        .map((m) => `${m.name}: ${levelText(m.level, m.actors)}${m.measured ? ` (top ${shareText(top, e, m.measured)}${random ? `, random ${shareText(random, e, m.measured)}` : ""})` : ""}`)
+        .join("; ");
+      return {
+        column: t.id,
+        row: ECOSYSTEM_LABEL[e],
+        ...COVERAGE_STYLE[level],
+        label: `${level === "partial" ? "partial (registry)" : level}${cellUncertain(c) ? " ?" : ""}`,
+        sub,
+        detail,
+        title: `${ECOSYSTEM_LABEL[e]} · (${t.id}) ${t.label}: ${levelText(level, actors)}${cellUncertain(c) ? " (uncertain)" : ""}. ${mechanisms || c.note || ""}${(c.excluded ?? []).length ? ` Does not count: ${c.excluded!.map((x) => `${x.name} (${x.why})`).join("; ")}.` : ""}${c.unsourced ? ` Unsourced: ${c.unsourced}` : ""}`,
+        ...(c.unsourced ? { dashed: true, dashedStroke: UNVERIFIED_STYLE.dashedStroke } : {}),
+      };
+    }),
+  );
   return figure({
-    title: "Trust summary per platform",
-    subtitle: `Latest release of each sampled package (${LAYER_LABEL[agg.layer]}, n = ${rows[0]?.n ?? 0} per platform) · snapshot ${humanDate(agg.asOf)}`,
+    title: "Threat coverage: which mechanisms prevent each attacker entry point",
+    subtitle: `Counts only prevention or rejection before install · strongest level per cell · measured shares: latest release, top${random ? " · random" : ""} · snapshot ${humanDate(top.asOf)}`,
     legend: [
-      { label: "strong level (1 pt)", fill: STRONG! },
-      { label: "weak level (½ pt)", fill: WEAK! },
-      { label: "unknown score range", fill: HATCH_FILL, outline: true },
-      { label: "platform capability ceiling", fill: NEUTRAL, outline: true },
+      { label: "enforced (on by default)", fill: COVERAGE_STYLE.enforced.fill },
+      { label: "partial (registry, always on)", fill: COVERAGE_STYLE.partial.fill },
+      { label: "opt-in (who has to act)", fill: COVERAGE_STYLE["opt-in"].fill },
+      { label: "none", fill: NEUTRAL, outline: true },
+      { label: "n/a (no such entry point)", fill: HATCH_FILL, outline: true },
+      { label: "unsourced", fill: SURFACE, dashed: true, dashedStroke: UNVERIFIED_STYLE.dashedStroke },
     ],
-    panels,
+    panels: [grid({ columns, rows: ecosystems.map((e) => ECOSYSTEM_LABEL[e]), cells, cellW: 156, cellH: 62, colGap: 4, labelSize: 12 })],
     notes: [
-      "All four panels use a 0–100% score scale. A category earns 1 point for its strong signal, ½ for only its weak one, 0 for neither; vertical ticks mark ceilings below 100%.",
-      "Rows are ordered by midpoint of the overall assurance range. Transparency log is excluded because every Sigstore signature is logged. ½ is a convention (docs/methodology.md).",
+      "A cell takes the strongest level among the mechanisms that prevent the attack or let a client reject the release before install; detection afterwards",
+      "does not count. ? marks an uncertain cell; dashed cells rest on no curated source. Mechanisms that do not count, and the sources: coverage.md.",
     ],
   });
 }
@@ -1464,39 +1388,27 @@ export function scoresSvg(agg: Aggregate): string {
 // ---------------------------------------------------------------------------------------
 // Top vs. random active packages comparison
 
-const LAYER_SIGNAL_ORDER = MATRIX_COLUMNS.map((c) => c.id as SignalId);
+const LAYER_SIGNAL_ORDER = MATRIX_COLUMNS.map((c) => c.id as ReportSignalId);
 
-const LAYER_TAG: Partial<Record<`${EcosystemId}/${SignalId}`, string>> = {
-  "pypi/mfa_enforced": "release ≥ 2024-01 (mandate)",
-  "npm/mfa_enforced": ">1M dl/wk rule (inferred)",
-  "rubygems/mfa_enforced": "per-gem opt-in",
-  "pypi/identity_publish": "⇄ PEP 740 provenance",
-  "npm/identity_publish": "OIDC publish (_npmUser)",
-  "crates/identity_publish": "signed OIDC claim",
+const LAYER_TAG: Partial<Record<`${EcosystemId}/${ReportSignalId}`, string>> = {
+  "pypi/identity_publish": "⇄ PEP 740 attestation",
+  "npm/identity_publish": "_npmUser.trustedPublisher",
+  "crates/identity_publish": "trustpub_data (unsigned)",
   "rubygems/identity_publish": "push log / attestation",
-  "pypi/artifact_signature": "⇄ PEP 740 provenance",
-  "npm/artifact_signature": "⇄ dist.attestations",
-  "rubygems/artifact_signature": "⇄ Sigstore attestation",
-  "maven/artifact_signature": "developer PGP .asc (mandatory)",
-  "pypi/transparency_log": "⇄ PEP 740 provenance",
-  "npm/transparency_log": "⇄ dist.attestations",
-  "rubygems/transparency_log": "⇄ Sigstore attestation",
-  "go/transparency_log": "⇄ sum.golang.org (mandatory)",
-  "maven/transparency_log": "optional Rekor bundle",
-  "pypi/build_provenance": "SLSA predicate (optional)",
-  "npm/build_provenance": "⇄ dist.attestations",
-  "rubygems/build_provenance": "SLSA predicate (optional)",
-  "maven/build_provenance": "optional .build.slsa",
-  "pypi/source_link": "Fulcio CI cert",
-  "npm/source_link": "⇄ dist.attestations",
-  "crates/source_link": "OIDC token SHA",
-  "rubygems/source_link": "Fulcio CI cert",
-  "go/source_link": "proxy VCS hash (unsigned)",
-  "maven/source_link": "Fulcio CI / SLSA",
-  "packagist/source_link": "Git tag (unsigned VCS)",
-  "npm/registry_integrity": "registry ECDSA (mandatory)",
-  "go/registry_integrity": "⇄ sum.golang.org (mandatory)",
+  "pypi/signed_claim": "⇄ PEP 740 attestation",
+  "npm/signed_claim": "Sigstore",
+  "rubygems/signed_claim": "Sigstore only",
+  "maven/signed_claim": "PGP .asc (mandatory)",
+  "maven/source_named": "optional bundle",
 };
+
+/** Measured packages per platform, as "1000" or, when platforms differ (no-package rows left out), "952–1000". */
+function layerN(agg: Aggregate): string {
+  const ns = agg.coverage.map((c) => c.sampled - c.notPackages);
+  const lo = Math.min(...ns);
+  const hi = Math.max(...ns);
+  return ns.length === 0 ? "0" : lo === hi ? String(lo) : `${lo}–${hi}`;
+}
 
 /**
  * Grouped interval comparison of the top sample against the uniform random sample of active
@@ -1505,13 +1417,13 @@ const LAYER_TAG: Partial<Record<`${EcosystemId}/${SignalId}`, string>> = {
 export function layersSvg(top: Aggregate, random: Aggregate): string {
   const randomCells = new Map(random.matrix.map((c) => [`${c.ecosystem}/${c.signal}`, c]));
   const measurableCells = top.matrix
-    .filter((c) => (c.availability === "observable" || c.availability === "inferred") && randomCells.has(`${c.ecosystem}/${c.signal}`))
+    .filter((c) => isMatrixSignal(c.signal) && (c.availability === "observable" || c.availability === "inferred") && randomCells.has(`${c.ecosystem}/${c.signal}`))
     .sort((a, b) => LAYER_SIGNAL_ORDER.indexOf(a.signal) - LAYER_SIGNAL_ORDER.indexOf(b.signal) || ECOSYSTEMS.indexOf(a.ecosystem) - ECOSYSTEMS.indexOf(b.ecosystem));
 
   const signalOrder = [...new Set(measurableCells.map((c) => c.signal))];
   type Row = {
     label: string;
-    signal: SignalId;
+    signal: ReportSignalId;
     band: number;
     topPct: number;
     topLo: number;
@@ -1550,8 +1462,8 @@ export function layersSvg(top: Aggregate, random: Aggregate): string {
   const TOP_COLOR = RAMP[10]!;
   const RANDOM_COLOR = "#eb6834";
   const rowH = 26;
-  const topN = top.coverage[0]?.sampled ?? top.scores[0]?.n ?? 0;
-  const randomN = random.coverage[0]?.sampled ?? random.scores[0]?.n ?? 0;
+  const topN = layerN(top);
+  const randomN = layerN(random);
 
   const panel = plot({
     width: 256 + 340 + 335,
@@ -1585,8 +1497,128 @@ export function layersSvg(top: Aggregate, random: Aggregate): string {
     ],
     panels: [panel],
     notes: [
-      "Whiskers show 95% Wilson intervals; ≥ marks an inferred lower bound; ⇄ marks signals backed by a single mechanism.",
-      "Top packages adopt publisher-chosen controls (OIDC, Sigstore) more often; registry-wide defaults (sumdb, GPG, PyPI ≥2024 2FA) stay high in both.",
+      "Whiskers show 95% Wilson intervals; ≥ marks an inferred lower bound; ⇄ marks rows read from the same mechanism as another row of the platform.",
+      "Signed counts signed and source named together; Maven's signed is the mandatory PGP .asc (present, not verified).",
+    ],
+  });
+}
+
+// ---------------------------------------------------------------------------------------
+// Signed claim strength and trust downgrades (the paper's census dimensions 2 and 3)
+
+const CLAIM_SEGMENTS = [
+  { key: "sourceNamed", label: "source named", fill: RAMP[10]! },
+  { key: "signed", label: "signed, no source named", fill: RAMP[3]! },
+  { key: "none", label: "none", fill: NEUTRAL },
+  { key: "unknown", label: "unknown", fill: HATCH_FILL },
+] as const;
+
+/**
+ * The claim ladder of the latest release, one stacked bar per platform and sample: source named,
+ * signed without a source, none, unknown. Platforms without a signing mechanism get a text row.
+ */
+export function claimsSvg(top: Aggregate, random: Aggregate | null): string {
+  const aggs = [top, random].filter((a): a is Aggregate => a != null);
+  const ecosystems = present(top);
+  type Seg = { row: string; share: number; fill: string; title: string };
+  const rows = ecosystems.flatMap((e) => aggs.map((a) => `${ECOSYSTEM_LABEL[e]} · ${a.layer}`));
+  const segments: Seg[] = [];
+  const labels: Array<{ row: string; text: string }> = [];
+  for (const e of ecosystems) {
+    for (const a of aggs) {
+      const row = `${ECOSYSTEM_LABEL[e]} · ${a.layer}`;
+      const c = a.claims.find((x) => x.ecosystem === e);
+      if (!c) {
+        labels.push({ row, text: "no signing mechanism" });
+        continue;
+      }
+      const n = c.none + c.signed + c.sourceNamed + c.unknown;
+      for (const seg of CLAIM_SEGMENTS) {
+        const k = c[seg.key];
+        if (k > 0) segments.push({ row, share: k / n, fill: seg.fill, title: `${row}: ${k} of ${n} ${seg.label}` });
+      }
+      const bound = c.unknown > 0 ? "≥ " : "";
+      labels.push({ row, text: `${bound}${pctText((c.signed + c.sourceNamed) / n)} signed · ${bound}${pctText(c.sourceNamed / n)} source named (n=${n})` });
+    }
+  }
+  const rowH = 24;
+  const panel = plot({
+    width: 170 + 400 + 380,
+    height: 20 + rows.length * rowH,
+    marginTop: 20,
+    marginLeft: 170,
+    marginRight: 380,
+    marginBottom: 0,
+    x: { domain: [0, 1], axis: null },
+    y: { domain: rows, padding: 0, axis: null },
+    marks: [
+      Plot.axisX({ anchor: "top", ticks: QUARTILES, tickFormat: "%", tickSize: 0, fontSize: 10, fill: MUTED, label: null }),
+      Plot.axisY({ tickSize: 0, tickPadding: 10, fontSize: 11, fill: INK, label: null }),
+      Plot.barX(segments, Plot.stackX({ x: "share", y: "row", fill: "fill", title: "title", insetTop: 4, insetBottom: 4, insetRight: 0.5 })),
+      Plot.text(labels.filter((l) => l.text !== "no signing mechanism"), { x: 1, y: "row", dx: 10, textAnchor: "start", fontSize: 10.5, fill: INK, text: "text" }),
+      Plot.text(labels.filter((l) => l.text === "no signing mechanism"), { x: 0, y: "row", textAnchor: "start", fontSize: 10.5, fill: INK_2, text: "text" }),
+    ],
+  });
+  return figure({
+    title: "Signed claim strength of the latest release",
+    subtitle: `none < signed < source named, top${random ? " and random" : ""} sample · snapshot ${humanDate(top.asOf)}`,
+    legend: CLAIM_SEGMENTS.map((s) => ({ label: s.label, fill: s.fill, outline: s.key === "none" || s.key === "unknown" })),
+    panels: [panel],
+    notes: [
+      "Source named: the Sigstore certificate or npm's SLSA statement names repository and commit. Signed: a signature whose content names no source",
+      "(Maven's PGP .asc, present but not verified; certificates of PyPI's Google Cloud publishers). RubyGems without an attestation is unknown (≥).",
+    ],
+  });
+}
+
+/** Latest releases below the strongest level of an earlier release, per platform and sample, with 95% intervals. */
+export function downgradesSvg(top: Aggregate, random: Aggregate | null): string {
+  const aggs = [top, random].filter((a): a is Aggregate => a != null);
+  const ecosystems = present(top).filter((e) => aggs.some((a) => a.trustDowngrades.some((d) => d.ecosystem === e)));
+  type Row = { row: string; layer: string; pct: number; lo: number; hi: number; text: string; title: string };
+  const rows: Row[] = ecosystems.flatMap((e) =>
+    aggs.flatMap((a) => {
+      const d = a.trustDowngrades.find((x) => x.ecosystem === e);
+      if (!d || d.pct == null || d.lo == null || d.hi == null) return [];
+      const bound = d.scope === "stored releases" ? "≥ " : "";
+      const row = `${ECOSYSTEM_LABEL[e]} · ${a.layer}`;
+      return [{ row, layer: a.layer, pct: d.pct, lo: d.lo, hi: d.hi, text: `${bound}${pctSmall(d.pct)} (${d.t}/${d.n}) · ${d.withPriorEvidence} with earlier evidence`, title: `${row}: ${d.t} of ${d.n} latest releases weaker than an earlier one (95% CI ${pctText(d.lo)}–${pctText(d.hi)}); history: ${d.scope}` }];
+    }),
+  );
+  const max = Math.max(0.02, Math.ceil(Math.max(...rows.map((r) => r.hi)) * 100) / 100);
+  const ticks = Array.from({ length: Math.round(max * 100) + 1 }, (_, i) => i / 100);
+  const TOP_COLOR = RAMP[10]!;
+  const RANDOM_COLOR = "#eb6834";
+  const rowH = 24;
+  const panel = plot({
+    width: 170 + 360 + 300,
+    height: 20 + rows.length * rowH,
+    marginTop: 20,
+    marginLeft: 170,
+    marginRight: 300,
+    marginBottom: 0,
+    x: { domain: [0, max], axis: null },
+    y: { type: "band", domain: rows.map((r) => r.row), padding: 0, axis: null },
+    marks: [
+      Plot.axisX({ anchor: "top", ticks, tickFormat: (t: number) => `${Math.round(t * 100)}%`, tickSize: 0, fontSize: 10, fill: MUTED, label: null }),
+      Plot.ruleX(ticks, { stroke: GRID }),
+      Plot.axisY({ tickSize: 0, tickPadding: 10, fontSize: 11, fill: INK, label: null }),
+      Plot.link(rows, { x1: "lo", x2: "hi", y1: "row", y2: "row", stroke: (r: Row) => (r.layer === "top" ? TOP_COLOR : RANDOM_COLOR), strokeWidth: 2.5 }),
+      Plot.dot(rows, { x: "pct", y: "row", r: 4, fill: (r: Row) => (r.layer === "top" ? TOP_COLOR : RANDOM_COLOR), stroke: SURFACE, strokeWidth: 1.5, title: "title" }),
+      Plot.text(rows, { x: max, y: "row", dx: 10, textAnchor: "start", fontSize: 10.5, fill: INK, text: "text" }),
+    ],
+  });
+  return figure({
+    title: "Trust downgrades of the latest release",
+    subtitle: `Latest release weaker than an earlier-published one (pnpm no-downgrade, extended ladder) · snapshot ${humanDate(top.asOf)}`,
+    legend: [
+      { label: "top packages", fill: TOP_COLOR },
+      ...(random ? [{ label: "random active packages", fill: RANDOM_COLOR }] : []),
+    ],
+    panels: [panel],
+    notes: [
+      "Ladder: none < signed < source named < trusted publisher with source named < staged publish; crates.io's unsigned trusted publishing is its own",
+      "level above none. PyPI and RubyGems: lost the attestation. Maven (≥): latest against its quarter anchors only. Go and Packagist: one level, left out.",
     ],
   });
 }

@@ -11,7 +11,7 @@
  * not stop the others; the stage ends with `RankIncompleteError` naming the ones still to do.
  */
 
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import { mkdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { SAMPLE_LAYERS, type Candidate, type EcosystemId, type SampleLayer } from "../types.ts";
@@ -249,13 +249,18 @@ export function snapshotLayers(db: Db, snapshotId: string): SampleLayer[] {
   return SAMPLE_LAYERS.filter((l) => present.has(l));
 }
 
-/** "{ecosystem}/{package}" of every package in one layer: the filter every per-layer number goes through. */
+/**
+ * "{ecosystem}/{package}" of every package in one layer: the filter every per-layer number goes
+ * through. A sampled name the registry serves nothing installable under (`packages.not_package`)
+ * is no package and is left out; coverage still counts it.
+ */
 export function layerMembers(db: Db, snapshotId: string, layer: SampleLayer): Set<string> {
   return new Set(
     db
       .select({ ecosystem: sampleMembers.ecosystem, name: sampleMembers.packageName })
       .from(sampleMembers)
-      .where(and(eq(sampleMembers.snapshotId, snapshotId), eq(sampleMembers.layer, layer)))
+      .innerJoin(packages, and(eq(packages.snapshotId, sampleMembers.snapshotId), eq(packages.ecosystem, sampleMembers.ecosystem), eq(packages.packageName, sampleMembers.packageName)))
+      .where(and(eq(sampleMembers.snapshotId, snapshotId), eq(sampleMembers.layer, layer), isNull(packages.notPackage)))
       .all()
       .map((r) => `${r.ecosystem}/${r.name}`),
   );

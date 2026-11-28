@@ -1,5 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import { cleanRepoUrl, earliest, policySince, selectKeptVersions } from "../src/extract/signals.ts";
+import { claimLevel, type StoredClaim } from "../src/stages/derived.ts";
+import type { SignalValue } from "../src/types.ts";
+import { cleanRepoUrl, earliest, selectKeptVersions } from "../src/extract/signals.ts";
+import { isDowngrade, trustHistory, type TrustRelease } from "../src/extract/trust.ts";
 import { probeAnchorDates } from "../src/extract/probe.ts";
 import {
   isComposerPrerelease,
@@ -164,14 +167,84 @@ describe("URL helpers", () => {
   ])("cleanRepoUrl(%s)", (input, expected) => expect(cleanRepoUrl(input)).toBe(expected));
 });
 
-describe("signal helpers", () => {
-  test("a policy applies only on and after its effective date, and is unknown before", () => {
-    const eff = "2024-01-01T00:00:00Z";
-    expect(policySince("mfa_enforced", "2024-03-01T00:00:00Z", eff, "p").value).toBe("true");
-    expect(policySince("mfa_enforced", "2023-03-01T00:00:00Z", eff, "p").value).toBe("unknown");
-    expect(policySince("mfa_enforced", null, eff, "p").value).toBe("unknown");
+describe("trust downgrade (pnpm no-downgrade)", () => {
+  const r = (version: string, publishedAt: string | null, evidence: TrustRelease["evidence"], prerelease = false): TrustRelease => ({ version, publishedAt, evidence, prerelease });
+
+  test("history is ordered by publish date, not version", () => {
+    // 1.9.9 is a backport published after 2.0.0; 2.0.0 had provenance and is the latest by tag.
+    const releases = [r("1.0.0", "2024-01-01T00:00:00Z", "none"), r("2.0.0", "2024-06-01T00:00:00Z", "none"), r("1.9.9", "2024-07-01T00:00:00Z", "source_named")];
+    expect(trustHistory(releases, "2.0.0")).toEqual({ latest: "none", prior: "none", priorVersion: null });
+    expect(trustHistory(releases, "1.9.9")).toEqual({ latest: "source_named", prior: "none", priorVersion: null });
   });
 
+  test("a weaker latest release is a downgrade; equal or stronger is not", () => {
+    const releases = [r("1.0.0", "2024-01-01T00:00:00Z", "source_named"), r("1.1.0", "2024-02-01T00:00:00Z", "trusted_publisher_source"), r("1.2.0", "2024-03-01T00:00:00Z", "source_named")];
+    const t = trustHistory(releases, "1.2.0")!;
+    expect(t).toEqual({ latest: "source_named", prior: "trusted_publisher_source", priorVersion: "1.1.0" });
+    expect(isDowngrade(t)).toBe(true);
+    expect(isDowngrade(trustHistory(releases, "1.1.0")!)).toBe(false);
+  });
+
+  test("a stable release ignores pre-releases in its history; a pre-release does not", () => {
+    const releases = [r("2.0.0-rc.1", "2024-01-01T00:00:00Z", "trusted_publisher_source", true), r("2.0.0", "2024-02-01T00:00:00Z", "none"), r("2.1.0-rc.1", "2024-03-01T00:00:00Z", "none", true)];
+    expect(isDowngrade(trustHistory(releases, "2.0.0")!)).toBe(false);
+    expect(isDowngrade(trustHistory(releases, "2.1.0-rc.1")!)).toBe(true);
+  });
+
+  test("releases after the snapshot instant leave the history, but a latest published after it still counts", () => {
+    const asOf = new Date("2024-06-01T00:00:00Z");
+    const releases = [r("1.0.0", "2024-01-01T00:00:00Z", "trusted_publisher_source"), r("1.1.0", "2024-06-02T00:00:00Z", "staged_publish"), r("1.2.0", "2024-06-03T00:00:00Z", "none")];
+    expect(trustHistory(releases, "1.2.0", asOf)).toEqual({ latest: "none", prior: "trusted_publisher_source", priorVersion: "1.0.0" });
+    expect(trustHistory(releases, "1.2.0")!.prior).toBe("staged_publish");
+  });
+
+  test("an unknown or undated latest release has no trust history", () => {
+    expect(trustHistory([r("1.0.0", null, "none")], "1.0.0")).toBeNull();
+    expect(trustHistory([r("1.0.0", "2024-01-01T00:00:00Z", "none")], "9.9.9")).toBeNull();
+  });
+});
+
+describe("signed claim ladder", () => {
+  const v = (value: SignalValue, evidence: string | null = null) => ({ value, evidence });
+  const none: StoredClaim = { read: null, repository: null, commit: null, workflow: null };
+  const named: StoredClaim = { read: true, repository: "https://github.com/o/r", commit: "a".repeat(40), workflow: ".github/workflows/r.yml" };
+
+  test("a claim naming repository and commit is source named; one naming no source is signed", () => {
+    expect(claimLevel("pypi", { artifact_signature: v("true") }, named)).toBe("source_named");
+    // PyPI's Google Cloud publishers: a certificate without repository or commit.
+    expect(claimLevel("pypi", { artifact_signature: v("true") }, { read: true, repository: null, commit: null, workflow: null })).toBe("signed");
+    // A repository without a commit is not source named either.
+    expect(claimLevel("npm", { transparency_log: v("true") }, { ...named, commit: null })).toBe("signed");
+    // An unreadable claim still proves a signature.
+    expect(claimLevel("npm", { transparency_log: v("true") }, { ...none, read: false })).toBe("signed");
+    expect(claimLevel("pypi", { artifact_signature: v("false") }, none)).toBe("none");
+  });
+
+  test("Maven: PGP is signed, each bundle placed by its own certificate", () => {
+    const pgp = { artifact_signature: v("true", "https://x/a-1.pom.asc"), transparency_log: v("false"), build_provenance: v("false") };
+    expect(claimLevel("maven", pgp, none)).toBe("signed");
+    expect(claimLevel("maven", { ...pgp, transparency_log: v("true") }, named)).toBe("source_named");
+    expect(claimLevel("maven", { ...pgp, transparency_log: v("true") }, { ...named, repository: null, commit: null })).toBe("signed");
+    expect(claimLevel("maven", { artifact_signature: v("false"), transparency_log: v("false"), build_provenance: v("false") }, none)).toBe("none");
+  });
+
+  test("RubyGems without an attestation is unknown, and registries without signing have no ladder", () => {
+    expect(claimLevel("rubygems", { transparency_log: v("false") }, none)).toBe("unknown");
+    for (const e of ["crates", "go", "packagist"] as const) expect(claimLevel(e, {}, none)).toBeNull();
+  });
+});
+
+describe("paper ladder", () => {
+  test("levels rank none < signed < source named < trusted publisher (+ source) < staged publish", () => {
+    expect(isDowngrade({ latest: "signed", prior: "source_named" })).toBe(true);
+    expect(isDowngrade({ latest: "source_named", prior: "signed" })).toBe(false);
+    expect(isDowngrade({ latest: "trusted_publisher_source", prior: "staged_publish" })).toBe(true);
+    // crates.io: losing the unsigned trusted-publisher record is a downgrade too.
+    expect(isDowngrade({ latest: "none", prior: "trusted_publisher" })).toBe(true);
+  });
+});
+
+describe("signal helpers", () => {
   test("earliest normalises and ignores unparseable timestamps", () => {
     expect(earliest(["2024-02-01T00:00:00Z", "garbage", null, "2024-01-01T00:00:00.5Z"])).toBe("2024-01-01T00:00:00.500Z");
     expect(earliest([])).toBeNull();

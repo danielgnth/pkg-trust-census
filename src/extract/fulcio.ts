@@ -6,22 +6,42 @@
  * workflow. Those claims come from the CI provider's signed token, not from the uploader,
  * which is why a certificate carrying them counts as a source link (methodology.md).
  *
- * Only the two extensions needed are located, by scanning the DER for their OID bytes.
+ * Only the extensions needed are located, by scanning the DER for their OID bytes.
  * That is sufficient for a machine-generated certificate and avoids an ASN.1 dependency.
  * Certificate *validity* is not checked here — the registry verified the bundle on upload.
  */
 
-/** 1.3.6.1.4.1.57264.1.12 Source Repository URI, .13 Source Repository Digest. */
-const SOURCE_REPOSITORY_URI = [0x06, 0x0a, 0x2b, 0x06, 0x01, 0x04, 0x01, 0x83, 0xbf, 0x30, 0x01, 0x0c];
-const SOURCE_REPOSITORY_DIGEST = [0x06, 0x0a, 0x2b, 0x06, 0x01, 0x04, 0x01, 0x83, 0xbf, 0x30, 0x01, 0x0d];
+/** 1.3.6.1.4.1.57264.1.{n}: .9 Build Signer URI, .12 Source Repository URI, .13 Source Repository Digest, .18 Build Config URI. */
+const fulcioOid = (n: number) => [0x06, 0x0a, 0x2b, 0x06, 0x01, 0x04, 0x01, 0x83, 0xbf, 0x30, 0x01, n];
+const BUILD_SIGNER_URI = fulcioOid(0x09);
+const SOURCE_REPOSITORY_URI = fulcioOid(0x0c);
+const SOURCE_REPOSITORY_DIGEST = fulcioOid(0x0d);
+const BUILD_CONFIG_URI = fulcioOid(0x12);
 
-export interface SourceRef {
+/**
+ * What a signed claim names about the source, each part on its own: the repository, the commit
+ * and the workflow that built it. Read from a Fulcio certificate here and from an SLSA statement in
+ * the npm adapter. A part the signed content does not name is null.
+ */
+export interface SourceClaim {
   repository: string | null;
-  digest: string;
+  commit: string | null;
+  workflow: string | null;
 }
 
-/** @param der the certificate, as base64 DER (the form Sigstore bundles carry it in) */
-export function fulcioSourceRef(derBase64: string | null | undefined): SourceRef | null {
+/** "Source named" on the claim ladder: the signed content names both repository and commit. */
+export function namesSource(c: SourceClaim | null | undefined): boolean {
+  return Boolean(c?.repository && c.commit);
+}
+
+/**
+ * The certificate's source claims, or null when there is no readable certificate. A certificate
+ * whose identity is not a CI workflow (PyPI's Google Cloud publishers) yields all three null.
+ * The workflow is the Build Config URI, else the Build Signer URI (the reusable workflow that signed).
+ *
+ * @param der the certificate, as base64 DER (the form Sigstore bundles carry it in)
+ */
+export function fulcioClaims(derBase64: string | null | undefined): SourceClaim | null {
   if (!derBase64) return null;
   let der: Uint8Array;
   try {
@@ -29,9 +49,23 @@ export function fulcioSourceRef(derBase64: string | null | undefined): SourceRef
   } catch {
     return null;
   }
-  const digest = extensionString(der, SOURCE_REPOSITORY_DIGEST);
-  if (!digest) return null;
-  return { repository: extensionString(der, SOURCE_REPOSITORY_URI), digest };
+  if (der.length === 0 || der[0] !== 0x30) return null;
+  return {
+    repository: extensionString(der, SOURCE_REPOSITORY_URI),
+    commit: extensionString(der, SOURCE_REPOSITORY_DIGEST),
+    workflow: extensionString(der, BUILD_CONFIG_URI) ?? extensionString(der, BUILD_SIGNER_URI),
+  };
+}
+
+export interface SourceRef {
+  repository: string | null;
+  digest: string;
+}
+
+/** The certificate's repository and commit, when it names a commit. */
+export function fulcioSourceRef(derBase64: string | null | undefined): SourceRef | null {
+  const c = fulcioClaims(derBase64);
+  return c?.commit ? { repository: c.repository, digest: c.commit } : null;
 }
 
 /** Value of a v2 Fulcio extension: OID, optional `critical` BOOLEAN, OCTET STRING { UTF8String }. */

@@ -1,14 +1,18 @@
-import type { EcosystemId, SampleLayer, SignalId, WithdrawalKind } from "../types.ts";
-import { CATEGORIES, type CategoryId, type MatrixCell } from "../stages/aggregate.ts";
+import type { EcosystemId, MatrixSignalId, ReportSignalId, SampleLayer, WithdrawalKind } from "../types.ts";
+import type { MatrixCell } from "../stages/aggregate.ts";
 
-export const SIGNAL_LABEL: Record<SignalId, string> = {
-  identity_publish: "Identity-bound publish",
+export const SIGNAL_LABEL: Record<ReportSignalId, string> = {
+  identity_publish: "Trusted publishing",
   artifact_signature: "Publisher signature",
   registry_integrity: "Registry integrity",
   build_provenance: "SLSA provenance",
   source_link: "Source link",
   transparency_log: "Transparency log",
   mfa_enforced: "MFA enforced",
+  sigstore_attestation: "Sigstore attestation",
+  pgp_signature: "PGP signature",
+  signed_claim: "Signed",
+  source_named: "Source named",
 };
 
 /** What each sample is, as a phrase: "adoption among …". */
@@ -17,44 +21,17 @@ export const LAYER_LABEL: Record<SampleLayer, string> = {
   random: "random active packages",
 };
 
-export const CATEGORY_LABEL: Record<CategoryId, string> = {
-  publisher_auth: "Publisher authentication",
-  artifact_authenticity: "Artifact authenticity",
-  source_provenance: "Source provenance",
-};
-
-/** A share of the score categories as points: 5/6 of three categories reads "2½/3". */
-export function pointsText(share: number): string {
-  const halves = Math.round(share * CATEGORIES.length * 2);
-  const whole = Math.floor(halves / 2);
-  const text = halves % 2 ? (whole ? `${whole}½` : "½") : String(whole);
-  return `${text}/${CATEGORIES.length}`;
-}
-
 /**
  * Matrix columns read from one mechanism, so they move together and are not independent
- * evidence. The detection rules make them so (docs/methodology.md, Detection rules).
+ * evidence (docs/methodology.md, Signals). Every table and chart that shows the matrix groups
+ * them. On PyPI trusted publishing is inferred from the attestation that also makes the release
+ * signed, so the two columns are one mechanism.
  */
-export const SHARED_MECHANISM: ReadonlyArray<{ ecosystem: EcosystemId; signals: SignalId[]; mechanism: string }> = [
-  {
-    ecosystem: "npm",
-    signals: ["artifact_signature", "build_provenance", "source_link", "transparency_log"],
-    mechanism: "`dist.attestations`, which npm accepts only with an SLSA predicate, so the four columns are identical",
-  },
+export const SHARED_MECHANISM: ReadonlyArray<{ ecosystem: EcosystemId; signals: MatrixSignalId[]; mechanism: string }> = [
   {
     ecosystem: "pypi",
-    signals: ["identity_publish", "artifact_signature", "transparency_log"],
-    mechanism: "a PEP 740 attestation on any file of the release",
-  },
-  {
-    ecosystem: "rubygems",
-    signals: ["artifact_signature", "transparency_log"],
-    mechanism: "a non-empty attestation list",
-  },
-  {
-    ecosystem: "go",
-    signals: ["registry_integrity", "transparency_log"],
-    mechanism: "the sum.golang.org lookup",
+    signals: ["identity_publish", "signed_claim"],
+    mechanism: "a PEP 740 attestation on any file of the release (trusted publishing is inferred from it)",
   },
 ];
 
@@ -85,20 +62,22 @@ export function humanMonth(ym: string): string {
 }
 
 /**
- * How each ecosystem's uploads authenticate, as far as its identity signal tells: `true` is
- * trusted publishing, `false` an account credential (API token or login session), and
- * `unknown` either. Go and Packagist have no upload at all: a release is a VCS tag.
+ * The publishing-credential view: the trusted-publishing field read the other way round, not a
+ * signal of its own. `true` is a trusted publisher, `false` an account credential, `unknown`
+ * either. No response says whether an account credential was a token or a session, or whether it
+ * expires, so the label names only what the registry accepts. Go and Packagist have no upload at
+ * all: a release is a VCS tag, published by whoever controls the forge account.
  */
 export const NO_UPLOAD: ReadonlySet<EcosystemId> = new Set(["go", "packagist"]);
 
 export const PUBLISH_CREDENTIAL: Record<EcosystemId, string> = {
-  npm: "granular token or login session",
-  pypi: "API token (not distinguishable from trusted publishing without attestations)",
-  crates: "API token",
-  rubygems: "user API key",
-  maven: "Portal user token (no OIDC path exists)",
-  go: "none: releases are VCS tags",
-  packagist: "none: releases are VCS tags",
+  npm: "account credential (which kind is not shown)",
+  pypi: "account credential (API token); not distinguishable from trusted publishing without an attestation",
+  crates: "account credential (API token)",
+  rubygems: "account credential (user API key)",
+  maven: "account credential (Portal user token); no trusted publishing exists",
+  go: "not applicable: the forge account publishes (VCS tags)",
+  packagist: "not applicable: the forge account publishes (VCS tags)",
 };
 
 /** Why a registry has no withdrawal counts, for registries that expose none. */
@@ -130,6 +109,7 @@ export function pctSmall(p: number): string {
  * An inferred signal with unknowns is a lower bound, marked "≥".
  */
 export function cellText(c: MatrixCell): string {
+  if (c.signal === "identity_publish" && NO_UPLOAD.has(c.ecosystem)) return "n/a — the forge account publishes";
   if (c.availability === "no_mechanism") return "— no mechanism";
   if (c.availability === "not_exposed") return "n/a — not exposed";
   if (c.n === 0) return "no data";

@@ -121,24 +121,6 @@ export function notExposed(id: SignalId, why: string): ExtractedSignal {
 }
 
 /**
- * A registry-wide mandate with a known effective date applies to every release published
- * on or after it. Earlier releases stay `unknown` rather than `false`: the account may well
- * have had MFA voluntarily, the registry simply did not require it yet.
- */
-export function policySince(
-  id: SignalId,
-  publishedAt: string | null,
-  effective: string,
-  policy: string,
-): ExtractedSignal {
-  const source = `policy: ${policy} (effective ${effective.slice(0, 10)})`;
-  if (!publishedAt) return signal(id, "unknown", null, source, null);
-  return Date.parse(publishedAt) >= Date.parse(effective)
-    ? signal(id, "true", policy, source, null)
-    : signal(id, "unknown", null, source, null);
-}
-
-/**
  * Normalises the many spellings of a repository URL (`git+https://…/x.git`, `git://…`,
  * `github:owner/repo`) to a plain https URL, or null when it is not a URL at all.
  * The `packages.repository_url` column is validated as a URL, so garbage must not reach it.
