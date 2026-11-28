@@ -2,11 +2,12 @@
  * Registry governance and incident containment, curated from primary sources and registry
  * source code.
  *
- * Two questions the per-release signals cannot answer. Governance: what stops a malicious
- * package from getting in under a trusted-looking name? Containment: once one is in, what
- * can the registry and its users do about it? Like the baseline, these describe ecosystem
- * rules, not the sampled packages, so they are not part of the trust score. How often the
- * containment tools are actually used is measured separately (withdrawn versions).
+ * Three questions the per-release signals cannot answer. Accounts: must the people who can
+ * publish use a second factor? Governance: what stops a malicious package from getting in
+ * under a trusted-looking name? Containment: once one is in, what can the registry and its
+ * users do about it? Like the baseline, these describe ecosystem rules, not the sampled
+ * packages. How often the containment tools are actually used is measured separately
+ * (withdrawn versions).
  */
 
 import { cite, lastAccessed, type Cite } from "../sources/index.ts";
@@ -14,6 +15,18 @@ import type { EcosystemId } from "../types.ts";
 import type { BaselineValue } from "./baseline.ts";
 
 export const POLICY_PROPERTIES = [
+  {
+    id: "mfa_required",
+    group: "accounts",
+    label: "MFA required",
+    question: "Must the accounts that can publish use a second factor, by registry rule rather than the owner's choice?",
+  },
+  {
+    id: "token_lockout",
+    group: "accounts",
+    label: "Token lockout",
+    question: "Can a package's owners lock out account tokens, so that only trusted publishing can publish it?",
+  },
   {
     id: "owned_namespaces",
     group: "governance",
@@ -74,6 +87,63 @@ const f = (
 ): PolicyFact => ({ ecosystem, property, value, note, sources, ...(since ? { since } : {}) });
 
 export const POLICIES: PolicyFact[] = [
+  // MFA required. A registry rule, not a per-release observation: no registry shows whether the
+  // account behind an upload used a second factor (docs/registries.md, Cross-registry findings).
+  f("pypi", "mfa_required", "yes", "Every account must have 2FA, asked at web login; uploads then authenticate with an API token or trusted publishing, which take no second factor.", [
+    cite("pypi2faEnforced", "It's January 1st, 2024, and PyPI now requires Two-factor authentication (2FA) for all users."),
+    cite("pypiHelp2fa", "During the web login process, users will be asked to provide their second method of identity verification."),
+    cite("pypi2faEnforced", "Once 2FA is enabled, you may perform management actions, including generating API Tokens or setting up Trusted Publishers (preferred) to upload files."),
+  ], "2024-01"),
+  f("npm", "mfa_required", "partial", "Required of maintainers of high-impact packages (more than 1M weekly downloads or 500 dependents). Tokens that bypass 2FA can no longer manage accounts or packages (2026-07), but can still publish. A package can require 2FA and disallow tokens for publishing, which npm recommends once trusted publishing is set up.", [
+    cite("npmHighImpact2fa", "Starting today, two-factor authentication (2FA) will be enforced for maintainers of all high-impact npm packages."),
+    cite("npmHighImpact2fa", "A package is marked as a high impact package when they have more than 1 million weekly downloads or have more than 500 dependents."),
+    cite("npmBypass2faRestricted", "npm granular access tokens (GATs) configured to bypass 2FA can no longer perform sensitive account, org, and package management actions."),
+    cite("npmTrustedPublishersDocs", "Once you've configured trusted publishers for your package, we strongly recommend restricting traditional token-based publishing access for enhanced security."),
+    cite("npmTrustedPublishersDocs", 'Select "Require two-factor authentication and disallow tokens"'),
+  ], "2022-11"),
+  f("rubygems", "mfa_required", "partial", "Required of owners of gems above 180M total downloads. Other gems opt in per version (metadata.rubygems_mfa_required): that version and all later ones need an owner with MFA.", [
+    cite("rubygemsMfaPopular", "Today (August 15th, 2022), we will begin to enforce MFA on owners of gems with over 180 million total downloads."),
+    cite("rubygemsMfaOptIn", "The version being released with `rubygems_mfa_required` set and all the following versions will require you to have MFA enabled."),
+  ], "2022-08"),
+  f("crates", "mfa_required", "no", "crates.io has no MFA of its own; publishing authenticates with API tokens (optionally without expiry) or trusted publishing.", [
+    cite("cratesTokens", "Similar to the API token creation process on github.com, you can choose to not have any expiration date"),
+  ]),
+  f("maven", "mfa_required", "no", "Account MFA is optional and protects the portal login; deployments authenticate with a user token.", [
+    cite("sonatypeMfa", "Multi-factor authentication (MFA) may be configured with an authenticator of your choice."),
+    cite("mavenPortalApi", "Requests to the API must be authenticated via a user token header."),
+  ]),
+  f("packagist", "mfa_required", "no", "MFA is optional; requiring it of all accounts is a stated plan without a date.", [
+    cite("packagist2026", "Beyond that, we intend to implement FIDO2 support and eventually require MFA for all Packagist.org accounts."),
+  ]),
+  f("go", "mfa_required", "n/a", "There are no registry accounts; whoever controls the repository publishes.", [
+    cite("goSupplyChain", "In Go, there is no such thing as a package repository account."),
+  ]),
+
+  // Token lockout: only trusted publishing may publish. An opt-in package setting where it exists.
+  f("npm", "token_lockout", "yes", "Opt-in per package: \"Require two-factor authentication and disallow tokens\". Not shown in any public response, so it cannot be measured.", [
+    cite("npmTrustedPublishersDocs", "Once you've configured trusted publishers for your package, we strongly recommend restricting traditional token-based publishing access for enhanced security."),
+    cite("npmTrustedPublishersDocs", 'Select "Require two-factor authentication and disallow tokens"'),
+  ]),
+  f("crates", "token_lockout", "yes", "Opt-in per crate: Trusted Publishing Only mode. The crate endpoint and the database dump show the setting as `trustpub_only`, so the census reads it (current value, not per release).", [
+    cite("cratesUpdate202601", "When enabled in the crate settings, traditional API token-based publishing is disabled, and only Trusted Publishing can be used to publish new versions."),
+    cite("cratesDumpColumns", 'trustpub_only = "public"'),
+  ], "2026-01"),
+  f("pypi", "token_lockout", "no", "Uncertain: the trusted-publishing documentation presents it as complementing API tokens and documents no setting that disables them; an absence cannot be quoted.", [
+    cite("pypiTrustedPublishersDocs", "OpenID Connect (OIDC) publishing is a mechanism for uploading packages to PyPI, _complementing_ API tokens."),
+  ]),
+  f("rubygems", "token_lockout", "no", "Uncertain: the trusted-publishing guide documents no setting that disables API keys for a gem; an absence cannot be quoted.", [
+    cite("rubygemsTrustedPublishing", "RubyGems.org’s normal API tokens are long-lived, meaning an attacker who obtains one can use it indefinitely."),
+  ]),
+  f("maven", "token_lockout", "no", "No trusted publishing: every deployment uses a user token.", [
+    cite("mavenPortalApi", "Requests to the API must be authenticated via a user token header."),
+  ]),
+  f("go", "token_lockout", "n/a", "No upload and no publish credential.", [
+    cite("goSupplyChain", "In Go, there is no such thing as a package repository account."),
+  ]),
+  f("packagist", "token_lockout", "n/a", "No upload: releases are fetched from VCS tags.", [
+    cite("packagistAbout", "New versions of your package are automatically fetched from tags you create in your VCS repository."),
+  ]),
+
   // Owned namespaces
   f("maven", "owned_namespaces", "yes", "A groupId must be verified before publishing: a DNS TXT record for the domain, or the code-hosting account for io.github.*.", [
     cite("mavenNamespace", "You can prove domain ownership by adding a DNS TXT record with a value set to the Verification Key we assigned to your namespace request."),

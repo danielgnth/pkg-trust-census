@@ -29,6 +29,23 @@ export interface ClientFact {
   sources: Cite[];
 }
 
+/**
+ * How a release is bound to the commit it was built from, as a property of the ecosystem:
+ * `signed claim`, the build workflow signs a statement naming repository and commit that a consumer
+ * can verify; `registry record`, the registry stores the commit from the CI's OIDC token, which a
+ * consumer cannot verify; `by construction`, there is no separate build artifact, the registry or
+ * proxy serves the repository content at the tagged commit; `none`.
+ */
+export type SourceBindingKind = "signed claim" | "registry record" | "by construction" | "none";
+
+export interface SourceBinding {
+  kind: SourceBindingKind;
+  note: string;
+  sources: Cite[];
+  /** Set when the curated sources do not state the binding outright; what the data shows instead. */
+  uncertain?: string;
+}
+
 export interface SigstoreFact {
   ecosystem: EcosystemId;
   status: SigstoreStatus;
@@ -45,6 +62,7 @@ export interface SigstoreFact {
   /** A few words of `similar`, for the chart. */
   similarShort: string;
   sources: Cite[];
+  sourceBinding: SourceBinding;
 }
 
 export const SIGSTORE: SigstoreFact[] = [
@@ -58,6 +76,7 @@ export const SIGSTORE: SigstoreFact[] = [
       { client: "npm 12", verifies: "opt-in", note: "`npm audit signatures` checks attestations and registry signatures of an installed tree; `npm install` itself does not.", sources: [cite("npmGeneratingProvenance", "You can verify the provenance attestations of downloaded packages with the following `audit` command: `npm audit signatures`")] },
       { client: "pnpm 12", verifies: "no", note: "`trustPolicy: no-downgrade` (opt-in, since 10.21) refuses a version whose trusted-publisher/provenance metadata is weaker than an earlier one's, but reads the packument fields without verifying the bundle. `pnpm audit signatures` checks registry ECDSA signatures only.", sources: [
           cite("pnpmTrustPolicy", "When set to `no-downgrade`, pnpm will fail if a package's trust level has decreased compared to previous releases."),
+          cite("pnpmTrustPolicy", "Added in: v10.21.0"),
           cite("pnpmTrustChecks", "if (manifest._npmUser?.trustedPublisher && manifest.dist?.attestations?.provenance) { return 'trustedPublisher' }"),
           cite("pnpmSignatures", "`verifySignatures()` verifies ECDSA registry signatures for installed package versions."),
         ],
@@ -73,6 +92,11 @@ export const SIGSTORE: SigstoreFact[] = [
       cite("npmProvenanceRepo", "When verification is succesful npm attests the publish with by signing a publish attestation."),
       cite("npmVerifyingSignatures", "Registry signatures can be verified using the following `audit` command:"),
     ],
+    sourceBinding: {
+      kind: "signed claim",
+      note: "The SLSA provenance in dist.attestations names repository and commit, signed by the CI identity; opt-in per release.",
+      sources: [cite("npmProvenanceGa", "Publishing with provenance verifiably links the package back to its source repository and build instructions.")],
+    },
   },
   {
     ecosystem: "pypi",
@@ -93,6 +117,12 @@ export const SIGSTORE: SigstoreFact[] = [
       cite("pipSecureInstalls", "By default, pip does not perform any checks to protect against remote tampering"),
       cite("pypiPgpRemoved", "any PGP signatures will be silently ignored"),
     ],
+    sourceBinding: {
+      kind: "signed claim",
+      note: "A PEP 740 attestation's certificate names repository, workflow and commit; opt-in per release (with trusted publishing).",
+      sources: [cite("pypiAttestationsGa", "PyPI's support for digital attestations defines a strong and verifiable association between a file on PyPI and the source repository, workflow, and even the commit hash that produced and uploaded the file.")],
+      uncertain: "Google Cloud trusted publishers sign with an identity that names no repository: in this snapshot's cache, 58 of 1,268 PyPI attestations (all Google) carry no commit; the 1,210 GitHub and GitLab ones do.",
+    },
   },
   {
     ecosystem: "rubygems",
@@ -110,6 +140,12 @@ export const SIGSTORE: SigstoreFact[] = [
       cite("rubygemsPusher", "def initialize(api_key, body, request: nil, attestations: nil)"),
       cite("rubygemsSecurityGuide", "In practice signing is rarely used"),
     ],
+    sourceBinding: {
+      kind: "signed claim",
+      note: "A Sigstore attestation from the CI identity, whose Fulcio certificate names repository and commit; opt-in per release.",
+      sources: [cite("rubygemsDec2024", "adding a `--attestation` option to `gem push` for improved security")],
+      uncertain: "No curated source says the certificate names the commit; it is read from the data: all 315 RubyGems attestations in this snapshot's cache carry the source repository digest.",
+    },
   },
   {
     ecosystem: "maven",
@@ -128,6 +164,12 @@ export const SIGSTORE: SigstoreFact[] = [
       cite("mavenSigstoreValidation", "Sigstore signature files are not required to publish at this time."),
       cite("mavenGpgRequirement", "One of the requirements for publishing your artifacts to the Central Repository, is that they have been signed with PGP."),
     ],
+    sourceBinding: {
+      kind: "signed claim",
+      note: "Only through the optional Sigstore bundle (or an SLSA file); the mandatory PGP signature names no commit.",
+      sources: [cite("mavenSigstoreValidation", "Sigstore signature files are not required to publish at this time.")],
+      uncertain: "No curated source says the certificate names the commit; it is read from the data (the bundles' Fulcio source repository digest).",
+    },
   },
   {
     ecosystem: "go",
@@ -143,6 +185,11 @@ export const SIGSTORE: SigstoreFact[] = [
       cite("goChecksumDb", "It is a Transparent Log (or \"Merkle Tree\") of `go.sum` line hashes"),
       cite("goModuleMirrorLaunch", "The `go` command will use the module mirror and checksum database by default for Go 1.13 module users."),
     ],
+    sourceBinding: {
+      kind: "by construction",
+      note: "There is no separate build artifact: the proxy serves the module as the repository holds it at the tag, and the checksum database pins it.",
+      sources: [cite("goSupplyChain", "The import path of a package embeds the information that `go mod download` needs in order to fetch its module directly from the VCS, where tags define versions.")],
+    },
   },
   {
     ecosystem: "crates",
@@ -157,6 +204,12 @@ export const SIGSTORE: SigstoreFact[] = [
       cite("cargoSigstoreRfc", "closed this Aug 14, 2023"),
       cite("rustTufGoal", "We would like to have a experimental out-of-band version of a signing pipeline for the project for releases and crates.io."),
     ],
+    sourceBinding: {
+      kind: "registry record",
+      note: "With trusted publishing, crates.io keeps the commit from the CI's OIDC token (trustpub_data.sha); nothing a consumer can verify. Token publishes record none.",
+      sources: [cite("cratesTrustedPublishingRfc", "Claims can be associated to a specific GitHub organization, repository, workflow, and environment.")],
+      uncertain: "The curated source documents the OIDC claims, not that the commit is stored; the commit is read from the API's trustpub_data.sha.",
+    },
   },
   {
     ecosystem: "packagist",
@@ -171,6 +224,14 @@ export const SIGSTORE: SigstoreFact[] = [
       cite("packagist2026", "Packagist.org has a public transparency log (login required) that records security-relevant events across the repository."),
       cite("packagist15Years", "We have some good news to share on that last point in a separate blog post in the next few days."),
     ],
+    sourceBinding: {
+      kind: "by construction",
+      note: "There is no separate build artifact: Composer installs the repository content at the commit the tag resolved to; since 2026-07 a stable version keeps that commit.",
+      sources: [
+        cite("packagistAbout", "New versions of your package are automatically fetched from tags you create in your VCS repository."),
+        cite("packagistImmutable", "Stable version metadata on Packagist.org is now immutable."),
+      ],
+    },
   },
 ];
 
@@ -182,11 +243,10 @@ export function bestClient(f: SigstoreFact): ClientFact {
 }
 
 /**
- * The per-release signal that equals "this release carries a Sigstore bundle", where the
- * registry accepts them. For all four it is the transparency-log column: the bundle is
- * the Rekor entry (Go's log is not Sigstore, but Go accepts no bundles, so it never asks).
+ * The signal that equals "this release carries a Sigstore bundle", where the registry accepts them:
+ * derived at aggregate time, whatever the bundle's predicate (src/stages/derived.ts).
  */
-export const SIGSTORE_SIGNAL = "transparency_log" as const;
+export const SIGSTORE_SIGNAL = "sigstore_attestation" as const;
 
 export function sigstoreOf(ecosystem: EcosystemId): SigstoreFact {
   const fact = SIGSTORE.find((s) => s.ecosystem === ecosystem);

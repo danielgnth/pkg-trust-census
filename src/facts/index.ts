@@ -47,7 +47,9 @@ export const AVAILABILITY: AvailabilityFact[] = [
   }),
   a("pypi", "source_link", "observable", "provenance object: Fulcio certificate source repository digest"),
   a("pypi", "transparency_log", "inferred", "PEP 740 attestations are Rekor-logged Sigstore bundles"),
-  a("pypi", "mfa_enforced", "inferred", "registry policy: 2FA mandatory for all accounts from 2024-01-01", { mandatory: true }),
+  a("pypi", "mfa_enforced", "not_exposed", "none: registry policy, not a per-release observation", {
+    notes: "2FA is mandatory for every account from 2024-01-01 (policies table), but no response shows how an upload was authenticated.",
+  }),
 
   // npm
   a("npm", "identity_publish", "observable", "versions[v]._npmUser.trustedPublisher", {
@@ -63,8 +65,8 @@ export const AVAILABILITY: AvailabilityFact[] = [
     notes: "`gitHead` is not counted: it is asserted by the uploader's own npm client.",
   }),
   a("npm", "transparency_log", "inferred", "dist.attestations present ⇒ Sigstore bundle logged in public Rekor"),
-  a("npm", "mfa_enforced", "inferred", "registry policy: >1M downloads in the week ending 15 days before publish, on/after 2022-11-01 (api.npmjs.org/downloads/point)", {
-    notes: "High-impact rule: 2FA required for maintainers of packages above 1M weekly downloads or 500 dependents. Dependents are not in a public API, the 2022 top-100/top-500 cohorts cannot be reconstructed, and the per-package 'require 2FA' setting is not in the packument, so anything below the download threshold is unknown.",
+  a("npm", "mfa_enforced", "not_exposed", "none: registry policy, not a per-release observation", {
+    notes: "2FA is required of maintainers of high-impact packages (policies table); which account published a release, and whether it used 2FA, is in no public response.",
   }),
 
   // crates.io
@@ -96,7 +98,7 @@ export const AVAILABILITY: AvailabilityFact[] = [
   a("rubygems", "source_link", "observable", "/api/v1/attestations/{g}-{v}.json Fulcio certificate source repository digest"),
   a("rubygems", "transparency_log", "observable", "/api/v1/attestations/{g}-{v}.json tlogEntries"),
   a("rubygems", "mfa_enforced", "observable", "versions[].metadata.rubygems_mfa_required", {
-    notes: "Per-gem opt-in. Owners of gems above 180M downloads must use MFA regardless (since 2022-08-15), which this does not capture.",
+    notes: "Per-gem opt-in, set by the publisher in the gemspec: this version and every later one can be pushed only by an owner with MFA enabled. Owners of gems above 180M downloads must use MFA regardless (since 2022-08-15), which this does not capture. Reported as a RubyGems-only note, not as cross-registry adoption.",
   }),
 
   // Go

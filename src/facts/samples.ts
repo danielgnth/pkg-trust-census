@@ -67,7 +67,7 @@ export const SAMPLE_NOTES: MethodNote[] = [
   {
     label: "Go",
     ecosystem: "go",
-    note: "The module index is crawled over the activity window only: a module without a version in the window is inactive anyway. Its time is when the proxy first cached a version, not when the version was tagged, and pseudo-versions (commits) are not releases.",
+    note: "The module index is crawled over the activity window only: a module without a version cached in the window is inactive anyway. Its `Timestamp` is when the proxy first cached a version, not when it was tagged, so old tags fetched late appear in the crawl; pseudo-versions (commits) are excluded offline, and tagged modules are verified against `proxy.golang.org`'s `.info` `Time`.",
     sources: [
       cite("goModuleIndex", "The feed is served as new line delimited JSON, providing the module path (as Path), the module version (as Version), and the time it was first cached by proxy.golang.org (as Timestamp)."),
       cite("goModuleIndex", "'limit': the maximum length of the returned list. Default = 2000, Max = 2000"),
