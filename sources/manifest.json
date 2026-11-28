@@ -699,6 +699,16 @@
     "sha256": "48a71d950bd42119510c7d094ef70c13b12a717f985a82930c393e7463a956f4",
     "archive": "sources/archive/guides.rubygems.org_trusted-publishing.md"
   },
+  "rubygemsTrustedPublishingLaunch": {
+    "fetched": "https://blog.rubygems.org/2023/12/14/trusted-publishing.html",
+    "finalUrl": "https://blog.rubygems.org/2023/12/14/trusted-publishing.html",
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "accessedAt": "2026-11-26T08:39:39.510Z",
+    "title": "Announcing Trusted Publishing on RubyGems.org",
+    "sha256": "fa0197b1d104d0b7ad25530eb411e05fd62c5de1d91e62802b541e4b4597b68d",
+    "archive": "sources/archive/blog.rubygems.org_2023_12_14_trusted-publishing.md"
+  },
   "rubygemsMfaPopular": {
     "fetched": "https://blog.rubygems.org/2022/08/15/requiring-mfa-on-popular-gems.html",
     "finalUrl": "https://blog.rubygems.org/2022/08/15/requiring-mfa-on-popular-gems.html",

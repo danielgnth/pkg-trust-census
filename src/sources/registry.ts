@@ -87,6 +87,7 @@ export const SOURCES = {
 
   // RubyGems
   rubygemsTrustedPublishing: "https://guides.rubygems.org/trusted-publishing/",
+  rubygemsTrustedPublishingLaunch: "https://blog.rubygems.org/2023/12/14/trusted-publishing.html",
   rubygemsMfaPopular: "https://blog.rubygems.org/2022/08/15/requiring-mfa-on-popular-gems.html",
   rubygemsMfaOptIn: "https://guides.rubygems.org/mfa-requirement-opt-in/",
   rubygemsMfaSetup: "https://guides.rubygems.org/setting-up-multifactor-authentication/",
