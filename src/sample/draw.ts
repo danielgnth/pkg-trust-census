@@ -61,6 +61,11 @@ export interface NameList {
     pages(): AsyncGenerator<string[]>;
     files(): BulkFile[];
   };
+  /**
+   * Activity check bound to this list (for example, Go's candidate tags from the module index).
+   * Used in place of `DrawSource.activity` when present.
+   */
+  activity?(name: string, http: HttpClient, ctx: DrawContext): Promise<Activity>;
 }
 
 export interface Activity {
@@ -68,6 +73,8 @@ export interface Activity {
   latestRelease: string | null;
   /** Why a name is not a package after all (gone since the list was made), if it is not. */
   missing?: string;
+  /** Why `latestRelease` is null, when the default reason would mislead. */
+  reason?: string;
 }
 
 /** What each registry contributes to the draw: its name list and its activity check. */
@@ -204,13 +211,14 @@ export async function drawActive(
   // A list that carries its own dates needs no requests, so there is nothing to journal.
   const journal = opts.journal && !list.latestRelease ? await openJournal(opts.journal, seed) : null;
   if (journal?.known.size) onProgress?.(`[${source.ecosystem}] resuming: ${journal.known.size} activity checks journaled`);
+  const activityCheck = list.activity ?? source.activity;
   const check = async (name: string): Promise<Activity> => {
     if (list.gone?.names.has(name)) return { latestRelease: null, missing: list.gone.reason };
     if (list.latestRelease) return { latestRelease: list.latestRelease.get(name) ?? null };
     const known = journal?.known.get(name);
     if (known) return known;
-    if (!source.activity) throw new Error(`${source.ecosystem}: the name list has no dates and there is no activity check`);
-    return source.activity(name, http, ctx);
+    if (!activityCheck) throw new Error(`${source.ecosystem}: the name list has no dates and there is no activity check`);
+    return activityCheck(name, http, ctx);
   };
 
   const accepted: string[] = [];
@@ -239,7 +247,7 @@ export async function drawActive(
       const a = r.value;
       const t = a.latestRelease ? Date.parse(a.latestRelease) : NaN;
       if (a.missing) rejected.push({ name, reason: a.missing, latestRelease: null, missing: true });
-      else if (!Number.isFinite(t)) rejected.push({ name, reason: list.noRelease ?? "no release by the snapshot", latestRelease: null });
+      else if (!Number.isFinite(t)) rejected.push({ name, reason: a.reason ?? list.noRelease ?? "no release by the snapshot", latestRelease: null });
       else if (t < since) rejected.push({ name, reason: "no release in the window", latestRelease: a.latestRelease });
       else accepted.push(name);
     }

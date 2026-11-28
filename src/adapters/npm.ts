@@ -8,12 +8,20 @@
  * Trusted publishing is *observable* on npm: versions published through it carry
  * `_npmUser.trustedPublisher`. Verified live against `sigstore@5.0.0` on 2026-10-13.
  *
- * MFA is inferred from npm's high-impact rule: maintainers of a package with more than 1M
- * weekly downloads or 500 dependents must have 2FA. Each kept release on or after the
- * rule's start costs one downloads request for the week npm would have judged it by.
+ * MFA is not read per release: npm's 2FA rules are registry policy (src/facts/policies.ts), and
+ * no response shows whether the account behind a publish used a second factor.
+ *
+ * The source claim (repository, commit, workflow) is read from the SLSA statement in each kept
+ * release's attestation bundle (`dist.attestations.url`), one request per attested release. The
+ * trust history reads the packument alone: npm accepts provenance only as an SLSA statement from a
+ * CI provider, which names repository and commit, so provenance there is the "source named" level.
+ *
+ * npm replaces a package it takes down with a security holding package, `0.0.1-security`
+ * (and `.0`, `.1`, … when the name is taken down again). Those versions are npm's, not the
+ * publisher's, and are left out of every count; a package with nothing else left is no package.
  */
 
-import type { Candidate, ExtractedPackage, ExtractedSignal, FetchResult } from "../types.ts";
+import type { Candidate, ExtractedPackage, FetchResult } from "../types.ts";
 import type { HttpClient, Source } from "../http/client.ts";
 import { GatheringAdapter, type RunContext } from "./types.ts";
 import { RANKING_CACHE_KEY, rankFromEcosystems } from "./ecosystems.ts";
@@ -21,13 +29,15 @@ import {
   type KeptVersion,
   type VersionRecord,
   cleanRepoUrl,
+  notExposed,
   observed,
   selectKeptVersions,
-  signal,
   withdrawalIn,
 } from "../extract/signals.ts";
 import { withdrawalWindowStart } from "../extract/quarters.ts";
 import { isSemverPrerelease } from "../extract/versions.ts";
+import { trustHistory, type TrustLevel, type TrustRelease } from "../extract/trust.ts";
+import type { SourceClaim } from "../extract/fulcio.ts";
 import type { PersonalData } from "../publish/redact.ts";
 
 const DOWNLOADS = "https://api.npmjs.org/downloads/point/last-month";
@@ -35,36 +45,13 @@ const DOWNLOADS = "https://api.npmjs.org/downloads/point/last-month";
 /** The bulk downloads endpoint accepts at most 128 unscoped names per call. */
 const BULK_LIMIT = 128;
 
-/** 2FA enforced for maintainers of every high-impact package from this date; see src/facts. */
-export const NPM_HIGH_IMPACT_2FA = "2022-11-01T00:00:00Z";
-
-/** "More than 1 million weekly downloads". The 500-dependents half is not in any public API. */
-const HIGH_IMPACT_WEEKLY = 1_000_000;
-
 /**
- * Maintainers are notified 15 days before 2FA is enforced, so a release counts only if its
- * package was already high-impact that long before it was published.
+ * npm's security holding package: what npm publishes under a name after removing every release
+ * of it (src/facts/policies.ts, upload scanning). `5.0.0-security.0` and the like are real
+ * releases, so only the `0.0.1` placeholder counts.
  */
-const NOTICE_DAYS = 15;
-
-const DAY_MS = 86_400_000;
-
-/**
- * The week that decides a release's MFA signal, as `start:end` (inclusive days): the seven
- * days ending `NOTICE_DAYS` before its publication day. Null before the rule's start, where
- * no download count could make it `true`.
- */
-export function highImpactWindow(publishedAt: string | null): string | null {
-  const t = publishedAt ? Date.parse(publishedAt) : NaN;
-  if (!Number.isFinite(t) || t < Date.parse(NPM_HIGH_IMPACT_2FA)) return null;
-  const end = Math.floor(t / DAY_MS) * DAY_MS - NOTICE_DAYS * DAY_MS;
-  const iso = (ms: number) => new Date(ms).toISOString().slice(0, 10);
-  return `${iso(end - 6 * DAY_MS)}:${iso(end)}`;
-}
-
-/** Scoped names keep their `/` here: unlike the packument, this endpoint accepts it. */
-export function windowDownloadsUrl(name: string, window: string): string {
-  return `https://api.npmjs.org/downloads/point/${window}/${name}`;
+export function isSecurityPlaceholder(version: string): boolean {
+  return /^0\.0\.1-security(\.\d+)?$/.test(version);
 }
 
 /** Scoped names keep their `@` but must encode the `/`, or the registry reads a path. */
@@ -75,7 +62,8 @@ export function packumentUrl(name: string): string {
 interface Manifest {
   /** Set by `npm deprecate`: the version still installs, with a warning. */
   deprecated?: string;
-  _npmUser?: { name?: string; trustedPublisher?: { id?: string; oidcConfigId?: string } };
+  /** `approver` marks a staged publish, approved by a second maintainer. */
+  _npmUser?: { name?: string; trustedPublisher?: { id?: string; oidcConfigId?: string }; approver?: unknown };
   dist?: {
     signatures?: Array<{ keyid?: string; sig?: string }>;
     attestations?: { url?: string; provenance?: { predicateType?: string } };
@@ -90,15 +78,17 @@ export interface Packument {
   repository?: string | { url?: string };
 }
 
-interface NpmRecord extends VersionRecord {
-  /** Downloads in the `highImpactWindow` week; null when npm has no count for it. */
-  weekly?: { downloads: number | null; window: string; res: FetchResult };
+/** `registry.npmjs.org/-/npm/v1/attestations/{p}@{v}`: the publish attestation and the SLSA provenance. */
+export interface AttestationsResponse {
+  attestations?: Array<{ predicateType?: string; bundle?: { dsseEnvelope?: { payload?: string } } }>;
 }
 
 interface Raw {
   doc: Packument;
   res: FetchResult;
-  kept: KeptVersion<NpmRecord>[];
+  kept: KeptVersion<VersionRecord>[];
+  /** The attestation bundles of kept releases that have them, keyed by version. */
+  attestations: Map<string, { data: AttestationsResponse | null; res: FetchResult }>;
 }
 
 const SRC = "registry.npmjs.org/{p} versions[v]";
@@ -169,33 +159,30 @@ export class NpmAdapter extends GatheringAdapter<Raw> {
     });
     if (!data?.versions) throw new Error(`npm has no package "${candidate.name}" (HTTP ${res.status})`);
 
-    // Kept versions are chosen here rather than in `build`, because which downloads
-    // windows to request depends on them and `fetch` must request the same ones.
-    const records: NpmRecord[] = Object.keys(data.versions).map((version) => ({
-      version,
-      publishedAt: data.time?.[version] ?? null,
-      prerelease: isSemverPrerelease(version),
-    }));
+    const records: VersionRecord[] = Object.keys(data.versions)
+      .filter((version) => !isSecurityPlaceholder(version))
+      .map((version) => ({ version, publishedAt: data.time?.[version] ?? null, prerelease: isSemverPrerelease(version) }));
+    // A taken-down package's `latest` is the placeholder, which is not in `records`; the fallback
+    // then finds nothing, and the package is no package.
     const kept = selectKeptVersions(records, data["dist-tags"]?.latest ?? null, ctx.asOf);
+    const attestations: Raw["attestations"] = new Map();
     for (const { record } of kept) {
-      const window = highImpactWindow(record.publishedAt);
-      if (!window) continue;
-      const url = windowDownloadsUrl(candidate.name, window);
-      const { data: point, res } = await src.getJson<{ downloads?: number }>(url, { ecosystem: this.id, package: candidate.name });
-      record.weekly = { downloads: typeof point?.downloads === "number" ? point.downloads : null, window, res };
+      const url = data.versions[record.version]?.dist?.attestations?.url;
+      if (url) attestations.set(record.version, await src.getJson<AttestationsResponse>(url, { ecosystem: this.id, package: candidate.name }));
     }
-    return { doc: data, res, kept };
+    return { doc: data, res, kept, attestations };
   }
 
   protected build(candidate: Candidate, raw: Raw, ctx: RunContext): ExtractedPackage {
     const { doc, kept } = raw;
     const versions = doc.versions ?? {};
     const latest = kept.find((k) => k.isLatest)?.record;
+    const removed = Object.keys(versions).every(isSecurityPlaceholder);
 
     return {
       ecosystem: this.id,
       name: candidate.name,
-      latestVersion: latest?.version ?? doc["dist-tags"]?.latest ?? null,
+      latestVersion: latest?.version ?? [doc["dist-tags"]?.latest].find((v) => v != null && !isSecurityPlaceholder(v)) ?? null,
       latestPublishDate: latest?.publishedAt ?? null,
       maintainerCount: Array.isArray(doc.maintainers) ? doc.maintainers.length : null,
       maintainerCountSource: Array.isArray(doc.maintainers) ? "packument maintainers[]" : "unavailable",
@@ -206,9 +193,12 @@ export class NpmAdapter extends GatheringAdapter<Raw> {
         publishedAt: record.publishedAt,
         isLatest,
         quarterAnchor,
-        signals: [...signalsFor(versions[record.version] ?? {}, raw.res), mfaFor(record)],
+        signals: [...signalsFor(versions[record.version] ?? {}, raw.res), MFA],
+        ...(raw.attestations.has(record.version) ? { claim: slsaClaim(raw.attestations.get(record.version)!.data) } : {}),
       })),
-      withdrawals: withdrawalsOf(doc, ctx.asOf),
+      withdrawals: removed ? [] : withdrawalsOf(doc, ctx.asOf),
+      trust: removed ? null : trustHistory(trustReleases(doc), latest?.version ?? null, ctx.asOf),
+      ...(removed ? { notPackage: NO_RELEASE_LEFT } : {}),
     };
   }
 }
@@ -248,13 +238,65 @@ function signalsFor(m: Manifest, res: FetchResult) {
 }
 
 /**
+ * pnpm's `getTrustEvidence` (source `pnpmTrustChecks`) on the paper's ladder, for one version's
+ * manifest: staged publish, trusted publisher with provenance, provenance (an SLSA statement, which
+ * on npm always names the source), an attestation of another predicate (signed), none.
+ */
+export function trustEvidence(m: Manifest): TrustLevel {
+  if (m._npmUser?.approver) return "staged_publish";
+  const att = m.dist?.attestations;
+  const slsa = att?.provenance?.predicateType?.includes("slsa.dev/provenance") ?? false;
+  if (m._npmUser?.trustedPublisher && slsa) return "trusted_publisher_source";
+  if (slsa) return "source_named";
+  if (att?.url) return "signed";
+  return "none";
+}
+
+/**
+ * Repository, commit and workflow from the SLSA provenance statement. SLSA v1 (npm since 2023-09):
+ * `buildDefinition.externalParameters.workflow` and the first `resolvedDependencies` entry; v0.2:
+ * `invocation.configSource`. Null when the response holds no readable SLSA statement.
+ */
+export function slsaClaim(data: AttestationsResponse | null): SourceClaim | null {
+  const slsa = data?.attestations?.find((a) => a.predicateType?.includes("slsa.dev/provenance"));
+  let statement: { predicate?: Record<string, any> } | null = null;
+  try {
+    statement = JSON.parse(Buffer.from(slsa?.bundle?.dsseEnvelope?.payload ?? "", "base64").toString("utf8"));
+  } catch {
+    return null;
+  }
+  const p = statement?.predicate;
+  if (!p) return null;
+  const params = p.buildDefinition?.externalParameters ?? {};
+  const dep = p.buildDefinition?.resolvedDependencies?.[0] ?? p.materials?.[0];
+  const config = p.invocation?.configSource;
+  const uri: string | undefined = dep?.uri ?? config?.uri;
+  const repoFromUri = uri ? uri.replace(/^git\+/, "").replace(/@[^@]*$/, "") : null;
+  const commit = dep?.digest?.gitCommit ?? dep?.digest?.sha1 ?? config?.digest?.sha1 ?? null;
+  const wf = params.workflow;
+  const workflow = wf?.path ? `${wf.path}${wf.ref ? `@${wf.ref}` : ""}` : (config?.entryPoint ?? params.entryPoint ?? null);
+  return { repository: wf?.repository ?? repoFromUri ?? null, commit, workflow };
+}
+
+/** Every listed release with its evidence; pnpm reads the same `versions` and `time`. */
+function trustReleases(doc: Packument): TrustRelease[] {
+  return Object.entries(doc.versions ?? {})
+    .filter(([v]) => !isSecurityPlaceholder(v))
+    .map(([version, m]) => ({ version, publishedAt: doc.time?.[version] ?? null, prerelease: isSemverPrerelease(version), evidence: trustEvidence(m) }));
+}
+
+/** Why a package whose every listed version is a placeholder is no package. */
+export const NO_RELEASE_LEFT = "npm removed every release; only its security holding package (0.0.1-security) is left";
+
+/**
  * The packument's `time` map keeps an entry for every version ever published, including
- * unpublished ones that `versions` no longer lists; `deprecated` marks the rest.
+ * unpublished ones that `versions` no longer lists; `deprecated` marks the rest. Placeholders
+ * are npm's, so neither their publication nor their removal is the publisher's withdrawal.
  */
 function withdrawalsOf(doc: Packument, asOf: Date) {
   const since = withdrawalWindowStart(asOf);
   const all = Object.entries(doc.time ?? {})
-    .filter(([k]) => k !== "created" && k !== "modified")
+    .filter(([k]) => k !== "created" && k !== "modified" && !isSecurityPlaceholder(k))
     .map(([version, publishedAt]) => ({ version, publishedAt }));
   const versions = doc.versions ?? {};
   return [
@@ -264,20 +306,10 @@ function withdrawalsOf(doc: Packument, asOf: Date) {
 }
 
 /**
- * `true` when the package was high-impact by downloads before the release, so its
- * maintainers had to have 2FA. Otherwise `unknown`, never `false`: the package may have
- * qualified by dependents, been in the earlier top-100/top-500 cohorts, or had a
- * maintainer with 2FA by choice. The per-package "require 2FA" setting is not exposed.
+ * npm requires 2FA of high-impact maintainers and restricts tokens that bypass it, but which
+ * account published a release, and whether it used a second factor, is in no public response.
  */
-function mfaFor(r: NpmRecord): ExtractedSignal {
-  const policy = "npm high-impact rule: 2FA required above 1M weekly downloads or 500 dependents";
-  const source = `policy: ${policy} (effective ${NPM_HIGH_IMPACT_2FA.slice(0, 10)}); api.npmjs.org/downloads/point/{week ending ${NOTICE_DAYS} days before publish}/{p}`;
-  if (!r.weekly) return signal("mfa_enforced", "unknown", null, source, null);
-  const { downloads, window, res } = r.weekly;
-  return downloads != null && downloads > HIGH_IMPACT_WEEKLY
-    ? signal("mfa_enforced", "true", `${downloads} downloads in ${window}`, source, res)
-    : signal("mfa_enforced", "unknown", downloads != null ? `${downloads} downloads in ${window}` : null, source, res);
-}
+const MFA = notExposed("mfa_enforced", "npm's 2FA rules are registry policy (policies table); no response shows whether a publish used 2FA");
 
 /**
  * Fields that name people in npm's responses (docs/development.md, Publishing the cache). The

@@ -32,14 +32,31 @@ export function escapeModulePath(path: string): string {
   return path.replace(/[A-Z]/g, (c) => `!${c.toLowerCase()}`);
 }
 
-interface Info {
+export function goLatestUrl(modulePath: string): string {
+  return `${PROXY}/${escapeModulePath(modulePath)}/@latest`;
+}
+
+export function goInfoUrl(modulePath: string, version: string): string {
+  return `${PROXY}/${escapeModulePath(modulePath)}/@v/${escapeModulePath(version)}.info`;
+}
+
+/**
+ * Normalises a proxy `.info` `Time`. Go's zero `time.Time` (`0001-01-01T00:00:00Z`, served by
+ * some custom proxies such as buf.build) means no timestamp was recorded, not year 1 AD.
+ */
+export function goInfoTime(time: string | undefined): string | null {
+  if (!time || time.startsWith("0001-01-01T00:00:00")) return null;
+  return time;
+}
+
+export interface GoInfo {
   Version: string;
   Time?: string;
   Origin?: { VCS?: string; URL?: string; Ref?: string; Hash?: string };
 }
 
 interface Kept extends VersionRecord {
-  info: Info | null;
+  info: GoInfo | null;
   /** The `.info` (or `@latest`) response `info` was read from. */
   infoRes: FetchResult | null;
 }
@@ -47,7 +64,7 @@ interface Kept extends VersionRecord {
 interface Raw {
   kept: KeptVersion<Kept>[];
   sumdb: Map<string, FetchResult>;
-  latest: Info | null;
+  latest: GoInfo | null;
   /** Every tag the proxy lists, for expanding retraction ranges. */
   tags: string[];
   /** The latest version's go.mod, whose retract directives apply to the whole module. */
@@ -85,20 +102,20 @@ export class GoAdapter extends GatheringAdapter<Raw> {
     const mod = escapeModulePath(candidate.name);
 
     const list = await src.get(`${PROXY}/${mod}/@v/list`, opts);
-    const { data: latest, res: latestRes } = await src.getJson<Info>(`${PROXY}/${mod}/@latest`, opts);
+    const { data: latest, res: latestRes } = await src.getJson<GoInfo>(goLatestUrl(candidate.name), opts);
     if (list.status !== 200 && !latest) {
       throw new Error(`proxy.golang.org cannot serve "${candidate.name}" (HTTP ${list.status})`);
     }
 
-    const infos = new Map<string, { data: Info | null; res: FetchResult }>();
-    const infoOf = async (v: string): Promise<Info | null> => {
-      if (!infos.has(v)) infos.set(v, await src.getJson<Info>(`${PROXY}/${mod}/@v/${escapeModulePath(v)}.info`, opts));
+    const infos = new Map<string, { data: GoInfo | null; res: FetchResult }>();
+    const infoOf = async (v: string): Promise<GoInfo | null> => {
+      if (!infos.has(v)) infos.set(v, await src.getJson<GoInfo>(goInfoUrl(candidate.name, v), opts));
       return infos.get(v)!.data;
     };
 
     const tags = list.status === 200 ? list.body.split("\n").map((s) => s.trim()).filter(Boolean) : [];
     const stable = tags.filter((t) => semver.valid(t) && !isSemverPrerelease(t)).sort(semver.compare);
-    const probed = await probeAnchorDates(stable, async (v) => (await infoOf(v))?.Time ?? null, ctx.asOf);
+    const probed = await probeAnchorDates(stable, async (v) => goInfoTime((await infoOf(v))?.Time), ctx.asOf);
 
     const records: Kept[] = [...probed].map(([version, publishedAt]) => ({
       version,
@@ -113,12 +130,12 @@ export class GoAdapter extends GatheringAdapter<Raw> {
     const latestVersion = latest?.Version ?? (hasDated ? null : (stable.at(-1) ?? tags.at(-1) ?? null));
     if (latestVersion && !probed.has(latestVersion)) {
       if (latest) {
-        records.push({ version: latest.Version, publishedAt: latest.Time ?? null, info: latest, infoRes: latestRes });
+        records.push({ version: latest.Version, publishedAt: goInfoTime(latest.Time), info: latest, infoRes: latestRes });
       } else {
         const info = await infoOf(latestVersion);
         records.push({
           version: latestVersion,
-          publishedAt: info?.Time ?? null,
+          publishedAt: goInfoTime(info?.Time),
           info,
           infoRes: infos.get(latestVersion)?.res ?? null,
         });

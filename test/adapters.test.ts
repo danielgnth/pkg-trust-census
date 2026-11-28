@@ -16,13 +16,15 @@ import { BASELINE, BASELINE_PROPERTIES, baselineOf } from "../src/facts/baseline
 import { SIGSTORE, sigstoreOf } from "../src/facts/sigstore.ts";
 import { PQC, PQC_LAYERS, pqcOf } from "../src/facts/pqc.ts";
 import { POLICIES, POLICY_PROPERTIES, policyOf } from "../src/facts/policies.ts";
+import { reportAvailability } from "../src/stages/derived.ts";
+import { COVERAGE, PAPER_TABLE_II, THREATS, cellActors, cellLevel, cellSources, coverageOf, levelText, shortLevel } from "../src/facts/coverage.ts";
 import { ECOSYSTEMS, SIGNALS } from "../src/types.ts";
 import { PypiAdapter, jsonUrl, simpleUrl } from "../src/adapters/pypi.ts";
-import { NpmAdapter, highImpactWindow, packumentUrl, windowDownloadsUrl } from "../src/adapters/npm.ts";
+import { NO_RELEASE_LEFT, NpmAdapter, isSecurityPlaceholder, packumentUrl, slsaClaim, trustEvidence, type Packument } from "../src/adapters/npm.ts";
 import { CratesAdapter } from "../src/adapters/crates.ts";
 import { RubygemsAdapter } from "../src/adapters/rubygems.ts";
-import { GoAdapter, parseRetractions, retractedVersions } from "../src/adapters/go.ts";
-import { MavenAdapter, pomUrl } from "../src/adapters/maven.ts";
+import { GoAdapter, goInfoTime, parseRetractions, retractedVersions } from "../src/adapters/go.ts";
+import { compareMavenVersions, deployOrder, latestOf, MavenAdapter, parseListing, pomUrl } from "../src/adapters/maven.ts";
 import { PackagistAdapter } from "../src/adapters/packagist.ts";
 
 const CTX = { asOf: new Date("2026-10-01T00:00:00Z") };
@@ -148,6 +150,55 @@ describe("facts", () => {
     }
   });
 
+  test("the coverage matrix covers every ecosystem × entry point once, each cell sourced or marked unsourced", () => {
+    expect(COVERAGE).toHaveLength(ECOSYSTEMS.length * THREATS.length);
+    for (const e of ECOSYSTEMS) for (const t of THREATS) expect(() => coverageOf(e, t.id)).not.toThrow();
+    for (const c of COVERAGE) {
+      // Resolving a reference throws when the curated fact it names does not exist.
+      expect([c.ecosystem, c.threat, cellSources(c).length > 0 || Boolean(c.unsourced)]).toEqual([c.ecosystem, c.threat, true]);
+      if (c.notApplicable) expect(c.mechanisms).toEqual([]);
+      for (const m of c.mechanisms) {
+        expect(m.restsOn.length).toBeGreaterThan(0);
+        // An opt-in mechanism says who has to act; the others name nobody.
+        expect([m.name, m.level === "opt-in", m.actors.length > 0]).toEqual([m.name, m.level === "opt-in", m.level === "opt-in"]);
+        if (m.measured && m.measured !== "token_lockout") expect(reportAvailability(c.ecosystem, m.measured).availability).not.toBe("no_mechanism");
+      }
+    }
+  });
+
+  test("a coverage cell takes its strongest mechanism, and an opt-in cell names who acts", () => {
+    expect(cellLevel(coverageOf("go", "F"))).toBe("enforced");
+    expect(cellLevel(coverageOf("go", "A"))).toBe("n/a");
+    expect(cellLevel(coverageOf("crates", "G"))).toBe("none");
+    expect([cellLevel(coverageOf("npm", "D")), cellActors(coverageOf("npm", "D"))]).toEqual(["opt-in", ["maintainer", "consumer"]]);
+    expect(levelText("opt-in", ["maintainer", "consumer"])).toBe("opt-in (maintainer, consumer)");
+    expect(levelText("partial")).toBe("partial (registry)");
+  });
+
+  test("coverage follows the paper's definition: only prevention or rejection before install counts", () => {
+    // Login-only 2FA is partial; trusted publishing alone does not count while tokens work.
+    expect(shortLevel(coverageOf("pypi", "A"))).toBe("partial R");
+    expect(coverageOf("pypi", "A").excluded!.map((x) => x.name)).toContain("Trusted publishing");
+    // A provenance attestation prevents nothing, so (B) is none for the Sigstore registries.
+    for (const e of ["npm", "pypi", "rubygems", "maven"] as const) expect(cellLevel(coverageOf(e, "B"))).toBe("none");
+    // No build step to poison where the registry serves the tagged repository content.
+    for (const e of ["go", "packagist"] as const) expect([cellLevel(coverageOf(e, "C")), coverageOf(e, "C").note]).toEqual(["n/a", expect.stringContaining("By construction")]);
+    // Index hashes from the mirror's own index do not count against a tampered mirror.
+    expect(cellLevel(coverageOf("pypi", "F"))).toBe("none");
+    expect(cellLevel(coverageOf("maven", "G"))).toBe("enforced");
+    // Every cell of the paper's Table II is compared.
+    for (const e of ECOSYSTEMS) for (const t of THREATS) expect(PAPER_TABLE_II[e][t.id]).toBeString();
+  });
+
+  test("every ecosystem has a curated source binding, each cited", () => {
+    for (const s of SIGSTORE) {
+      expect(["signed claim", "registry record", "by construction", "none"]).toContain(s.sourceBinding.kind);
+      expect(s.sourceBinding.sources.length).toBeGreaterThan(0);
+    }
+    expect(sigstoreOf("go").sourceBinding.kind).toBe("by construction");
+    expect(sigstoreOf("crates").sourceBinding.kind).toBe("registry record");
+  });
+
   test("Sigstore facts agree with the signal availability they explain", () => {
     // Every registry that accepts bundles measures them as a publisher signature.
     for (const s of SIGSTORE.filter((x) => x.status === "yes")) {
@@ -180,7 +231,8 @@ describe("PyPI extract", () => {
     expect(sig(pkg, "4.5.0", "source_link")!.evidence).toMatch(/sigstore-python@[0-9a-f]{40}$/);
     expect(sig(pkg, "4.5.0", "identity_publish")!.evidence).toBe("GitHub sigstore/sigstore-python release.yml");
     expect(sig(pkg, "4.5.0", "registry_integrity")!.value).toBe("false");
-    expect(sig(pkg, "4.5.0", "mfa_enforced")!.value).toBe("true");
+    // PyPI's 2FA mandate is registry policy, not something the release shows.
+    expect(sig(pkg, "4.5.0", "mfa_enforced")!.value).toBe("unknown");
     assertConsistentWithFacts(pkg);
   });
 
@@ -231,14 +283,33 @@ describe("PyPI extract", () => {
   });
 });
 
+/** An npm attestations response whose SLSA v1 statement names a repository, commit and workflow. */
+function npmAttestations(repo: string, commit: string, workflow: string): string {
+  const statement = {
+    predicateType: "https://slsa.dev/provenance/v1",
+    predicate: {
+      buildDefinition: {
+        externalParameters: { workflow: { ref: "refs/tags/v1", repository: repo, path: workflow } },
+        resolvedDependencies: [{ uri: `git+${repo}@refs/tags/v1`, digest: { gitCommit: commit } }],
+      },
+    },
+  };
+  return JSON.stringify({
+    attestations: [
+      { predicateType: "https://github.com/npm/attestation/tree/main/specs/publish/v0.1", bundle: {} },
+      { predicateType: "https://slsa.dev/provenance/v1", bundle: { dsseEnvelope: { payload: Buffer.from(JSON.stringify(statement)).toString("base64") } } },
+    ],
+  });
+}
+
 describe("npm extract", () => {
-  /** The packument plus one downloads answer per release date the adapter will ask about. */
-  async function npmRoutes(name: string, weekly: (version: string) => Route = () => JSON.stringify({ downloads: 0 })) {
+  /** The packument fixture, and a synthetic attestations response for every attested version. */
+  async function npmRoutes(name: string) {
     const body = await fixture(`npm-packument-${name}.json`);
     const routes: Record<string, Route> = { [packumentUrl(name)]: body };
-    for (const [version, at] of Object.entries(JSON.parse(body).time as Record<string, string>)) {
-      const window = highImpactWindow(at);
-      if (window) routes[windowDownloadsUrl(name, window)] = weekly(version);
+    for (const m of Object.values((JSON.parse(body) as Packument).versions ?? {}) as Array<{ dist?: { attestations?: { url?: string } } }>) {
+      const url = m.dist?.attestations?.url;
+      if (url) routes[url] = npmAttestations(`https://github.com/x/${name}`, "a".repeat(40), ".github/workflows/release.yml");
     }
     return routes;
   }
@@ -254,7 +325,16 @@ describe("npm extract", () => {
     expect(sig(pkg, "5.0.0", "artifact_signature")!.value).toBe("true");
     expect(sig(pkg, "5.0.0", "source_link")!.value).toBe("true");
     expect(sig(pkg, "5.0.0", "mfa_enforced")!.value).toBe("unknown");
+    // The SLSA statement's repository, commit and workflow are kept apart.
+    expect(pkg.versions.find((v) => v.version === "5.0.0")!.claim).toEqual({ repository: "https://github.com/x/sigstore", commit: "a".repeat(40), workflow: ".github/workflows/release.yml@refs/tags/v1" });
     assertConsistentWithFacts(pkg);
+  });
+
+  test("an SLSA v0.2 statement names the source through its config source", () => {
+    const statement = { predicate: { invocation: { configSource: { uri: "git+https://github.com/o/r@refs/heads/main", digest: { sha1: "b".repeat(40) }, entryPoint: ".github/workflows/p.yml" } } } };
+    const data = { attestations: [{ predicateType: "https://slsa.dev/provenance/v0.2", bundle: { dsseEnvelope: { payload: Buffer.from(JSON.stringify(statement)).toString("base64") } } }] };
+    expect(slsaClaim(data)).toEqual({ repository: "https://github.com/o/r", commit: "b".repeat(40), workflow: ".github/workflows/p.yml" });
+    expect(slsaClaim({ attestations: [] })).toBeNull();
   });
 
   test("a registry signature is not a publisher signature", async () => {
@@ -283,10 +363,6 @@ describe("npm extract", () => {
       versions: { "1.0.0": { deprecated: "old" }, "1.1.0": { deprecated: "use 2.x" }, "2.0.0": {} },
     };
     const routes: Record<string, Route> = { [packumentUrl("w")]: JSON.stringify(doc) };
-    for (const at of Object.values(doc.time)) {
-      const window = highImpactWindow(at);
-      if (window) routes[windowDownloadsUrl("w", window)] = JSON.stringify({ downloads: 0 });
-    }
     const pkg = await new NpmAdapter().extract(candidate("npm", "w"), new FakeSource(routes), CTX);
     // 1.0.0 predates the window; 1.1.1 was unpublished and survives only in `time`.
     expect(pkg.withdrawals).toEqual([
@@ -296,45 +372,76 @@ describe("npm extract", () => {
     ]);
   });
 
-  test("the high-impact window is the week ending 15 days before the publication day", () => {
-    expect(highImpactWindow("2026-06-01T21:02:52.319Z")).toBe("2026-05-11:2026-05-17");
-    expect(highImpactWindow("2022-11-01T00:00:00Z")).toBe("2022-10-11:2022-10-17");
-    expect(highImpactWindow("2022-10-31T23:59:59Z")).toBeNull();
-    expect(highImpactWindow(null)).toBeNull();
-    expect(windowDownloadsUrl("@babel/core", "2026-05-11:2026-05-17")).toBe(
-      "https://api.npmjs.org/downloads/point/2026-05-11:2026-05-17/@babel/core",
-    );
-  });
-
-  test("MFA is true above 1M weekly downloads, and unknown at or below it or without a count", async () => {
-    const counts: Record<string, Route> = {
-      "5.0.0": JSON.stringify({ downloads: 4_200_000 }),
-      "4.0.0": JSON.stringify({ downloads: 1_000_000 }),
-      "4.1.0": { status: 404, body: '{"error":"package sigstore not found"}' },
-    };
-    const src = new FakeSource(await npmRoutes("sigstore", (v) => counts[v] ?? JSON.stringify({ downloads: 0 })));
+  test("MFA is registry policy, so a release's value is not exposed and costs no request", async () => {
+    const src = new FakeSource(await npmRoutes("sigstore"));
     const pkg = await new NpmAdapter().extract(candidate("npm", "sigstore"), src, CTX);
-
-    expect(sig(pkg, "5.0.0", "mfa_enforced")).toMatchObject({ value: "true", evidence: "4200000 downloads in 2026-05-11:2026-05-17" });
-    expect(sig(pkg, "5.0.0", "mfa_enforced")!.responses.map((r) => r.url)).toEqual([
-      "https://api.npmjs.org/downloads/point/2026-05-11:2026-05-17/sigstore",
-    ]);
-    expect(sig(pkg, "4.0.0", "mfa_enforced")).toMatchObject({ value: "unknown", evidence: "1000000 downloads in 2025-07-08:2025-07-14" });
-    expect(sig(pkg, "4.1.0", "mfa_enforced")).toMatchObject({ value: "unknown", evidence: null });
-    assertConsistentWithFacts(pkg);
+    expect(sig(pkg, "5.0.0", "mfa_enforced")).toMatchObject({ value: "unknown", evidence: null, responses: [] });
+    // The packument, then one attestations response per kept attested release: nothing for MFA.
+    expect(src.calls.filter((c) => !c.includes("/-/npm/v1/attestations/"))).toEqual([packumentUrl("sigstore")]);
   });
 
-  test("releases before the high-impact rule are unknown and cost no downloads request", async () => {
-    const doc = {
-      "dist-tags": { latest: "1.0.0" },
-      time: { "1.0.0": "2021-03-01T00:00:00Z" },
-      versions: { "1.0.0": {} },
-    };
-    const src = new FakeSource({ [packumentUrl("old")]: JSON.stringify(doc) });
-    const pkg = await new NpmAdapter().extract(candidate("npm", "old"), src, CTX);
+  test("npm's security holding package is a placeholder, a 5.0.0-security backport is not", () => {
+    expect(["0.0.1-security", "0.0.1-security.0", "0.0.1-security.12"].every(isSecurityPlaceholder)).toBe(true);
+    expect(["5.0.0-security.0", "0.0.2-security", "0.0.1-securityfix", "1.0.0"].some(isSecurityPlaceholder)).toBe(false);
+  });
 
-    expect(sig(pkg, "1.0.0", "mfa_enforced")!.value).toBe("unknown");
-    expect(src.calls).toEqual([packumentUrl("old")]);
+  /** A package npm took down: its releases unpublished, the holding package published (twice). */
+  const takenDown = {
+    "dist-tags": { latest: "0.0.1-security.0" },
+    time: {
+      created: "2025-11-12T11:00:00Z",
+      modified: "2025-11-12T12:00:00Z",
+      "1.0.0": "2025-11-12T11:00:00Z",
+      "0.0.1-security": "2025-11-12T11:30:00Z",
+      "0.0.1-security.0": "2025-11-12T11:45:00Z",
+    },
+    versions: { "0.0.1-security.0": { description: "security holding package" } },
+  };
+
+  test("a package with only the holding package left is no package: no versions, withdrawals or trust", async () => {
+    const src = new FakeSource({ [packumentUrl("gone")]: JSON.stringify(takenDown) });
+    const pkg = await new NpmAdapter().extract(candidate("npm", "gone"), src, CTX);
+    expect(pkg.notPackage).toBe(NO_RELEASE_LEFT);
+    expect(pkg.versions).toEqual([]);
+    expect(pkg.latestVersion).toBeNull();
+    expect(pkg.withdrawals).toEqual([]);
+    expect(pkg.trust).toBeNull();
+  });
+
+  test("placeholders are neither latest nor withdrawn when real releases remain", async () => {
+    const doc = {
+      ...takenDown,
+      "dist-tags": { latest: "1.0.0" },
+      time: { ...takenDown.time, "1.1.0": "2025-11-12T11:10:00Z" },
+      versions: { "1.0.0": {}, "0.0.1-security.0": {} },
+    };
+    const pkg = await new NpmAdapter().extract(candidate("npm", "mixed"), new FakeSource({ [packumentUrl("mixed")]: JSON.stringify(doc) }), CTX);
+    expect(pkg.notPackage).toBeUndefined();
+    expect(pkg.latestVersion).toBe("1.0.0");
+    // 1.1.0 was unpublished by its publisher; the placeholder `0.0.1-security` was npm's.
+    expect(pkg.withdrawals?.find((w) => w.kind === "unpublished")?.withdrawn).toEqual(["1.1.0"]);
+  });
+
+  test("trust evidence follows pnpm on the paper's ladder: trusted publisher needs provenance, an approver is a staged publish", () => {
+    const att = { attestations: { url: "u", provenance: { predicateType: "https://slsa.dev/provenance/v1" } } };
+    expect(trustEvidence({ _npmUser: { approver: { name: "x" } } })).toBe("staged_publish");
+    expect(trustEvidence({ _npmUser: { trustedPublisher: { id: "github" } }, dist: att })).toBe("trusted_publisher_source");
+    expect(trustEvidence({ _npmUser: { trustedPublisher: { id: "github" } } })).toBe("none");
+    // npm provenance is an SLSA statement naming the source.
+    expect(trustEvidence({ dist: att })).toBe("source_named");
+    expect(trustEvidence({ dist: { attestations: { url: "u" } } })).toBe("signed");
+    expect(trustEvidence({})).toBe("none");
+  });
+
+  test("a latest release without the trusted publisher an earlier one had is a downgrade", async () => {
+    const tp = { _npmUser: { trustedPublisher: { id: "github" } }, dist: { attestations: { url: "u", provenance: { predicateType: "https://slsa.dev/provenance/v1" } } } };
+    const doc = {
+      "dist-tags": { latest: "2.0.1" },
+      time: { "1.0.0": "2025-01-01T00:00:00Z", "2.0.0": "2025-06-01T00:00:00Z", "2.0.1": "2025-09-08T13:00:00Z", "3.0.0-rc.1": "2025-08-01T00:00:00Z" },
+      versions: { "1.0.0": {}, "2.0.0": tp, "2.0.1": {}, "3.0.0-rc.1": tp },
+    };
+    const pkg = await new NpmAdapter().extract(candidate("npm", "d"), new FakeSource({ [packumentUrl("d")]: JSON.stringify(doc), u: npmAttestations("https://github.com/o/d", "c".repeat(40), "w.yml") }), CTX);
+    expect(pkg.trust).toEqual({ latest: "none", prior: "trusted_publisher_source", priorVersion: "2.0.0" });
   });
 
   test("extract makes exactly the requests fetch made", async () => {
@@ -344,18 +451,17 @@ describe("npm extract", () => {
     await new NpmAdapter().fetch(candidate("npm", "sigstore"), a, CTX);
     await new NpmAdapter().extract(candidate("npm", "sigstore"), b, CTX);
     expect(b.calls).toEqual(a.calls);
-    expect(a.calls.filter((c) => c.includes("api.npmjs.org")).length).toBeGreaterThan(0);
   });
 });
 
 describe("crates.io extract", () => {
-  async function routes(name: string, file: string, defaultVersion: string) {
+  async function routes(name: string, file: string, defaultVersion: string, crate: Record<string, unknown> = {}) {
     // The fixture was captured with a smaller page size; end the walk at its last page.
     const page = JSON.parse(await fixture(file));
     page.meta.next_page = null;
     return new FakeSource({
       [`https://crates.io/api/v1/crates/${name}/versions?per_page=100&sort=date`]: JSON.stringify(page),
-      [`https://crates.io/api/v1/crates/${name}?include=default_version`]: JSON.stringify({ crate: { default_version: defaultVersion, repository: "https://github.com/x/y" } }),
+      [`https://crates.io/api/v1/crates/${name}?include=default_version`]: JSON.stringify({ crate: { default_version: defaultVersion, repository: "https://github.com/x/y", ...crate } }),
       [`https://crates.io/api/v1/crates/${name}/owners`]: JSON.stringify({ users: [{ kind: "user" }, { kind: "team" }] }),
     });
   }
@@ -369,11 +475,39 @@ describe("crates.io extract", () => {
     assertConsistentWithFacts(pkg);
   });
 
+  test("Trusted Publishing Only mode is read from the crate; without the field it is unknown", async () => {
+    const on = await new CratesAdapter().extract(candidate("crates", "bon"), await routes("bon", "crates-versions-bon.json", "3.9.3", { trustpub_only: true }), CTX);
+    expect(on.tokenLockout).toBe("true");
+    const missing = await new CratesAdapter().extract(candidate("crates", "bon"), await routes("bon", "crates-versions-bon.json", "3.9.3"), CTX);
+    expect(missing.tokenLockout).toBe("unknown");
+    // The trust history reads every version's trustpub_data: the latest is a trusted publisher.
+    expect(on.trust?.latest).toBe("trusted_publisher");
+  });
+
   test("a token-published crate is a real negative", async () => {
     const pkg = await new CratesAdapter().extract(candidate("crates", "serde"), await routes("serde", "crates-versions-serde.json", "1.0.229"), CTX);
     expect(sig(pkg, "1.0.229", "identity_publish")!.value).toBe("false");
     expect(sig(pkg, "1.0.229", "source_link")!.value).toBe("false");
     assertConsistentWithFacts(pkg);
+  });
+});
+
+describe("Maven latest", () => {
+  test("versions order by number, then qualifier", () => {
+    expect(["1.0.3", "1.2", "1.10", "1.9.13", "2.0.SP1", "2.0"].sort(compareMavenVersions)).toEqual(["1.0.3", "1.2", "1.9.13", "1.10", "2.0", "2.0.SP1"]);
+  });
+
+  test("the newest POM among the candidates wins, ties to the highest version", async () => {
+    const dates: Record<string, string | null> = { "1.0.3": "2005-09-20T05:47:00Z", "1.2": "2006-05-01T00:00:00Z", "1.1": null };
+    const dateOf = async (v: string) => dates[v] ?? null;
+    // Directory listing ties left the metadata order: 1.0.3 last.
+    expect(await latestOf(["1.1", "1.2", "1.0.3"], ["1.1", "1.2", "1.0.3"], dateOf)).toBe("1.2");
+    // A 2004 timestamp version is the highest number, but an older POM.
+    expect(await latestOf(["20040616", "3.2.2"], ["3.2.2", "20040616"], async (v) => (v === "3.2.2" ? "2015-11-12T00:00:00Z" : "2005-01-01T00:00:00Z"))).toBe("3.2.2");
+    // One candidate: no request.
+    let asked = 0;
+    expect(await latestOf(["1.0", "2.0"], ["1.0", "2.0"], async () => (asked++, null))).toBe("2.0");
+    expect(asked).toBe(0);
   });
 });
 
@@ -406,6 +540,10 @@ describe("RubyGems extract", () => {
     expect(sig(pkg, "8.1.3.1", "source_link")!.evidence).toMatch(/^https:\/\/github.com\/rails\/rails@[0-9a-f]{40}$/);
     // A bare message signature carries no SLSA statement.
     expect(sig(pkg, "8.1.3.1", "build_provenance")!.value).toBe("false");
+    // The attested latest release, its certificate naming the source, is the trusted-publisher level, and nothing before it is stronger.
+    expect(pkg.trust).toEqual({ latest: "trusted_publisher_source", prior: "none", priorVersion: null });
+    const claim = pkg.versions.find((v) => v.version === "8.1.3.1")!.claim!;
+    expect([claim.repository, claim.commit?.length, claim.workflow]).toEqual(["https://github.com/rails/rails", 40, expect.stringContaining(".github/workflows/")]);
     const older = pkg.versions.find((v) => !v.isLatest)!;
     // An empty attestation list: no Sigstore signature, but a gem-cert one is invisible.
     expect(older.signals.find((s) => s.signal === "artifact_signature")!.value).toBe("unknown");
@@ -438,6 +576,13 @@ describe("Go extract", () => {
     expect(sig(pkg, "v1.8.1", "source_link")!.evidence).toContain("b4617d0b9670ad14039b2739167fd35a60f557c5");
     expect(sig(pkg, "v1.8.1", "registry_integrity")!.value).toBe("true");
     assertConsistentWithFacts(pkg);
+  });
+
+  test("treats Go's zero time (0001-01-01) as undated rather than year 1 AD", () => {
+    expect(goInfoTime("0001-01-01T00:00:00Z")).toBeNull();
+    expect(goInfoTime("0001-01-01T00:00:00.000Z")).toBeNull();
+    expect(goInfoTime("2025-01-01T00:00:00Z")).toBe("2025-01-01T00:00:00Z");
+    expect(goInfoTime(undefined)).toBeNull();
   });
 
   test("retract directives: single versions, ranges, blocks and comments", () => {
@@ -500,6 +645,8 @@ describe("Maven extract", () => {
   test("anchors come from Last-Modified; signatures from HEAD probes; latest is the newest stable", async () => {
     const routes: Record<string, Route> = {
       [`${base}/maven-metadata.xml`]: `<metadata><versioning><release>2.0-alpha1</release><versions>${Object.keys(dates).map((v) => `<version>${v}</version>`).join("")}</versions></versioning></metadata>`,
+      // No listing: the metadata order stands.
+      [`${base}/`]: { status: 404, body: "" },
     };
     for (const [v, lm] of Object.entries(dates)) {
       routes[`HEAD ${pomUrl(ga, v)}`] = JSON.stringify({ "last-modified": lm });
@@ -522,6 +669,37 @@ describe("Maven extract", () => {
     expect(sig(pkg, "1.1", "source_link")!.value).toBe("true");
     expect(sig(pkg, "1.0", "source_link")!.value).toBe("false");
     assertConsistentWithFacts(pkg);
+  });
+
+  test("the directory listing puts versions in deploy order, so a version-sorted metadata list cannot pick an old build", () => {
+    const listing = `<pre id="contents">
+<a href="../">../</a>
+<a href="1.0/" title="1.0/">1.0/</a>                         -         -
+<a href="3.2.2/" title="3.2.2/">3.2.2/</a>                   2015-11-12 21:53         -
+<a href="20040616/" title="20040616/">20040616/</a>          2005-11-08 22:31         -
+</pre>`;
+    const deployed = parseListing(listing);
+    expect(deployed).toEqual(new Map([["1.0", null], ["3.2.2", "2015-11-12T21:53:00Z"], ["20040616", "2005-11-08T22:31:00Z"]]));
+    expect(deployOrder(["1.0", "3.2.2", "20040616"], deployed)).toEqual(["1.0", "20040616", "3.2.2"]);
+    expect(deployOrder(["1.0", "3.2.2", "20040616"], null)).toEqual(["1.0", "3.2.2", "20040616"]);
+  });
+
+  test("a release without a POM signature is checked for a jar signature, and only then", async () => {
+    const routes: Record<string, Route> = {
+      [`${base}/maven-metadata.xml`]: "<metadata><versioning><versions><version>1.0</version><version>1.1</version></versions></versioning></metadata>",
+      [`${base}/`]: '<a href="1.0/" title="1.0/">1.0/</a>   2025-01-01 10:00   -\n<a href="1.1/" title="1.1/">1.1/</a>   2025-02-01 10:00   -',
+    };
+    for (const v of ["1.0", "1.1"]) {
+      routes[`HEAD ${pomUrl(ga, v)}`] = JSON.stringify({ "last-modified": v === "1.0" ? "Wed, 01 Jan 2025 10:00:00 GMT" : "Sat, 01 Feb 2025 10:00:00 GMT" });
+      routes[`HEAD ${pomUrl(ga, v)}.asc`] = v === "1.0" ? "{}" : { status: 404, body: "{}" };
+      routes[`${pomUrl(ga, v)}.sigstore.json`] = { status: 404, body: "" };
+      routes[`HEAD ${base}/${v}/lib-${v}.jar.build.slsa`] = { status: 404, body: "{}" };
+    }
+    routes[`HEAD ${base}/1.1/lib-1.1.jar.asc`] = "{}";
+    const src = new FakeSource(routes);
+    const pkg = await new MavenAdapter().extract(candidate("maven", ga), src, CTX);
+    expect(sig(pkg, "1.1", "artifact_signature")).toMatchObject({ value: "true", evidence: `${base}/1.1/lib-1.1.jar.asc` });
+    expect(src.calls).not.toContain(`HEAD ${base}/1.0/lib-1.0.jar.asc`);
   });
 });
 

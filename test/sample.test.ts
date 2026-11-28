@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { pack } from "tar-stream";
 import { activityWindowStart, DrawInterruptedError, drawActive, newestBefore, shuffled, type DrawSource } from "../src/sample/draw.ts";
-import { cratesLatest, getDrawSource, goLatest, isPseudoVersion, rubygemsLatest } from "../src/sample/sources.ts";
+import { cratesLatest, getDrawSource, goActivity, goIndexCandidates, isPseudoVersion, rubygemsLatest } from "../src/sample/sources.ts";
 import { wilson } from "../src/stages/aggregate.ts";
 import { HttpClient } from "../src/http/client.ts";
 import { ResponseCache } from "../src/http/cache.ts";
@@ -238,19 +238,72 @@ describe("dump and index parsers", () => {
     expect(latest.gone).toEqual(["Alectrion_subpeduncle"]);
   });
 
-  test("Go: every module in the window, dated by its newest tagged version", async () => {
+  test("Go: every module in the window, with its tagged candidate versions for proxy activity checks", async () => {
     const path = join(dir, "go-index.jsonl");
     const line = (Path: string, Version: string, Timestamp: string) => JSON.stringify({ Path, Version, Timestamp });
     await Bun.write(path, [
       line("github.com/a/tagged", "v1.0.0", "2024-01-01T00:00:00Z"),
-      line("github.com/a/tagged", "v1.1.0-0.20250101000000-abcdefabcdef", "2025-01-01T00:00:00Z"),
+      line("github.com/a/tagged", "v1.2.0", "2024-06-01T00:00:00Z"),
+      line("github.com/a/tagged", "v1.1.1", "2025-01-01T00:00:00Z"),
+      line("github.com/a/tagged", "v1.3.0-0.20250601000000-abcdefabcdef", "2025-06-01T00:00:00Z"),
       line("github.com/b/pseudo", "v0.0.0-20250101000000-abcdefabcdef", "2025-01-01T00:00:00Z"),
       line("github.com/c/late", "v2.0.0", "2026-12-01T00:00:00Z"),
       "",
     ].join("\n"));
-    const latest = await goLatest(path, ASOF);
-    expect(latest.names.sort()).toEqual(["github.com/a/tagged", "github.com/b/pseudo", "github.com/c/late"]);
-    expect(latest.releases).toEqual([["github.com/a/tagged", "2024-01-01T00:00:00.000Z"]]);
+    const index = await goIndexCandidates(path, ASOF);
+    expect(index.names.sort()).toEqual(["github.com/a/tagged", "github.com/b/pseudo", "github.com/c/late"]);
+    // Keeps highest SemVer tag (v1.2.0) and most recently cached tag (v1.1.1); pseudo-versions and post-snapshot entries are skipped.
+    expect(index.candidates).toEqual([["github.com/a/tagged", ["v1.2.0", "v1.1.1"]]]);
+  });
+
+  test("Go activity: verifies .info Time against proxy.golang.org and rejects old tags cached late, pseudo-only and zero-time", async () => {
+    const routes: Record<string, { status: number; body: string }> = {
+      // Active: @latest is in window (1 request, no candidate fallback).
+      "https://proxy.golang.org/example.com/active/@latest": { status: 200, body: JSON.stringify({ Version: "v1.2.0", Time: "2025-05-01T00:00:00Z" }) },
+      // Old tag cached in the window: @latest matches the candidate and its .info Time is 2020.
+      "https://proxy.golang.org/example.com/old/@latest": { status: 200, body: JSON.stringify({ Version: "v1.0.0", Time: "2020-01-01T00:00:00Z" }) },
+      // @latest published after snapshot; fallback candidate tag was published in window before snapshot.
+      "https://proxy.golang.org/example.com/aftersnap/@latest": { status: 200, body: JSON.stringify({ Version: "v2.0.0", Time: "2026-11-01T00:00:00Z" }) },
+      "https://proxy.golang.org/example.com/aftersnap/@v/v1.9.0.info": { status: 200, body: JSON.stringify({ Version: "v1.9.0", Time: "2026-09-01T00:00:00Z" }) },
+      // @latest is a pseudo-version while only tag is from 2021 -> inactive.
+      "https://proxy.golang.org/example.com/pseudolatest/@latest": { status: 200, body: JSON.stringify({ Version: "v0.0.0-20260901000000-abcdefabcdef", Time: "2026-09-01T00:00:00Z" }) },
+      "https://proxy.golang.org/example.com/pseudolatest/@v/v0.1.0.info": { status: 200, body: JSON.stringify({ Version: "v0.1.0", Time: "2021-01-01T00:00:00Z" }) },
+      // @latest is 404, but cached tag in the index is in window -> active.
+      "https://proxy.golang.org/example.com/latest404/@latest": { status: 404, body: "not found" },
+      "https://proxy.golang.org/example.com/latest404/@v/v0.3.0.info": { status: 200, body: JSON.stringify({ Version: "v0.3.0", Time: "2024-08-10T00:00:00Z" }) },
+      // Zero time (0001-01-01T00:00:00Z) is undated, not year 1 AD.
+      "https://proxy.golang.org/example.com/zerotime/@latest": { status: 200, body: JSON.stringify({ Version: "v1.6.2-20240909155054-b275755659ae.1", Time: "0001-01-01T00:00:00Z" }) },
+      // Both @latest and candidate return 410 -> not served (missing).
+      "https://proxy.golang.org/example.com/gone/@latest": { status: 410, body: "gone" },
+      "https://proxy.golang.org/example.com/gone/@v/v1.0.0.info": { status: 410, body: "gone" },
+    };
+    const requested: string[] = [];
+    const client = new HttpClient({
+      cache: new ResponseCache(),
+      transport: {
+        name: "mock-proxy",
+        async fetch(req: Request) {
+          requested.push(req.url);
+          const r = routes[req.url] ?? { status: 404, body: "" };
+          return new Response(r.body, { status: r.status });
+        },
+      },
+      policies: { "proxy.golang.org": { rps: 1000, concurrency: 4 } },
+    });
+
+    // Pseudo-only module: rejected offline with zero HTTP requests.
+    expect(await goActivity("example.com/pseudo", undefined, client, ctx)).toEqual({ latestRelease: null, reason: "only pseudo-versions in the window" });
+    expect(requested).toEqual([]);
+
+    expect(await goActivity("example.com/active", ["v1.2.0", "v1.1.0"], client, ctx)).toEqual({ latestRelease: "2025-05-01T00:00:00.000Z" });
+    expect(requested).toEqual(["https://proxy.golang.org/example.com/active/@latest"]);
+
+    expect(await goActivity("example.com/old", ["v1.0.0"], client, ctx)).toEqual({ latestRelease: "2020-01-01T00:00:00.000Z" });
+    expect(await goActivity("example.com/aftersnap", ["v1.9.0"], client, ctx)).toEqual({ latestRelease: "2026-09-01T00:00:00.000Z" });
+    expect(await goActivity("example.com/pseudolatest", ["v0.1.0"], client, ctx)).toEqual({ latestRelease: "2021-01-01T00:00:00.000Z" });
+    expect(await goActivity("example.com/latest404", ["v0.3.0"], client, ctx)).toEqual({ latestRelease: "2024-08-10T00:00:00.000Z" });
+    expect(await goActivity("example.com/zerotime", ["v1.6.2-20240909155054-b275755659ae.1"], client, ctx)).toEqual({ latestRelease: null });
+    expect(await goActivity("example.com/gone", ["v1.0.0"], client, ctx)).toEqual({ latestRelease: null, missing: "not served by proxy.golang.org" });
   });
 
   test("cleanup", () => rmSync(dir, { recursive: true, force: true }));

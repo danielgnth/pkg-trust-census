@@ -14,13 +14,18 @@
  *  - the attestations themselves, per version at `/api/v1/attestations/{gem}-{version}.json`
  *    (`[]` when there are none). Found 2026-10-13; the M0 probe missed it because the
  *    versions and gem endpoints carry no hint that it exists.
+ *
+ * The trust-downgrade check needs every release's evidence. Attestations are read for the kept
+ * versions and for every other version published since attestations were first accepted;
+ * an older version cannot carry one.
  */
 
 import type { Candidate, ExtractedPackage, ExtractedSignal, FetchResult } from "../types.ts";
 import type { HttpClient, Source } from "../http/client.ts";
 import { GatheringAdapter, type RunContext } from "./types.ts";
 import { rankFromEcosystems } from "./ecosystems.ts";
-import { fulcioSourceRef } from "../extract/fulcio.ts";
+import { fulcioClaims, fulcioSourceRef, namesSource, type SourceClaim } from "../extract/fulcio.ts";
+import { trustHistory, type TrustLevel } from "../extract/trust.ts";
 import {
   cleanRepoUrl,
   earliest,
@@ -66,8 +71,14 @@ interface GemRecord extends VersionRecord {
   builds: GemVersion[];
 }
 
+/** rubygems.org accepted the first attestation on this day (`Pusher#verify_sigstore`). */
+export const ATTESTATIONS_SINCE = "2024-11-14T00:00:00Z";
+
 interface Raw {
   kept: KeptVersion<GemRecord>[];
+  /** Every release, for the trust history. */
+  records: GemRecord[];
+  /** Kept versions, and every version published since `ATTESTATIONS_SINCE` up to the snapshot. */
   attestations: Map<string, { bundles: Bundle[] | null; res: FetchResult }>;
   /** The version's web page, for its "Pushed by" section; null when it did not answer 200. */
   pages: Map<string, { html: string | null; res: FetchResult }>;
@@ -146,7 +157,14 @@ export class RubygemsAdapter extends GatheringAdapter<Raw> {
     const kept = selectKeptVersions(records, gem?.version ?? null, ctx.asOf);
 
     const attestations: Raw["attestations"] = new Map();
-    for (const { record } of kept) {
+    const since = Date.parse(ATTESTATIONS_SINCE);
+    const history = records.filter((r) => {
+      const t = r.publishedAt ? Date.parse(r.publishedAt) : NaN;
+      return t >= since && t <= ctx.asOf.getTime();
+    });
+    // Kept versions first, in the order they were always read, then the rest of the history.
+    for (const record of [...kept.map((k) => k.record), ...history]) {
+      if (attestations.has(record.version)) continue;
       const build = primaryBuild(record);
       const platform = build?.platform && build.platform !== "ruby" ? `-${build.platform}` : "";
       const { data, res } = await src.getJson<Bundle[]>(
@@ -164,10 +182,10 @@ export class RubygemsAdapter extends GatheringAdapter<Raw> {
       const res = await src.get(url, { ...opts, headers: { Accept: "text/html" } });
       pages.set(record.version, { html: res.status === 200 ? res.body : null, res });
     }
-    return { kept, attestations, pages, versionsRes, gem, owners };
+    return { kept, records, attestations, pages, versionsRes, gem, owners };
   }
 
-  protected build(candidate: Candidate, raw: Raw): ExtractedPackage {
+  protected build(candidate: Candidate, raw: Raw, ctx: RunContext): ExtractedPackage {
     const latest = raw.kept.find((k) => k.isLatest)?.record;
     const isForge = (u: string | null | undefined) => typeof u === "string" && /github\.com|gitlab\.com|codeberg\.org/.test(u);
 
@@ -181,6 +199,20 @@ export class RubygemsAdapter extends GatheringAdapter<Raw> {
       repositoryUrl:
         repoRoot(raw.gem?.source_code_uri) ?? (isForge(raw.gem?.homepage_uri) ? repoRoot(raw.gem?.homepage_uri) : null),
       fetchError: null,
+      // An attestation is accepted only from a trusted-publishing push, so one whose certificate names
+      // repository and commit is the trusted-publisher level, as on PyPI; one that names no source is
+      // "signed". Versions before the first attestation have none. Only Sigstore is visible: legacy
+      // `gem cert` signatures are not, so "none" here means no attestation.
+      trust: trustHistory(
+        raw.records.map((r) => ({
+          version: r.version,
+          publishedAt: r.publishedAt,
+          prerelease: Boolean(r.prerelease),
+          evidence: trustLevelOf(raw.attestations.get(r.version)?.bundles ?? null),
+        })),
+        latest?.version ?? null,
+        ctx.asOf,
+      ),
       versions: raw.kept.map(({ record, isLatest, quarterAnchor }) => {
         const meta = primaryBuild(record)?.metadata ?? {};
         const att = raw.attestations.get(record.version)!;
@@ -192,6 +224,7 @@ export class RubygemsAdapter extends GatheringAdapter<Raw> {
           publishedAt: record.publishedAt,
           isLatest,
           quarterAnchor,
+          ...(att.bundles?.length ? { claim: claimOf(att.bundles) } : {}),
           signals: [
             identityFor(raw.pages.get(record.version)!, att.res, evidence),
             // Sigstore signatures are observable; legacy `gem cert` X.509 signatures are
@@ -239,6 +272,25 @@ function identityFor(page: { html: string | null; res: FetchResult }, att: Fetch
 
 function primaryBuild(r: GemRecord): GemVersion | undefined {
   return r.builds.find((b) => !b.platform || b.platform === "ruby") ?? r.builds[0];
+}
+
+function certOf(b: Bundle): string | undefined {
+  const vm = b.verificationMaterial;
+  return vm?.certificate?.rawBytes ?? vm?.x509CertificateChain?.certificates?.[0]?.rawBytes;
+}
+
+/** The first readable certificate's claims: repository, commit and workflow apart. */
+function claimOf(bundles: Bundle[]): SourceClaim | null {
+  for (const b of bundles) {
+    const c = fulcioClaims(certOf(b));
+    if (c) return c;
+  }
+  return null;
+}
+
+export function trustLevelOf(bundles: Bundle[] | null): TrustLevel {
+  if (!bundles?.length) return "none";
+  return namesSource(claimOf(bundles)) ? "trusted_publisher_source" : "signed";
 }
 
 function sourceRef(bundles: Bundle[] | null) {

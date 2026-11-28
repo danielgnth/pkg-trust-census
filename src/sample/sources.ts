@@ -5,13 +5,13 @@
  *   PyPI       Simple API root (every project)          activity: the project's Simple API page
  *   crates.io  daily database dump                      activity: from the dump
  *   RubyGems   weekly PostgreSQL dump                   activity: from the dump (a gem with no indexed version is gone)
- *   Go         module index, over the activity window   activity: from the index
+ *   Go         module index, over the activity window   activity: proxy.golang.org @latest and index candidates' .info Time
  *   Packagist  packages/list.json                       activity: the package's p2 metadata
  *   npm        deps.dev BigQuery                        activity: the packument
  *   Maven      deps.dev BigQuery                        activity: maven-metadata.xml
  *
  * The activity checks request what the adapters request where they can (PyPI's Simple page,
- * npm's packument, Maven's metadata), so an accepted package's first `fetch` request is a cache hit.
+ * npm's packument, Go's @latest, Maven's metadata), so an accepted package's first `fetch` request is a cache hit.
  */
 
 import { createReadStream } from "node:fs";
@@ -20,13 +20,16 @@ import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { createGunzip } from "node:zlib";
 import { parse } from "csv-parse";
+import semver from "semver";
 import { extract } from "tar-stream";
 import type { EcosystemId } from "../types.ts";
 import { sha256File, type BulkFile, type HttpClient } from "../http/client.ts";
 import { SIMPLE_ACCEPT, groupByVersion, normalizeName, simpleUrl, type SimpleIndex } from "../adapters/pypi.ts";
-import { packumentUrl, type Packument } from "../adapters/npm.ts";
+import { NO_RELEASE_LEFT, isSecurityPlaceholder, packumentUrl, type Packument } from "../adapters/npm.ts";
+import { goInfoTime, goInfoUrl, goLatestUrl, type GoInfo } from "../adapters/go.ts";
 import { artifactBase } from "../adapters/maven.ts";
-import { activityWindowStart, newestBefore, type DrawContext, type DrawSource, type NameList } from "./draw.ts";
+import { isSemverPrerelease } from "../extract/versions.ts";
+import { activityWindowStart, newestBefore, type Activity, type DrawContext, type DrawSource, type NameList } from "./draw.ts";
 import { bigqueryNames } from "../bigquery/names.ts";
 import validateNpmName from "validate-npm-package-name";
 
@@ -65,8 +68,11 @@ const npm: DrawSource = {
       acceptStatuses: [400, 405],
     });
     if (!data) return { latestRelease: null, missing: "not on npm" };
-    // `time` keeps unpublished versions too; only versions still listed are releases.
-    return { latestRelease: newestBefore(Object.keys(data.versions ?? {}).map((v) => data.time?.[v]), ctx.asOf) };
+    // `time` keeps unpublished versions too; only versions still listed are releases, and npm's
+    // security holding package is not one.
+    const releases = Object.keys(data.versions ?? {}).filter((v) => !isSecurityPlaceholder(v));
+    if (releases.length === 0) return { latestRelease: null, missing: NO_RELEASE_LEFT };
+    return { latestRelease: newestBefore(releases.map((v) => data.time?.[v]), ctx.asOf) };
   },
 };
 
@@ -136,13 +142,13 @@ const go: DrawSource = {
   ecosystem: "go",
   async nameList(http, ctx) {
     const file = await crawlGoIndex(http, ctx);
-    const latest = await derived(file, "latest", () => goLatest(file.path!, ctx.asOf));
+    const index = await derived(file, `candidates-${ctx.asOf.toISOString()}`, () => goIndexCandidates(file.path!, ctx.asOf));
+    const candidates = new Map(index.candidates);
     return {
-      names: latest.names,
-      latestRelease: new Map(latest.releases),
+      names: index.names,
       files: [publicFile(file)],
-      method: "index.golang.org over the activity window; a pseudo-version is not a release",
-      noRelease: "only pseudo-versions in the window",
+      method: "index.golang.org over the activity window; release dates from proxy.golang.org .info",
+      activity: (name, h, c) => goActivity(name, candidates.get(name), h, c),
     };
   },
 };
@@ -405,17 +411,108 @@ export function isPseudoVersion(v: string): boolean {
   return PSEUDO.test(v);
 }
 
-/** Every module in the crawled window, with its newest tagged version's index time. */
-export async function goLatest(path: string, asOf: Date): Promise<Latest> {
+export interface GoIndexCandidates {
+  names: string[];
+  /**
+   * [modulePath, candidateTags] for modules with at least one tagged (non-pseudo) version in the
+   * index window: highest SemVer tag, highest stable SemVer tag, and most recently cached tag
+   * (deduplicated). Modules absent here had only pseudo-versions in the window.
+   */
+  candidates: Array<[string, string[]]>;
+}
+
+function compareGoVersions(a: string, b: string): number {
+  const va = semver.valid(a);
+  const vb = semver.valid(b);
+  if (va && vb) return semver.compare(va, vb);
+  if (va) return 1;
+  if (vb) return -1;
+  return a.localeCompare(b);
+}
+
+/**
+ * Every module in the crawled window, with the tagged candidate versions whose `.info` `Time`
+ * settles whether the module actually released in the window. `index.golang.org`'s `Timestamp` is
+ * when the proxy first cached a version, not when it was tagged, so old tags fetched late appear
+ * in the crawl and must be checked against `proxy.golang.org`.
+ */
+export async function goIndexCandidates(path: string, asOf: Date): Promise<GoIndexCandidates> {
   const modules = new Set<string>();
-  const newest = new Map<string, string>();
+  const highest = new Map<string, string>();
+  const highestStable = new Map<string, string>();
+  const lastIndexed = new Map<string, { version: string; ts: number }>();
+  const cutoff = asOf.getTime();
   for await (const line of createInterface({ input: createReadStream(path), crlfDelay: Infinity })) {
     if (!line) continue;
     const e = JSON.parse(line) as { Path: string; Version: string; Timestamp: string };
     modules.add(e.Path);
     if (isPseudoVersion(e.Version)) continue;
-    const t = newestBefore([newest.get(e.Path), e.Timestamp], asOf);
-    if (t) newest.set(e.Path, t);
+    const ts = Date.parse(e.Timestamp);
+    if (!Number.isFinite(ts) || ts > cutoff) continue;
+    const curH = highest.get(e.Path);
+    if (!curH || compareGoVersions(e.Version, curH) > 0) highest.set(e.Path, e.Version);
+    if (semver.valid(e.Version) && !isSemverPrerelease(e.Version)) {
+      const curS = highestStable.get(e.Path);
+      if (!curS || compareGoVersions(e.Version, curS) > 0) highestStable.set(e.Path, e.Version);
+    }
+    const curL = lastIndexed.get(e.Path);
+    if (!curL || ts >= curL.ts) lastIndexed.set(e.Path, { version: e.Version, ts });
   }
-  return { names: [...modules], releases: [...newest] };
+  const candidates: Array<[string, string[]]> = [];
+  for (const [mod, h] of highest) {
+    const tags = [...new Set([h, highestStable.get(mod), lastIndexed.get(mod)?.version].filter((v): v is string => Boolean(v)))];
+    candidates.push([mod, tags]);
+  }
+  return { names: [...modules], candidates };
+}
+
+/**
+ * Verifies a Go module's activity against `proxy.golang.org`'s `.info` `Time` (the VCS commit
+ * timestamp), not `index.golang.org`'s first-cache time.
+ *
+ * Modules with no tagged versions in the crawled window are rejected offline (zero requests).
+ * Otherwise `@latest` is requested first (a cache hit for `fetch` when accepted); if that does
+ * not show a non-pseudo release in `[windowStart, asOf]` (for example `@latest` is 404, a
+ * pseudo-version, newer than `asOf`, or older than a newly cached tag), the module's tagged index
+ * candidates are checked via `@v/{v}.info`.
+ */
+export async function goActivity(
+  name: string,
+  candidateTags: readonly string[] | undefined,
+  http: HttpClient,
+  ctx: DrawContext,
+): Promise<Activity> {
+  if (!candidateTags || candidateTags.length === 0) {
+    return { latestRelease: null, reason: "only pseudo-versions in the window" };
+  }
+  const opts = { ecosystem: "go" as const, package: name, acceptStatuses: [410] };
+  const since = activityWindowStart(ctx.asOf).getTime();
+  let best: string | null = null;
+  let anyServed = false;
+  const checked = new Set<string>();
+  const record = (version: string, time: string | undefined) => {
+    checked.add(version);
+    if (isPseudoVersion(version)) return;
+    best = newestBefore([best, goInfoTime(time)], ctx.asOf);
+  };
+
+  const { data: latest, res: latestRes } = await http.getJson<GoInfo>(goLatestUrl(name), opts);
+  if (latestRes.status === 200 && latest) {
+    anyServed = true;
+    record(latest.Version, latest.Time);
+    if (best && Date.parse(best) >= since) return { latestRelease: best };
+  }
+
+  for (const v of candidateTags) {
+    if (checked.has(v)) continue;
+    const { data: info, res } = await http.getJson<GoInfo>(goInfoUrl(name, v), opts);
+    if (res.status === 200 && info) {
+      anyServed = true;
+      record(v, info.Time);
+      if (best && Date.parse(best) >= since) return { latestRelease: best };
+    }
+  }
+
+  if (!anyServed) return { latestRelease: null, missing: "not served by proxy.golang.org" };
+  return { latestRelease: best };
 }

@@ -14,8 +14,8 @@ import {
   earliest,
   impliedBy,
   noMechanism,
+  notExposed,
   observed,
-  policySince,
   selectKeptVersions,
   signal,
   type KeptVersion,
@@ -23,8 +23,9 @@ import {
   withdrawalIn,
 } from "../extract/signals.ts";
 import { withdrawalWindowStart } from "../extract/quarters.ts";
-import { fulcioSourceRef } from "../extract/fulcio.ts";
+import { fulcioClaims, fulcioSourceRef, namesSource, type SourceClaim } from "../extract/fulcio.ts";
 import { isPep440Prerelease } from "../extract/versions.ts";
+import { trustHistory, type TrustLevel } from "../extract/trust.ts";
 import type { PersonalData } from "../publish/redact.ts";
 
 /**
@@ -38,9 +39,6 @@ const RANKING_URL =
 export const RANKING_CACHE_KEY = "_ranking";
 
 export const SIMPLE_ACCEPT = "application/vnd.pypi.simple.v1+json";
-
-/** PyPI requires 2FA for every account from this date; see src/facts/ecosystems.ts. */
-export const PYPI_2FA_MANDATE = "2024-01-01T00:00:00Z";
 
 /** PEP 503: lowercase, and collapse runs of `-`, `_` and `.` to a single `-`. */
 export function normalizeName(name: string): string {
@@ -99,7 +97,10 @@ interface Raw {
   simpleRes: FetchResult;
   json: JsonApi | null;
   kept: KeptVersion<PypiVersion>[];
-  /** Provenance of one attested file per kept release, keyed by version. */
+  /**
+   * Provenance of one attested file per release, keyed by version: the kept releases, then every
+   * other attested release published by the snapshot (the trust history needs each one's certificate).
+   */
   provenance: Map<string, { data: Provenance | null; res: FetchResult }>;
 }
 
@@ -194,7 +195,10 @@ export class PypiAdapter extends GatheringAdapter<Raw> {
     // attested (publish vs SLSA predicate) and carries the certificate with the commit.
     // One attested file per release: publishing workflows attest every file the same way.
     const provenance: Raw["provenance"] = new Map();
-    for (const { record } of kept) {
+    const history = groupByVersion(candidate.name, simple).filter((r) => !r.yanked && r.publishedAt && Date.parse(r.publishedAt) <= ctx.asOf.getTime());
+    // Kept versions first, in the order they were always read, then the rest of the history.
+    for (const record of [...kept.map((k) => k.record), ...history]) {
+      if (provenance.has(record.version)) continue;
       const url = record.files.find((f) => f.provenance)?.provenance;
       if (url) provenance.set(record.version, await src.getJson<Provenance>(url, opts));
     }
@@ -206,6 +210,7 @@ export class PypiAdapter extends GatheringAdapter<Raw> {
     const kept = raw.kept;
 
     const latestRecord = kept.find((k) => k.isLatest)?.record ?? null;
+    const releases = groupByVersion(candidate.name, raw.simple);
     return {
       ecosystem: this.id,
       name: candidate.name,
@@ -223,17 +228,41 @@ export class PypiAdapter extends GatheringAdapter<Raw> {
         isLatest,
         quarterAnchor,
         signals: signalsFor(record, raw.simpleRes, raw.provenance.get(record.version) ?? null),
+        ...(record.files.some((f) => f.provenance) ? { claim: claimOf(raw.provenance.get(record.version)?.data ?? null) } : {}),
       })),
       withdrawals: [
         withdrawalIn(
           "yanked",
-          groupByVersion(candidate.name, raw.simple).map((r) => ({ version: r.version, publishedAt: r.publishedAt, withdrawn: Boolean(r.yanked) })),
+          releases.map((r) => ({ version: r.version, publishedAt: r.publishedAt, withdrawn: Boolean(r.yanked) })),
           withdrawalWindowStart(ctx.asOf),
           ctx.asOf,
         ),
       ],
+      trust: trustHistory(
+        releases
+          .filter((r) => !r.yanked || r.version === latestRecord?.version)
+          .map((r) => ({ version: r.version, publishedAt: r.publishedAt, prerelease: Boolean(r.prerelease), evidence: trustLevelOf(r, raw.provenance.get(r.version)?.data ?? null) })),
+        latestRecord?.version ?? null,
+        ctx.asOf,
+      ),
     };
   }
+}
+
+/** The first attestation's certificate claims; null when the provenance object or its certificate is unreadable. */
+function claimOf(p: Provenance | null): SourceClaim | null {
+  return fulcioClaims(p?.attestation_bundles?.[0]?.attestations?.[0]?.verification_material?.certificate);
+}
+
+/**
+ * A PEP 740 attestation is issued only through Trusted Publishing, so an attested release is at the
+ * trusted-publisher level when its certificate names repository and commit. One that names no source
+ * (Google Cloud publishers) is only "signed": the ladder's trusted-publisher level needs a source
+ * claim, as pnpm's needs provenance. An unreadable provenance object still proves a signature.
+ */
+export function trustLevelOf(r: PypiVersion, p: Provenance | null): TrustLevel {
+  if (!r.files.some((f) => f.provenance)) return "none";
+  return namesSource(claimOf(p)) ? "trusted_publisher_source" : "signed";
 }
 
 export function groupByVersion(project: string, simple: SimpleIndex): PypiVersion[] {
@@ -285,7 +314,8 @@ export function predicateTypes(p: Provenance | null): string[] {
 function signalsFor(v: PypiVersion, index: FetchResult, provenance: { data: Provenance | null; res: FetchResult } | null) {
   const prov = provenance?.data ?? null;
   const provRes = provenance?.res;
-  const mfa = policySince("mfa_enforced", v.publishedAt, PYPI_2FA_MANDATE, "PyPI requires 2FA for all accounts");
+  // The 2FA mandate is registry policy (policies table), not something a release shows.
+  const mfa = notExposed("mfa_enforced", "PyPI's 2FA mandate is registry policy (policies table); no response shows how an upload was authenticated");
   const registry = noMechanism("registry_integrity", "PyPI serves sha256 digests over TLS but signs nothing (PEP 458 not deployed)");
   if (v.files.length === 0) {
     const why = `${SOURCE}: no files matched this version`;

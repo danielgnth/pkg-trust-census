@@ -23,6 +23,7 @@ import {
 } from "../extract/signals.ts";
 import { quarterBoundaries, withdrawalWindowStart } from "../extract/quarters.ts";
 import { isSemverPrerelease } from "../extract/versions.ts";
+import { trustHistory } from "../extract/trust.ts";
 import type { PersonalData } from "../publish/redact.ts";
 
 const API = "https://crates.io/api/v1";
@@ -47,7 +48,8 @@ interface VersionsPage {
 
 interface Raw {
   versions: Array<{ v: CrateVersion; res: FetchResult }>;
-  crate: { default_version?: string; repository?: string | null } | null;
+  /** `trustpub_only`: the crate's Trusted Publishing Only mode, its current setting (source `cratesUpdate202601`). */
+  crate: { default_version?: string; repository?: string | null; trustpub_only?: boolean } | null;
   owners: Array<{ kind?: string }> | null;
 }
 
@@ -150,6 +152,15 @@ export class CratesAdapter extends GatheringAdapter<Raw> {
       maintainerCountSource: users ? "crates.io owners (users; teams excluded)" : "unavailable",
       repositoryUrl: cleanRepoUrl(raw.crate?.repository),
       fetchError: null,
+      tokenLockout: typeof raw.crate?.trustpub_only === "boolean" ? String(raw.crate.trustpub_only) as "true" | "false" : "unknown",
+      // Every version since before the first quarter is in the walk, and trusted publishing came
+      // later (2025-07), so the history is complete. crates.io's record is unsigned: the only levels
+      // are none and trusted publisher. Yanked versions are left out, as everywhere.
+      trust: trustHistory(
+        records.filter((r) => !r.yanked || r.version === latest?.version).map((r) => ({ version: r.version, publishedAt: r.publishedAt, prerelease: Boolean(r.prerelease), evidence: r.v.trustpub_data ? "trusted_publisher" : "none" })),
+        latest?.version ?? null,
+        ctx.asOf,
+      ),
       versions: kept.map(({ record, isLatest, quarterAnchor }) => {
         const tp = record.v.trustpub_data;
         return {
