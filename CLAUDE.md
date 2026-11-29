@@ -1,51 +1,27 @@
 # pkg-trust-census
 
-Census of trust-signal adoption across seven package registries, for a seminar paper. Bun + TypeScript,
-no build step. Read [docs/methodology.md](docs/methodology.md) before changing what is measured, and
-[docs/development.md](docs/development.md) for layout and workflow.
+Auditable empirical census of trust-signal adoption across seven package registries (**PyPI**, **npm**, **crates.io**, **RubyGems**, **Go**, **Maven Central**, **Packagist**) for a research paper. Built on Bun + TypeScript with flat checksummed files (no database).
+
+Read [docs/methodology.md](docs/methodology.md) before changing measurement rules, and [docs/development.md](docs/development.md) for layout and CLI stages.
 
 ```sh
-bun test              # must pass before any commit
 bun run typecheck
-bun run sources       # archive new sources (see below)
+bun test                                      # must pass before any commit
+bun run cli verify --snapshot 20261025-1832Z  # independent SHA-256 + AJV schema + trace verification
+bun run report --snapshot 20261025-1832Z      # Markdown summaries (outside verification scope)
 ```
 
-## Sources: every claim cites an archived, quoted source
+## Core Invariants
 
-- **Every source URL lives in [`src/sources/registry.ts`](src/sources/registry.ts) and nowhere else.** Facts,
-  reports, scripts and docs refer to sources by id. Never paste a source URL into `src/facts/`, a comment or
-  a doc; add it to the registry and cite the id. `test/sources.test.ts` fails on a duplicated source URL.
-- **A citation quotes the passage it rests on**: `cite("sourceId", "verbatim passage")`. Copy the passage
-  from the archived file under `sources/archive/`, never from memory or a search snippet. The test checks it
-  against the archive (whitespace, Markdown and case are ignored; the words are not).
-- **After adding a source, run `bun run sources`.** It archives the page with its access time and sha256 in
-  `sources/manifest.json` and regenerates `docs/sources.md`. Commit `sources/` with the change.
-- **Prefer primary sources**: the registry's own docs, blog or code, a PEP or RFC. For behaviour defined by
-  code, cite the file in the registry's or client's repository.
-- **If a source does not support a claim, change the claim**, or find a source that does. Do not weaken
-  the quote until it matches. If a source contradicts a fact, fix the fact and say so.
-- **When a page moves**, update its URL in the registry and re-archive; do not cite the redirect.
-- Registry API endpoints the adapters read data from are not sources and stay in the adapters.
-- Our own measurements (e.g. `scripts/probe-pq-tls.ts`) are sources too: a registry entry with a `command`,
-  whose output is archived.
-
-## Conventions
-
-- **Use a library before writing one.** HTTP goes through `src/http/client.ts` (ky for retries, p-queue for
-  per-host pacing), charts through Observable Plot (`src/report/charts.ts`), CSV through csv-stringify,
-  versions through `semver` / `@renovatebot/pep440`, repository URLs through `hosted-git-info`.
-- **Three-state signals.** `unknown` is never converted to `false`; an absent mechanism is `no_mechanism`,
-  not `0%`.
-- **Polite traffic.** Identify with the User-Agent, keep `HOST_POLICIES`, never work around rate limits or
-  bot challenges, read nothing behind a login. The one exception is deps.dev's BigQuery dataset
-  (`src/bigquery/`, a Google login): every query runs under `maximumBytesBilled`, is stored with its SQL and
-  deps.dev snapshot, and only aggregates are committed: deps.dev's own data is CC-BY 4.0 (credit deps.dev
-  wherever it is used), but package names and attestations it aggregates stay under the registries' terms.
-- **`extract` is offline.** Every request an adapter needs goes through `fetch`, so `extract` can replay it
-  from the cache.
-- **Nothing published names a person.** The repository and the cache releases are public. Fixtures, archived
-  sources and the published cache go through `src/publish/redact.ts`: each adapter lists the response fields
-  that name people in `PERSONAL_DATA` (a new adapter must), and email addresses are replaced everywhere.
-  `bun run cli publish` refuses to pack a cache whose redacted copy changes a signal or still names someone.
-- **Docs describe the current state**, not its history (git has that). When behaviour changes, update
-  `docs/methodology.md` and `docs/registries.md` in the same change.
+1. **Scraped signals only — zero survey tables.** Every `SignalPoint` must come from scraped registry responses (with optional whole-registry `deps.dev` BigQuery counts kept separate in `registry.md` when present, and mechanism GA cutoff dates in `RegistryPlugin.launches` used solely to filter scraped signals in `eligible.csv`). Do not add curated policy/literature tables, OSV advisory scrapers, or SBOM generators.
+2. **End-to-end field traceability (`FieldTrace`).** Every `observable` or `inferred` `SignalPoint` must carry non-empty `traces` naming `{ endpointId, cacheKey, httpStatus, sha256, field, value }`. Always read response fields through `ValidatedResponse.field(...)`, `.decoded(...)`, or `.statusTrace()` in `src/adapters/<eco>/signals.ts` so traces cannot drift from extracted values.
+3. **4-Layer boundaries (enforced transitively by `test/architecture.test.ts`):**
+   - `src/core/` is **100% ecosystem-agnostic** (zero registry-specific parsers, version predicates, or metadata tables).
+   - `src/adapters/<eco>/` contains `helpers.ts` (wire projectors, URL/version helpers), `endpoints.ts` (Zod schemas + `defineEndpoint`), `signals.ts` (pure signal rules), `sample.ts` (`rankTop` for the top layer and the `DrawSource` for the random layer), and `index.ts` (`RegistryPlugin` metadata + lifecycle). Adapters never transitively import `src/http/`, `src/pipeline/`, `ky`, `fetch`, or `node:fs`: the random draw reads lists, dumps, and metadata only through `DrawPort` (`src/core/draw.ts`), implemented in `src/pipeline/rank/draw-port.ts`.
+   - `extract`, `aggregate`, and `verify` (without `--depsdev`) are **100% offline** and deterministic given `data/snapshots/<id>.json`, `data/rankings/`, and `data/cache/<id>/`.
+   - `src/pipeline/<step>/` holds one folder per stage (`rank`, `fetch`, `extract`, `aggregate`, `verify`), each with an `index.ts` entry point and small single-purpose files; code two steps share lives in `src/pipeline/shared/` (paths, snapshot config, sample files, the `forEachSampledPackage` walk, and `writeOutputs` + `defineCsv` for every result file). Every CSV a step writes is declared in its own file under `<step>/outputs/`.
+   - `src/pipeline/verify/index.ts` transitively shares **zero** static modules with `src/adapters/` or `src/core/` (the `--depsdev` oracle lives in `src/pipeline/verify/depsdev-oracle.ts` and is passed in). So `src/pipeline/shared/` files the verifier uses import nothing from `src/core/` or `src/adapters/`.
+   - `src-unverified/` (report + charts) is strictly outside verification scope: it reads only finished files under `data/` and imports nothing from `src/` except `src/types.ts`; `src/` must never import from it.
+   - Pipeline stages and `src-unverified/` never name individual ecosystems: per-ecosystem facts live on the `RegistryPlugin` and reach presentation code through `aggregate.json` `ecosystems[]`.
+4. **Three-state signals.** Never collapse `"unknown"` into `"false"`, and never report `"no_mechanism"`, `"not_applicable"`, or `"not_exposed"` as `0%` adoption (`pct`, `lo`, `hi`, and `pctKnown` are `null`).
+5. **Polite traffic & seed determinism.** Declare host pacing next to the code that talks to the host (`RegistryPlugin.hosts`, covering endpoint, dump, and index hosts; `providers/*` `*_HOSTS`; e.g. `crates.io` at 1 req/s), build live clients with `hostPolicies()` (`src/pipeline/shared/hosts.ts`), identify with `USER_AGENT`, and preserve `xoroshiro128plus` (`src/core/draw.ts`) and `FARM_FINGERPRINT(seed:name)` (`src/providers/depsdev.ts`) so random-sample draws remain byte-identical for a given seed.
