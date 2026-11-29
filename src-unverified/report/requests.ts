@@ -1,24 +1,30 @@
-/**
- * The committed record of a snapshot's requests. The full manifest (every URL, sha256 and
- * status) grows to tens of megabytes at scale, so it is published with the cache release
- * instead of committed; this summary, with the manifest's own sha256, is what git keeps.
- */
+/** `requests.json`: what the snapshot's response cache holds, per host and HTTP status, with the manifest's SHA-256. */
 
-import { manifestPath } from "../http/cache.ts";
-import { sha256File } from "../http/client.ts";
-import type { CacheEntry } from "../types.ts";
+import { createHash } from "node:crypto";
+import { join } from "node:path";
+import type { CacheEntry } from "../../src/types.ts";
+import { dataRootDefault } from "../shared.ts";
+
+async function sha256File(path: string): Promise<string> {
+  const hash = createHash("sha256");
+  for await (const chunk of Bun.file(path).stream()) hash.update(chunk);
+  return hash.digest("hex");
+}
 
 export interface RequestSummary {
   snapshot_id: string;
+  /** `entries`: distinct cached requests (the newest record per URL); `bytes`: their bodies. */
   manifest: { sha256: string; entries: number; bytes: number };
   first_fetched: string | null;
   last_fetched: string | null;
-  /** Responses per host and HTTP status, as the manifest records them (the last record per URL). */
   hosts: Record<string, Record<string, number>>;
 }
 
-export async function requestSummary(snapshotId: string): Promise<RequestSummary | null> {
-  const path = manifestPath(snapshotId);
+export async function buildRequestSummary(
+  snapshotId: string,
+  dataRoot = dataRootDefault(),
+): Promise<RequestSummary | null> {
+  const path = join(dataRoot, "cache", snapshotId, "manifest.jsonl");
   const file = Bun.file(path);
   if (!(await file.exists())) return null;
   const lines = (await file.text()).split("\n").filter(Boolean);
@@ -28,7 +34,7 @@ export async function requestSummary(snapshotId: string): Promise<RequestSummary
       const e = JSON.parse(line) as CacheEntry;
       latest.set(e.url, e);
     } catch {
-      // A truncated last line from an interrupted run, as the cache itself skips it.
+      // Skip truncated final line if interrupted
     }
   }
   const hosts: RequestSummary["hosts"] = {};
@@ -44,9 +50,13 @@ export async function requestSummary(snapshotId: string): Promise<RequestSummary
   times.sort();
   return {
     snapshot_id: snapshotId,
-    manifest: { sha256: await sha256File(path), entries: latest.size, bytes },
+    manifest: {
+      sha256: await sha256File(path),
+      entries: latest.size,
+      bytes,
+    },
     first_fetched: times[0] ?? null,
     last_fetched: times.at(-1) ?? null,
-    hosts: Object.fromEntries(Object.entries(hosts).sort(([a], [b]) => a.localeCompare(b))),
+    hosts: Object.fromEntries(Object.entries(hosts).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))),
   };
 }
