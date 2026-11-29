@@ -1,63 +1,61 @@
-import type { Candidate, EcosystemId, ExtractedPackage, RankFrame } from "../types.ts";
-import type { HttpClient, Source } from "../http/client.ts";
-
 /**
- * Per-run context shared by `fetch` and `extract`.
- *
- * `asOf` is the snapshot's start time, never "now": quarter anchors and the versions they
- * select must come out identical whether `extract` runs a minute or a month after `fetch`,
- * or `extract` would ask the cache for responses that were never fetched.
+ * Layer 3 Microkernel contract: every registry plug-in implements `RegistryPlugin`.
+ * Plug-ins own their own display metadata, signal availability, launch cutoffs,
+ * trust-history scope, host pacing, deps.dev mapping, helper parsers, endpoint schemas,
+ * and signal extraction rules.
+ * They never touch HTTP clients, rate limiters, or cache files directly; all external
+ * reads go through `EndpointPort`.
  */
-export interface RunContext {
+
+import type { DrawSource } from "../core/draw.ts";
+import type { EndpointPort } from "../core/endpoint.ts";
+import type {
+  Candidate,
+  DepsdevMapping,
+  EcosystemId,
+  ExtractedPackage,
+  HostPolicy,
+  LaunchMechanism,
+  RankFrame,
+  ReleaseSignalId,
+  SignalMeta,
+  TrustHistoryMeta,
+} from "../types.ts";
+
+export interface CollectContext {
   asOf: Date;
 }
 
-/**
- * One implementation per ecosystem. Seven adapters, one contract.
- *
- * `rank` and `fetch` are the only network-touching methods, and `fetch` writes nothing but
- * cache entries. `extract` is pure: it reads only from the cache, so refining a parser
- * never re-hits a registry.
- */
-export interface EcosystemAdapter {
-  readonly id: EcosystemId;
-
-  /** Downloads where the registry publishes them; dependents for Go and Maven. */
-  readonly rankFrame: RankFrame;
-
-  /** Top `n` packages, already ordered and rank-numbered from 1. */
-  rank(n: number, http: HttpClient): Promise<Candidate[]>;
-
-  /**
-   * Fetches everything `extract` will need for this package into the cache.
-   * Cached URLs are skipped by the client, so this is safe to re-run.
-   */
-  fetch(candidate: Candidate, http: Source, ctx: RunContext): Promise<void>;
-
-  /** Parses the cached responses into versions and signals. Never touches the network. */
-  extract(candidate: Candidate, cache: Source, ctx: RunContext): Promise<ExtractedPackage>;
+export interface PluginLaunch {
+  readonly mechanism: LaunchMechanism;
+  readonly date: string | null;
+  readonly note?: string;
 }
 
-/**
- * Base for adapters whose `fetch` and `extract` walk the same requests.
- *
- * `gather` is written once and run twice — against the network to warm the cache, then
- * against the cache to parse — so the two stages cannot drift apart. That matters most
- * for Go and Maven, where which releases get probed depends on dates read mid-walk.
- */
-export abstract class GatheringAdapter<Raw> implements EcosystemAdapter {
-  abstract readonly id: EcosystemId;
-  abstract readonly rankFrame: RankFrame;
-  abstract rank(n: number, http: HttpClient): Promise<Candidate[]>;
 
-  protected abstract gather(candidate: Candidate, src: Source, ctx: RunContext): Promise<Raw>;
-  protected abstract build(candidate: Candidate, raw: Raw, ctx: RunContext): ExtractedPackage;
+export interface RegistryPlugin<Bundle = unknown> {
+  readonly id: EcosystemId;
+  readonly label: string;
+  readonly rankFrame: Exclude<RankFrame, "random">;
+  readonly hasUpload: boolean;
+  readonly hasSigning: boolean;
+  readonly signalMeta: Readonly<Record<ReleaseSignalId, SignalMeta>>;
+  readonly trustHistory: TrustHistoryMeta;
+  readonly launches: readonly PluginLaunch[];
+  /** Polite per-host pacing for every host this plug-in reads (endpoints, dumps, indexes). */
+  readonly hosts: Readonly<Record<string, HostPolicy>>;
+  /** deps.dev coverage of this ecosystem (`registry` stage, `verify --depsdev`), if any. */
+  readonly depsdev?: DepsdevMapping;
 
-  async fetch(candidate: Candidate, http: Source, ctx: RunContext): Promise<void> {
-    await this.gather(candidate, http, ctx);
-  }
+  /** Ranks the top `n` packages of the ecosystem via `EndpointPort` (`<eco>/sample.ts`). */
+  rankTop(n: number, port: EndpointPort): Promise<Candidate[]>;
 
-  async extract(candidate: Candidate, cache: Source, ctx: RunContext): Promise<ExtractedPackage> {
-    return this.build(candidate, await this.gather(candidate, cache, ctx), ctx);
-  }
+  /** The random layer's name list and activity check, read via `DrawPort` (`<eco>/sample.ts`). */
+  readonly draw: DrawSource;
+
+  /** Collects all schema-validated endpoint responses needed for `candidate`. */
+  collect(candidate: Candidate, port: EndpointPort, ctx: CollectContext): Promise<Bundle>;
+
+  /** Pure, synchronous extraction of kept versions and traced `SignalPoint`s from `bundle`. */
+  extract(candidate: Candidate, bundle: Bundle, ctx: CollectContext): ExtractedPackage;
 }
