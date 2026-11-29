@@ -1,12 +1,12 @@
 {
   "snapshot_id": "20261025-1832Z",
   "manifest": {
-    "sha256": "b65f7ebf895d0ee9647d888905a6d0f0d8d5d8d83b81912eee6cb73f06bf54df",
-    "entries": 131731,
-    "bytes": 2188113557
+    "sha256": "e70a3fb19c3511c5117b99d264894a7a537d76f9adb0b7a5d71a67e1b292ff44",
+    "entries": 131736,
+    "bytes": 2188115459
   },
   "first_fetched": "2026-10-25T18:32:17.226Z",
-  "last_fetched": "2026-11-26T10:29:11.413Z",
+  "last_fetched": "2026-11-29T10:31:35.984Z",
   "hosts": {
     "api.npmjs.org": {
       "200": 4050,
@@ -49,7 +49,7 @@
       "404": 826
     },
     "sum.golang.org": {
-      "200": 4858
+      "200": 4863
     }
   }
 }

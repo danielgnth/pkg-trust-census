@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="328" viewBox="0 0 1040 328" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" color="#0b0b0b">
+<rect width="1040" height="328" fill="#fcfcfb"/>
+<text x="16" y="24" font-size="15" font-weight="600" fill="#0b0b0b">Trust-mechanism adoption over time (top packages)</text>
+<text x="16" y="42" font-size="11" fill="#52514e">Quarterly anchor releases through Latest · snapshot 20261025-1832Z</text>
+<line x1="16" y1="63" x2="32" y2="63" stroke="#2a78d6" stroke-width="2" stroke-linecap="round"/><text x="38" y="67" font-size="11" fill="#52514e">PyPI</text>
+<line x1="79" y1="63" x2="95" y2="63" stroke="#eb6834" stroke-width="2" stroke-linecap="round"/><text x="101" y="67" font-size="11" fill="#52514e">npm</text>
+<line x1="136" y1="63" x2="152" y2="63" stroke="#1baf7a" stroke-width="2" stroke-linecap="round"/><text x="158" y="67" font-size="11" fill="#52514e">crates.io</text>
+<line x1="230" y1="63" x2="246" y2="63" stroke="#eda100" stroke-width="2" stroke-linecap="round"/><text x="252" y="67" font-size="11" fill="#52514e">RubyGems</text>
+<line x1="318" y1="63" x2="334" y2="63" stroke="#e87ba4" stroke-width="2" stroke-linecap="round"/><text x="340" y="67" font-size="11" fill="#52514e">Go</text>
+<line x1="369" y1="63" x2="385" y2="63" stroke="#008300" stroke-width="2" stroke-linecap="round"/><text x="391" y="67" font-size="11" fill="#52514e">Maven Central</text>
+<line x1="488" y1="63" x2="504" y2="63" stroke="#4a3aa7" stroke-width="2" stroke-linecap="round"/><text x="510" y="67" font-size="11" fill="#52514e">Packagist</text>
+<g transform="translate(0,80)"><svg style="color:#0b0b0b;background:transparent;font-family:system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" viewBox="0 0 340 240" height="240" width="340" text-anchor="middle" font-size="10" font-family="system-ui, sans-serif" fill="currentColor" class="plot-d6a7b5"><style>:where(.plot-d6a7b5) {
+  --plot-background: white;
+  display: block;
+  height: auto;
+  height: intrinsic;
+  max-width: 100%;
+}
+:where(.plot-d6a7b5 text),
+:where(.plot-d6a7b5 tspan) {
+  white-space: pre;
+}</style><g stroke-opacity="0.1" stroke="#e6e5e1" aria-hidden="true" aria-label="y-grid"><line y2="212" y1="212" x2="320" x1="44" /><line y2="166" y1="166" x2="320" x1="44" /><line y2="120" y1="120" x2="320" x1="44" /><line y2="74" y1="74" x2="320" x1="44" /><line y2="28" y1="28" x2="320" x1="44" /></g><g transform="translate(-9,0)" font-variant="tabular-nums" font-size="10" text-anchor="end" fill="#8a8984" aria-label="y-axis tick label"><text transform="translate(44,212)" y="0.32em">0%</text><text transform="translate(44,166)" y="0.32em">25%</text><text transform="translate(44,120)" y="0.32em">50%</text><text transform="translate(44,74)" y="0.32em">75%</text><text transform="translate(44,28)" y="0.32em">100%</text></g><g transform="translate(0,9)" font-size="10" fill="#8a8984" aria-label="x-axis tick label"><text transform="translate(45,212)" y="0.71em">2024Q1</text><text transform="translate(170,212)" y="0.71em">2025Q2</text><text transform="translate(320,212)" y="0.71em">Latest</text></g><g transform="translate(0,-14)" font-weight="600" font-size="12" text-anchor="start" fill="#0b0b0b" aria-label="text"><text transform="translate(44,28)" y="0.71em">Trusted publishing</text></g><g stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-label="line"><path d="M45,212L70,212L95,212L120,189.097L145,177.044L170,168.773L195,162.579L220,152.437L245,143.517L270,136.609L295,133.623L320,130.304" stroke="#2a78d6" /><path d="M45,212L70,212L95,212L120,212L145,212L170,212L195,204.257L220,182.501L245,168.858L270,158.64L295,152.384L320,149.44" stroke="#eb6834" /><path d="M45,212L70,212L95,212L120,212L145,212L170,212L195,206.817L220,204.625L245,198.384L270,188.816L295,185.504L320,182.928" stroke="#1baf7a" /><path d="M45,210.528L70,208.32L95,207.584L120,195.808L145,194.336L170,188.816L195,187.344L220,182.928L245,180.352L270,179.248L295,171.888L320,170.784" stroke="#eda100" /></g></svg></g>
+<g transform="translate(350,80)"><svg style="color:#0b0b0b;background:transparent;font-family:system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" viewBox="0 0 340 240" height="240" width="340" text-anchor="middle" font-size="10" font-family="system-ui, sans-serif" fill="currentColor" class="plot-d6a7b5"><style>:where(.plot-d6a7b5) {
+  --plot-background: white;
+  display: block;
+  height: auto;
+  height: intrinsic;
+  max-width: 100%;
+}
+:where(.plot-d6a7b5 text),
+:where(.plot-d6a7b5 tspan) {
+  white-space: pre;
+}</style><g stroke-opacity="0.1" stroke="#e6e5e1" aria-hidden="true" aria-label="y-grid"><line y2="212" y1="212" x2="320" x1="44" /><line y2="166" y1="166" x2="320" x1="44" /><line y2="120" y1="120" x2="320" x1="44" /><line y2="74" y1="74" x2="320" x1="44" /><line y2="28" y1="28" x2="320" x1="44" /></g><g transform="translate(-9,0)" font-variant="tabular-nums" font-size="10" text-anchor="end" fill="#8a8984" aria-label="y-axis tick label"><text transform="translate(44,212)" y="0.32em">0%</text><text transform="translate(44,166)" y="0.32em">25%</text><text transform="translate(44,120)" y="0.32em">50%</text><text transform="translate(44,74)" y="0.32em">75%</text><text transform="translate(44,28)" y="0.32em">100%</text></g><g transform="translate(0,9)" font-size="10" fill="#8a8984" aria-label="x-axis tick label"><text transform="translate(45,212)" y="0.71em">2024Q1</text><text transform="translate(170,212)" y="0.71em">2025Q2</text><text transform="translate(320,212)" y="0.71em">Latest</text></g><g transform="translate(0,-14)" font-weight="600" font-size="12" text-anchor="start" fill="#0b0b0b" aria-label="text"><text transform="translate(44,28)" y="0.71em">Signed</text></g><g stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-label="line"><path d="M45,212L70,212L95,212L120,189.097L145,177.044L170,168.773L195,162.579L220,152.437L245,143.517L270,136.609L295,133.623L320,130.304" stroke="#2a78d6" /><path d="M45,203.478L70,201.992L95,199.429L120,196.293L145,195.644L170,193.526L195,188.401L220,182.87L245,173.651L270,158.64L295,152.384L320,149.44" stroke="#eb6834" /><path d="M45,212L70,212L95,212L120,206.48L145,205.008L170,199.12L195,193.232L220,190.288L245,189.184L270,188.448L295,182.56L320,183.296" stroke="#eda100" /><path d="M45,36.464L70,36.464L95,36.464L120,36.464L145,36.464L170,36.096L195,35.728L220,35.728L245,34.992L270,34.992L295,34.992L320,34.992" stroke="#008300" /></g></svg></g>
+<g transform="translate(700,80)"><svg style="color:#0b0b0b;background:transparent;font-family:system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" viewBox="0 0 340 240" height="240" width="340" text-anchor="middle" font-size="10" font-family="system-ui, sans-serif" fill="currentColor" class="plot-d6a7b5"><style>:where(.plot-d6a7b5) {
+  --plot-background: white;
+  display: block;
+  height: auto;
+  height: intrinsic;
+  max-width: 100%;
+}
+:where(.plot-d6a7b5 text),
+:where(.plot-d6a7b5 tspan) {
+  white-space: pre;
+}</style><g stroke-opacity="0.1" stroke="#e6e5e1" aria-hidden="true" aria-label="y-grid"><line y2="212" y1="212" x2="320" x1="44" /><line y2="166" y1="166" x2="320" x1="44" /><line y2="120" y1="120" x2="320" x1="44" /><line y2="74" y1="74" x2="320" x1="44" /><line y2="28" y1="28" x2="320" x1="44" /></g><g transform="translate(-9,0)" font-variant="tabular-nums" font-size="10" text-anchor="end" fill="#8a8984" aria-label="y-axis tick label"><text transform="translate(44,212)" y="0.32em">0%</text><text transform="translate(44,166)" y="0.32em">25%</text><text transform="translate(44,120)" y="0.32em">50%</text><text transform="translate(44,74)" y="0.32em">75%</text><text transform="translate(44,28)" y="0.32em">100%</text></g><g transform="translate(0,9)" font-size="10" fill="#8a8984" aria-label="x-axis tick label"><text transform="translate(45,212)" y="0.71em">2024Q1</text><text transform="translate(170,212)" y="0.71em">2025Q2</text><text transform="translate(320,212)" y="0.71em">Latest</text></g><g transform="translate(0,-14)" font-weight="600" font-size="12" text-anchor="start" fill="#0b0b0b" aria-label="text"><text transform="translate(44,28)" y="0.71em">Source named</text></g><g stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" aria-label="line"><path d="M45,212L70,212L95,212L120,189.097L145,177.044L170,168.773L195,162.579L220,153.575L245,147.28L270,142.953L295,139.968L320,136.56" stroke="#2a78d6" /><path d="M45,203.478L70,201.992L95,199.429L120,196.293L145,195.644L170,193.526L195,188.401L220,182.87L245,173.651L270,158.64L295,152.384L320,149.44" stroke="#eb6834" /><path d="M45,212L70,212L95,212L120,206.48L145,205.008L170,199.12L195,193.232L220,190.288L245,189.184L270,188.448L295,182.56L320,183.296" stroke="#eda100" /><path d="M45,212L70,212L95,212L120,212L145,211.632L170,211.632L195,211.632L220,211.632L245,211.632L270,211.632L295,211.264L320,211.264" stroke="#008300" /></g></svg></g>
+</svg>
