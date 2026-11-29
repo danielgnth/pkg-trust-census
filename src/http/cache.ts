@@ -3,9 +3,9 @@
  *
  * A snapshot reads only its own responses (`data/cache/{snapshot}/`), so a new snapshot fetches
  * the registries afresh rather than reusing an older one's answers. Payloads and the manifest are
- * git-ignored (npm packuments alone run to hundreds of MB per snapshot); both are published with
- * the snapshot's cache release (src/publish/), and the report commits a summary of the manifest
- * with its sha256 (`requests.json`), so integrity can be checked against the release.
+ * git-ignored (npm packuments alone run to hundreds of MB per snapshot); `report` writes a
+ * summary of the manifest with its sha256 (`requests.json`), and `verify` checks every referenced
+ * payload against `manifest.jsonl`.
  */
 
 import { createHash } from "node:crypto";
@@ -63,12 +63,13 @@ class ManifestWriter {
   constructor(readonly path: string) {}
 
   append(entry: CacheEntry): Promise<void> {
-    this.#tail = this.#tail.then(async () => {
-      const path = this.path;
-      await mkdir(dirname(path), { recursive: true });
-      await appendFile(path, JSON.stringify(entry) + "\n", "utf8");
+    const write = this.#tail.then(async () => {
+      await mkdir(dirname(this.path), { recursive: true });
+      await appendFile(this.path, JSON.stringify(entry) + "\n", "utf8");
     });
-    return this.#tail;
+    // The caller sees its own failure; later appends still run instead of inheriting it.
+    this.#tail = write.catch(() => {});
+    return write;
   }
 
   flush(): Promise<void> {
@@ -80,7 +81,8 @@ export class ResponseCache {
   #manifest: ManifestWriter;
   /** In-memory index of the manifest, keyed by URL. */
   #index = new Map<string, CacheEntry>();
-  #loaded = false;
+  /** Shared by concurrent first callers, so none of them reads a half-loaded index. */
+  #loading: Promise<void> | null = null;
   readonly dir: string;
   /** A published cache records payload paths relative to its folder, so it can be unpacked anywhere. */
   #relative = false;
@@ -103,20 +105,16 @@ export class ResponseCache {
     return cache;
   }
 
-  /** The newest record of every URL, in manifest order. */
-  async entries(): Promise<CacheEntry[]> {
-    await this.load();
-    return [...this.#index.values()];
-  }
-
   /** Where a record's payload lies on disk. */
   payloadPath(entry: CacheEntry): string {
     return this.#relative ? join(this.dir, entry.path) : entry.path;
   }
 
-  async load(): Promise<void> {
-    if (this.#loaded) return;
-    this.#loaded = true;
+  load(): Promise<void> {
+    return (this.#loading ??= this.#readManifest());
+  }
+
+  async #readManifest(): Promise<void> {
     const f = Bun.file(join(this.dir, "manifest.jsonl"));
     if (!(await f.exists())) return;
     for (const line of (await f.text()).split("\n")) {
@@ -164,10 +162,6 @@ export class ResponseCache {
     package: string;
     /** The body of a POST, kept so the request can be replayed from the manifest. */
     requestBody?: string | undefined;
-    /** When the response was fetched, if not now: a redacted copy keeps the original's time. */
-    fetchedAt?: string | undefined;
-    /** sha256 of the response as fetched, when this body is a redacted copy of it. */
-    originalSha256?: string | undefined;
   }): Promise<CacheEntry> {
     const path = join(this.dir, args.ecosystem, slug(args.package), `${sha256(args.url).slice(0, 32)}.json.gz`);
     await mkdir(dirname(path), { recursive: true });
@@ -178,12 +172,11 @@ export class ResponseCache {
       sha256: sha256(args.body),
       bytes: Buffer.byteLength(args.body, "utf8"),
       httpStatus: args.httpStatus,
-      fetchedAt: args.fetchedAt ?? new Date().toISOString(),
+      fetchedAt: new Date().toISOString(),
       ecosystem: args.ecosystem,
       package: args.package,
       path: this.#relative ? relative(this.dir, path) : path,
       ...(args.requestBody !== undefined ? { requestBody: args.requestBody } : {}),
-      ...(args.originalSha256 !== undefined ? { originalSha256: args.originalSha256 } : {}),
     };
     this.#index.set(entry.url, entry);
     await this.#manifest.append(entry);

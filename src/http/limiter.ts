@@ -11,17 +11,13 @@
  * Waiting is bounded. Once a host has answered 429 for longer than the patience allows, its requests
  * fail with a `RateLimitedError` without being sent until the current block ends, so a stage records
  * them and moves on rather than probing a host that asked to be left alone. Maven Central warns that
- * retrying harder lengthens its blocks (source `mavenConsumptionLimits`).
+ * retrying harder lengthens its blocks (central.sonatype.org, "429 error" FAQ).
  */
 
 import PQueue from "p-queue";
+import type { HostPolicy } from "../types.ts";
 
-export interface HostPolicy {
-  /** Requests per second. */
-  rps: number;
-  /** Max in-flight requests to this host. */
-  concurrency: number;
-}
+export type { HostPolicy };
 
 export interface RateLimitOptions {
   /** How long a host may keep answering 429 before its requests fail instead of waiting (ms). */
@@ -140,14 +136,22 @@ export class HostLimiter {
     this.#limitedSince ??= now;
     const wait = after ?? Math.min(this.opts.firstBlockMs * 2 ** (this.#blocks - 1), this.opts.maxBlockMs);
     this.#blockedUntil = Math.max(this.#blockedUntil, now + wait);
-    if (sameBlock) return;
+    // A 429 in flight with a longer Retry-After can push an existing block past the patience.
+    const outOfPatience = this.#blockedUntil - this.#limitedSince > this.opts.patienceMs;
+    if (sameBlock) {
+      if (outOfPatience && !this.givenUp) {
+        this.#gaveUpUntil = this.#blockedUntil;
+        this.onEvent?.(`${this.host}: ${this.error().message}`);
+      }
+      return;
+    }
 
     this.#okSinceSlowed = 0;
     const slowest = 1000 / this.opts.maxSpacingMs;
     this.#ceiling = Math.max(Math.min(this.#ceiling, this.rate * 0.8), slowest);
     this.#spacing = Math.min(Math.max(this.#spacing * 2, this.#interval * 2, 1000 / this.#ceiling), this.opts.maxSpacingMs);
     this.#queue.concurrency = 1;
-    if (this.#blockedUntil - this.#limitedSince > this.opts.patienceMs) {
+    if (outOfPatience) {
       this.#gaveUpUntil = this.#blockedUntil;
       this.onEvent?.(`${this.host}: ${this.error().message}`);
     } else {
