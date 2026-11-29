@@ -5,5 +5,13 @@
   "seed": "20261025-1832Z",
   "topN": 500,
   "randomN": 1000,
-  "ecosystems": ["pypi", "npm", "crates", "rubygems", "go", "maven", "packagist"]
+  "ecosystems": [
+    "pypi",
+    "npm",
+    "crates",
+    "rubygems",
+    "go",
+    "maven",
+    "packagist"
+  ]
 }
