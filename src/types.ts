@@ -1,7 +1,8 @@
-/** Core domain types. Kept dependency-free so both pipeline stages and tests can import them. */
-
-import type { TrustHistory } from "./extract/trust.ts";
-import type { SourceClaim } from "./extract/fulcio.ts";
+/**
+ * Core domain types for the 7-registry trust-signal census.
+ * Dependency-free so every layer, test, standalone verifier, and the presentation code
+ * in `src-unverified/` can import them.
+ */
 
 export const ECOSYSTEMS = [
   "pypi",
@@ -14,110 +15,150 @@ export const ECOSYSTEMS = [
 ] as const;
 export type EcosystemId = (typeof ECOSYSTEMS)[number];
 
-/**
- * The seven trust dimensions. Two booleans could not represent an ecosystem like Maven
- * (mandatory GPG, ~100%) or Go (mandatory transparency log, ~100%) without scoring them
- * a misleading zero — see docs/registries.md, "Cross-registry findings".
- *
- * Seven rather than the original five because an availability audit found equivalent mechanisms landing in different columns: a registry vouching for a
- * hash is not the publisher signing it, and an SLSA statement is not the same evidence as
- * a commit recorded by the registry. Each pair is now its own signal.
- */
-export const SIGNALS = [
-  /**
-   * Trusted publishing: published through the registry's OIDC trusted publisher, `false` for an
-   * account credential. The publishing-credential view is this field read the other way round.
-   */
-  "identity_publish",
-  /** Signed by (or for) the publisher: GPG, or Sigstore from the publisher's CI. */
-  "artifact_signature",
-  /** The registry itself vouches for the artifact's hash (npm registry signatures, Go sumdb). */
-  "registry_integrity",
-  /** An SLSA provenance statement: artifact → source commit → builder, signed by the builder. */
-  "build_provenance",
-  /** Tied to a source commit by a party other than the uploader's machine (CI cert, registry). */
-  "source_link",
-  /** Inclusion in a public append-only log (Go sumdb, Sigstore Rekor). */
-  "transparency_log",
-  /** MFA required for the publishing account. */
-  "mfa_enforced",
-] as const;
-export type SignalId = (typeof SIGNALS)[number];
-
-/**
- * Signals derived at aggregate time from the stored ones (src/stages/derived.ts), never stored:
- * one per mechanism, so a Sigstore bundle is counted once whatever its predicate, and Maven's PGP
- * signature apart from its optional Sigstore bundle.
- */
-export const DERIVED_SIGNALS = [
-  /** Any Sigstore attestation, whatever its predicate type (SLSA provenance, PyPI publish, a bare signature). */
-  "sigstore_attestation",
-  /** A PGP signature uploaded with the release (Maven Central). */
-  "pgp_signature",
-] as const;
-export type DerivedSignalId = (typeof DERIVED_SIGNALS)[number];
-
-/**
- * The signed-claim ladder (none < signed < source named; src/stages/derived.ts `claimLevel`) as two
- * report signals, so it can be shown like any other: `signed_claim` is "signed or source named",
- * `source_named` the top level alone. Derived at aggregate time from the stored signals and the
- * stored claim columns; never stored.
- */
-export const CLAIM_SIGNALS = ["signed_claim", "source_named"] as const;
-export type ClaimSignalId = (typeof CLAIM_SIGNALS)[number];
-
-/** Any signal the aggregate reports: stored or derived. */
-export type ReportSignalId = SignalId | DerivedSignalId | ClaimSignalId;
-
-/**
- * The census dimensions reported as cross-ecosystem adoption: the matrix, the quarterly series and
- * their charts (docs/methodology.md, Census dimensions): trusted publishing, and the signed claim's
- * two upper levels. The stored signals stay in `signals.csv` with their evidence; registry integrity
- * is reported under entry point (F) of the threat coverage matrix, MFA as registry policy.
- */
-export const MATRIX_SIGNALS = ["identity_publish", "signed_claim", "source_named"] as const satisfies readonly ReportSignalId[];
-export type MatrixSignalId = (typeof MATRIX_SIGNALS)[number];
-
-/**
- * Three-state per the design decision: `unknown` must stay distinguishable from `false`,
- * so that "nobody adopted it" and "the registry will not tell us" never collapse together.
- */
-export type SignalValue = "true" | "false" | "unknown";
-
-/**
- * Whether an ecosystem exposes a signal at all. Recorded once per (ecosystem, signal) in
- * `signal_availability`, and it is what lets the adoption matrix render "n/a — not auditable"
- * as a visibly different cell from "0%".
- */
-export type Availability =
-  /** Registry reports it per package; a `false` here is a real negative. */
-  | "observable"
-  /** Derivable only indirectly, e.g. PyPI attestations imply trusted publishing. */
-  | "inferred"
-  /** The mechanism exists but the public API does not reveal adoption (RubyGems TP). */
-  | "not_exposed"
-  /** No such mechanism exists in this ecosystem (crates.io attestations, Packagist signing). */
-  | "no_mechanism";
-
-/**
- * The samples a snapshot can hold (docs/methodology.md, Sample). `top` answers what the most-used
- * packages do, `random` what a typical active package does. A package drawn into both is
- * measured once and counted in each.
- */
 export const SAMPLE_LAYERS = ["top", "random"] as const;
 export type SampleLayer = (typeof SAMPLE_LAYERS)[number];
 
-/**
- * How a package entered its sample. Go and Maven publish no download counts anywhere, so their
- * top layer is ranked by dependents; `random` is the seeded draw, whose rank is the draw order.
- */
 export const RANK_FRAMES = ["downloads", "dependents", "random"] as const;
 export type RankFrame = (typeof RANK_FRAMES)[number];
 
-/** A package selected for the sample, before any signal fetching. */
+/** Per-release signals evaluated on each kept version (latest + quarterly anchors). */
+export const RELEASE_SIGNALS = [
+  "trusted_publishing",
+  "signed",
+  "source_named",
+  "registry_integrity",
+  "rubygems_mfa_required",
+] as const;
+export type ReleaseSignalId = (typeof RELEASE_SIGNALS)[number];
+
+/** Per-package signals evaluated once per sampled package at the snapshot instant. */
+export const PACKAGE_SIGNALS = [
+  "token_lockout",
+  "trust_downgrade",
+  "inactive_36m",
+] as const;
+export type PackageSignalId = (typeof PACKAGE_SIGNALS)[number];
+
+/** Cross-ecosystem census signals shown in the main adoption matrix & quarterly series. */
+export const MATRIX_SIGNALS = [
+  "trusted_publishing",
+  "signed",
+  "source_named",
+] as const satisfies readonly ReleaseSignalId[];
+export type MatrixSignalId = (typeof MATRIX_SIGNALS)[number];
+
+export const ALL_SIGNALS = [...RELEASE_SIGNALS, ...PACKAGE_SIGNALS] as const;
+export type SignalId = (typeof ALL_SIGNALS)[number];
+
+/** Three-state signal value: `unknown` is never collapsed into `false`. */
+export type SignalValue = "true" | "false" | "unknown";
+
+/**
+ * Whether and how an ecosystem exposes a signal:
+ * - `observable`: registry exposes presence and absence directly (`false` is a true negative).
+ * - `inferred`: positive evidence proves `true`, but absence leaves `unknown` (share is a `>=` lower bound).
+ * - `not_exposed`: mechanism exists in the registry, but no public API exposes per-package/per-release state (`value` is `"unknown"`).
+ * - `no_mechanism`: registry has no such mechanism (`value` is `"false"`).
+ * - `not_applicable`: concept does not apply to this ecosystem's publishing model (e.g. VCS-tag registries for upload auth).
+ */
+export type Availability =
+  | "observable"
+  | "inferred"
+  | "not_exposed"
+  | "no_mechanism"
+  | "not_applicable";
+
+/** Signed-claim ladder rungs for ecosystems with artifact signing. */
+export const CLAIM_LEVELS = ["none", "signed", "source_named", "unknown"] as const;
+export type ClaimLevel = (typeof CLAIM_LEVELS)[number];
+
+/** Combined trust-evidence ladder for `trust_downgrade` (generalising pnpm `no-downgrade`). */
+export const TRUST_LEVELS = [
+  "none",
+  "signed",
+  "source_named",
+  "trusted_publisher",
+  "trusted_publisher_source",
+  "staged_publish",
+] as const;
+export type TrustLevel = (typeof TRUST_LEVELS)[number];
+
+/** Decoded source claim from a Sigstore Fulcio X.509 certificate or npm SLSA provenance statement. */
+export interface SourceClaim {
+  repository: string | null;
+  commit: string | null;
+  workflow: string | null;
+}
+
+/**
+ * Where-provenance: one field coordinate inside one schema-validated cached HTTP response.
+ */
+export interface FieldTrace {
+  /** Canonical endpoint ID in `endpoints.schema.json` (e.g. `"npm.packument"`). */
+  endpointId: string;
+  /** Exact cache lookup key in `manifest.jsonl` (`"https://..."` or `"HEAD https://..."`). */
+  cacheKey: string;
+  /** HTTP status code recorded in `manifest.jsonl` (e.g. 200, 404, 410). */
+  httpStatus: number;
+  /** SHA-256 hex digest of the uncompressed response body. */
+  sha256: string;
+  /** Deterministic path in the validated payload (e.g. `versions["5.6.1"]._npmUser.trustedPublisher` or `$httpStatus`). */
+  field: string;
+  /** Observed value at `field` (`null` when absent). */
+  value: unknown;
+}
+
+/** Structured sub-facts attached to specific signals so downstream stages never parse free-text strings. */
+export interface SignalDetails {
+  claimLevel?: ClaimLevel;
+  hasSignedBundle?: boolean;
+  claimRead?: boolean | null;
+  repository?: string | null;
+  commit?: string | null;
+  workflow?: string | null;
+  historyScope?: "all_releases" | "stored_releases";
+  latestLevel?: TrustLevel;
+  priorLevel?: TrustLevel;
+  priorVersion?: string | null;
+  attestedFiles?: number;
+  totalFiles?: number;
+}
+
+/**
+ * Complete self-contained signal observation carrying Where-, Why-, and How-provenance.
+ */
+export interface SignalPoint {
+  ecosystem: EcosystemId;
+  package: string;
+  version: string | null;
+  scope: "release" | "package";
+  isLatest: boolean;
+  quarterAnchors: string[];
+  publishedAt: string | null;
+  signal: SignalId;
+  value: SignalValue;
+  availability: Availability;
+  mandatory?: boolean;
+  /** Deterministic rule identifier (`<ecosystem>.<signal>`). */
+  ruleId: string;
+  details?: SignalDetails;
+  /** Complete witness set of endpoint fields inspected to produce `value`. */
+  traces: FieldTrace[];
+}
+
+export interface SnapshotConfig {
+  snapshotId: string;
+  /** UTC timestamp instant (`ISO-8601`) pinning all quarter boundaries and activity windows. */
+  asOf: string;
+  finishedAt?: string;
+  seed: string;
+  topN: number;
+  randomN: number;
+  ecosystems: EcosystemId[];
+}
+
 export interface Candidate {
   ecosystem: EcosystemId;
-  /** Registry-canonical name. Maven uses "groupId:artifactId". */
   name: string;
   layer: SampleLayer;
   rank: number;
@@ -126,22 +167,16 @@ export interface Candidate {
   dependentCount: number | null;
 }
 
-/** One entry in the cache integrity manifest. Committed to git; the payloads are not. */
 export interface CacheEntry {
   url: string;
-  /** sha256 of the *uncompressed* body, so integrity is independent of gzip settings. */
   sha256: string;
   bytes: number;
   httpStatus: number;
   fetchedAt: string;
   ecosystem: EcosystemId;
   package: string;
-  /** Repo-relative path of the gzipped payload. */
   path: string;
-  /** The body of a POST request; `url` then holds "POST {url} {sha256 of the body}". */
   requestBody?: string;
-  /** In a published (redacted) cache: the sha256 of the response as it was fetched. */
-  originalSha256?: string;
 }
 
 export interface FetchResult {
@@ -152,53 +187,11 @@ export interface FetchResult {
   entry: CacheEntry;
 }
 
-export interface ExtractedSignal {
-  signal: SignalId;
-  value: SignalValue;
-  /** The raw observed value, e.g. a provenance URL or a trustpub repository. */
-  evidence: string | null;
-  /** The rule: endpoint + JSON path the value is read from, the same for every release. */
-  signalSource: string;
-  /** The cached responses this release's value was read from; empty for policy and no-mechanism rows. */
-  responses: ResponseRef[];
-}
-
-/** A cached response: its URL, and the sha256 of its body as recorded in the cache manifest. */
-export interface ResponseRef {
-  url: string;
-  sha256: string;
-}
-
-export interface ExtractedVersion {
+export interface ExtractedVersionSummary {
   version: string;
   publishedAt: string | null;
   isLatest: boolean;
-  /** e.g. "2024Q1" when this version is the anchor for that quarter, else null. */
-  quarterAnchor: string | null;
-  signals: ExtractedSignal[];
-  /**
-   * What the release's signed content names about its source (a Sigstore certificate, npm's SLSA
-   * statement): repository, commit and workflow, each kept apart. Undefined where the ecosystem has
-   * no signed claim or the release carries none; null where a claim exists but could not be read.
-   */
-  claim?: SourceClaim | null;
-}
-
-/**
- * How a registry lets a version be taken back: PyPI and crates.io yank, npm unpublishes or
- * deprecates (deprecation only warns), Go retracts in a later go.mod.
- */
-export const WITHDRAWAL_KINDS = ["yanked", "unpublished", "deprecated", "retracted"] as const;
-export type WithdrawalKind = (typeof WITHDRAWAL_KINDS)[number];
-
-export interface Withdrawal {
-  kind: WithdrawalKind;
-  /** Versions published in the window: the denominator. Null when the registry dates too few. */
-  versionsInWindow: number | null;
-  /** Withdrawn versions published in the window; all-time where versions are undated (Go). */
-  withdrawn: string[];
-  /** Release time of each withdrawn version, where the registry dates it. */
-  releasedAt?: Record<string, string>;
+  quarterAnchors: string[];
 }
 
 export interface ExtractedPackage {
@@ -206,24 +199,256 @@ export interface ExtractedPackage {
   name: string;
   latestVersion: string | null;
   latestPublishDate: string | null;
-  maintainerCount: number | null;
-  maintainerCountSource: string;
-  repositoryUrl: string | null;
-  fetchError: string | null;
-  versions: ExtractedVersion[];
-  /** One entry per withdrawal kind the registry exposes; empty where none is visible. */
-  withdrawals?: Withdrawal[];
-  /**
-   * Set when the registry serves nothing installable under the name although it was sampled,
-   * e.g. npm's security holding package is all that is left. Such a package is no package
-   * (docs/methodology.md, Random sample) and is left out of its layer.
-   */
   notPackage?: string;
-  /** The latest release's trust evidence against its history (src/extract/trust.ts). */
-  trust?: TrustHistory | null;
-  /**
-   * Token lockout: only trusted publishing may publish (crates.io's per-crate `trustpub_only`).
-   * The current setting, not per release. Undefined where the registry does not show it.
-   */
-  tokenLockout?: SignalValue;
+  keptVersions: ExtractedVersionSummary[];
+  signals: SignalPoint[];
+}
+
+/** One persisted package status record in `packages.jsonl`. */
+export interface PackageRecord {
+  ecosystem: EcosystemId;
+  package: string;
+  layers: SampleLayer[];
+  topRank: number | null;
+  randomRank: number | null;
+  topRankFrame: RankFrame | null;
+  downloadCount: number | null;
+  dependentCount: number | null;
+  latestVersion: string | null;
+  latestPublishDate: string | null;
+  keptVersionCount: number;
+  notPackage: string | null;
+  fetchError: string | null;
+  extractError: string | null;
+}
+
+export interface Counts {
+  n: number;
+  t: number;
+  f: number;
+  u: number;
+  pct: number | null;
+  pctKnown: number | null;
+  lo: number | null;
+  hi: number | null;
+}
+
+export interface MatrixCell extends Counts {
+  ecosystem: EcosystemId;
+  signal: ReleaseSignalId;
+  availability: Availability;
+  mandatory: boolean;
+}
+
+export interface SeriesPoint extends Counts {
+  quarter: string;
+  ecosystem: EcosystemId;
+  signal: ReleaseSignalId;
+}
+
+export interface ClaimTally {
+  ecosystem: EcosystemId;
+  none: number;
+  signed: number;
+  sourceNamed: number;
+  unknown: number;
+  atLeastSigned: Counts;
+  sourceNamedShare: Counts;
+}
+
+export interface ClaimPoint extends ClaimTally {
+  quarter: string;
+}
+
+export interface ClaimSplit {
+  ecosystem: EcosystemId;
+  scope: "latest" | "stored";
+  claims: number;
+  unread: number;
+  repositoryAndCommit: number;
+  repositoryNoCommit: number;
+  commitNoRepository: number;
+  noSource: number;
+  commitNoWorkflow: number;
+  signedNoSource: number;
+}
+
+/** Mechanisms with a GA launch date (`RegistryPlugin.launches`), in `eligible` table order. */
+export const LAUNCH_MECHANISMS = ["trusted_publishing", "signed_claim", "source_named", "token_lockout"] as const;
+export type LaunchMechanism = (typeof LAUNCH_MECHANISMS)[number];
+
+export interface EligibleCell {
+  ecosystem: EcosystemId;
+  mechanism: LaunchMechanism;
+  launch: string | null;
+  note?: string;
+  all: Counts;
+  eligible: Counts;
+  lowerBound: boolean;
+}
+
+export interface ActivityCell extends Counts {
+  ecosystem: EcosystemId;
+  since: string;
+}
+
+export interface TrustDowngradeCell extends Counts {
+  ecosystem: EcosystemId;
+  withPriorEvidence: number;
+  scope: "all releases" | "stored releases";
+  latestLevels: Partial<Record<TrustLevel, number>>;
+  transitions: Record<string, number>;
+}
+
+export interface Coverage {
+  ecosystem: EcosystemId;
+  rankFrame: RankFrame;
+  sampled: number;
+  notPackages: number;
+  fetched: number;
+  fetchErrors: number;
+  extracted: number;
+  extractErrors: number;
+}
+
+export interface LayerAggregate {
+  snapshotId: string;
+  layer: SampleLayer;
+  asOf: string;
+  quarters: string[];
+  coverage: Coverage[];
+  matrix: MatrixCell[];
+  series: SeriesPoint[];
+  claims: ClaimTally[];
+  claimSeries: ClaimPoint[];
+  claimSplit: ClaimSplit[];
+  trustDowngrades: TrustDowngradeCell[];
+  eligible: EligibleCell[];
+  activity: ActivityCell[];
+  tokenLockout: Array<Counts & { ecosystem: EcosystemId }>;
+}
+
+/**
+ * Per-host request pacing. Each plug-in and provider declares the policies for the hosts it
+ * talks to (`RegistryPlugin.hosts`, covering endpoint, dump, and index hosts; `providers/*` `*_HOSTS`).
+ */
+export interface HostPolicy {
+  /** Requests per second. */
+  rps: number;
+  /** Max in-flight requests to this host. */
+  concurrency: number;
+}
+
+/** One local or bulk file downloaded for a random draw (dump, index crawl, BigQuery name list). */
+export interface BulkFile {
+  url: string;
+  sha256: string;
+  bytes: number;
+  fetchedAt: string;
+  path?: string;
+}
+
+/** Journal of one seeded random draw (persisted in `data/rankings/<eco>_<id>_random.json`). */
+export interface DrawRecord {
+  ecosystem: EcosystemId;
+  seed: string;
+  windowStart: string;
+  method: string;
+  files: BulkFile[];
+  listed: number;
+  /** Names checked in draw order, accepted or not. */
+  checked: number;
+  /** Of those, names that are no package at all (gone, or not a valid name): outside the population. */
+  notPackages: number;
+  accepted: number;
+  rejected: Array<{ name: string; reason: string; latestRelease: string | null; missing?: true }>;
+}
+
+/** Per-ecosystem release-signal metadata declared by each `RegistryPlugin`. */
+export interface SignalMeta {
+  availability: Availability;
+  mandatory: boolean;
+  /** Registry field or service the signal is read from, for human-readable reports (e.g. `dist.signatures`). */
+  evidence?: string;
+}
+
+export type TrustHistoryMeta =
+  | {
+      readonly scope: "all releases" | "stored releases";
+      readonly detailScope: "all_releases" | "stored_releases";
+    }
+  | {
+      readonly scope: null;
+      readonly why: string;
+    };
+
+/** How deps.dev names an ecosystem, and which of our signals its Sigstore attestations compare to. */
+export interface DepsdevMapping {
+  /** deps.dev system name (`NPM`, `PYPI`, ...), used by both the REST API and BigQuery. */
+  readonly system: string;
+  /** Our release signal that deps.dev's attestation count is compared against in `registry.md`. */
+  readonly attestationSignal: "signed" | "source_named";
+  /** Whether per-release disagreements with deps.dev are reported by `verify --depsdev`. */
+  readonly compareSigstore: boolean;
+}
+
+/**
+ * Plug-in metadata copied into `aggregate.json`, so that presentation code outside `src/`
+ * (`src-unverified/`) renders any ecosystem from the aggregate alone.
+ */
+export interface EcosystemMeta {
+  id: EcosystemId;
+  label: string;
+  hasUpload: boolean;
+  hasSigning: boolean;
+  signals: Record<ReleaseSignalId, SignalMeta>;
+  trustHistory: TrustHistoryMeta;
+  depsdev: DepsdevMapping | null;
+}
+
+/** Whole-registry deps.dev BigQuery row stored in `data/bigquery/<id>/attestations.json`. */
+export interface RegistryRow {
+  point: string;
+  system: string;
+  packages: number;
+  attested: number;
+  verified: number;
+  linked: number;
+  active: number;
+  active_attested: number;
+}
+
+export interface QueryStats {
+  estimatedBytes: number;
+  bytesProcessed: number;
+  bytesBilled: number;
+  runMs: number;
+  ranAt: string;
+  jobId: string;
+}
+
+export interface StoredQuery<T> {
+  key: string;
+  sql: string;
+  params: Record<string, unknown>;
+  depsdevSnapshot: string | null;
+  stats: QueryStats;
+  rows: T[];
+}
+
+/** Which scraped signal each launch mechanism's eligible-release denominator is computed over. */
+export const LAUNCH_SIGNAL: Record<LaunchMechanism, ReleaseSignalId | "token_lockout"> = {
+  trusted_publishing: "trusted_publishing",
+  signed_claim: "signed",
+  source_named: "source_named",
+  token_lockout: "token_lockout",
+};
+
+export interface SnapshotAggregate {
+  snapshotId: string;
+  asOf: string;
+  /** Plug-in metadata for every ecosystem present in the snapshot, in `ECOSYSTEMS` order. */
+  ecosystems: EcosystemMeta[];
+  layers: Partial<Record<SampleLayer, LayerAggregate>>;
+  overlap: Array<{ ecosystem: EcosystemId; top: number; random: number; both: number }>;
 }

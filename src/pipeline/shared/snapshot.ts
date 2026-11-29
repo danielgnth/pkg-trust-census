@@ -1,0 +1,82 @@
+/**
+ * Snapshot configuration (`data/snapshots/<id>.json`): the `asOf` instant, seed, and sample
+ * sizes every step of one run shares.
+ */
+
+import { readdir } from "node:fs/promises";
+import { join } from "node:path";
+import { ECOSYSTEMS, type SnapshotConfig } from "../../types.ts";
+import { readJson, readJsonIfExists, writeJson } from "./files.ts";
+import { snapshotConfigPath, snapshotsDir } from "./paths.ts";
+
+export function newSnapshotId(now: Date = new Date()): string {
+  return now.toISOString().slice(0, 16).replace(/[-:]/g, "").replace("T", "-") + "Z";
+}
+
+export function loadSnapshot(snapshotId: string): Promise<SnapshotConfig> {
+  const path = snapshotConfigPath(snapshotId);
+  return readJson<SnapshotConfig>(path, `no snapshot config at ${path} — run \`rank\` first`);
+}
+
+/** Loads the snapshot, creating it from `defaults`, or updating its sample sizes and seed. */
+export async function ensureSnapshot(
+  snapshotId: string,
+  defaults: Partial<Omit<SnapshotConfig, "snapshotId">> = {},
+): Promise<SnapshotConfig> {
+  const path = snapshotConfigPath(snapshotId);
+  const existing = await readJsonIfExists<SnapshotConfig>(path);
+  if (existing) {
+    const updated: SnapshotConfig = {
+      ...existing,
+      ...(defaults.topN !== undefined ? { topN: defaults.topN } : {}),
+      ...(defaults.randomN !== undefined ? { randomN: defaults.randomN } : {}),
+      ...(defaults.seed !== undefined ? { seed: defaults.seed } : {}),
+    };
+    if (JSON.stringify(updated) !== JSON.stringify(existing)) await writeJson(path, updated);
+    return updated;
+  }
+  const created: SnapshotConfig = {
+    snapshotId,
+    asOf: defaults.asOf ?? new Date().toISOString(),
+    seed: defaults.seed ?? snapshotId,
+    topN: defaults.topN ?? 50,
+    randomN: defaults.randomN ?? 0,
+    ecosystems: defaults.ecosystems ?? [...ECOSYSTEMS],
+  };
+  await writeJson(path, created);
+  return created;
+}
+
+/**
+ * Stamps `finishedAt` on the snapshot. Runs in `finally` blocks, so a snapshot whose config was
+ * never written (the stage failed before creating it) is left alone rather than masking that error.
+ */
+export async function finishSnapshot(snapshotId: string): Promise<void> {
+  const path = snapshotConfigPath(snapshotId);
+  const cfg = await readJsonIfExists<SnapshotConfig>(path);
+  if (cfg) await writeJson(path, { ...cfg, finishedAt: new Date().toISOString() });
+}
+
+/** Every snapshot, newest `asOf` first. */
+export async function listSnapshots(): Promise<SnapshotConfig[]> {
+  let entries: string[];
+  try {
+    entries = await readdir(snapshotsDir());
+  } catch {
+    return [];
+  }
+  const configs = await Promise.all(
+    entries
+      .filter((e) => e.endsWith(".json"))
+      .sort()
+      .map((name) => readJson<SnapshotConfig>(join(snapshotsDir(), name))),
+  );
+  return configs.sort((a, b) => (a.asOf < b.asOf ? 1 : a.asOf > b.asOf ? -1 : 0));
+}
+
+export async function resolveSnapshotId(explicit?: string): Promise<string> {
+  if (explicit) return explicit;
+  const [latest] = await listSnapshots();
+  if (!latest) throw new Error("no snapshots found in data/snapshots/ — run `rank` first");
+  return latest.snapshotId;
+}
