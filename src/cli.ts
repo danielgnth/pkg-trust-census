@@ -2,14 +2,18 @@
 /**
  * Deterministic, non-interactive CLI runner for the 7-registry trust-signal pipeline.
  *
- *   bun run cli rank      [--snapshot <id>] [--layer top|random] [--n 500] [--seed <s>] [--ecosystem all]
+ *   bun run cli rank      [--snapshot <id>] [--layer top|random] [--n <size>] [--seed <s>] [--ecosystem all]
  *   bun run cli fetch     [--snapshot <id>] [--ecosystem all]
  *   bun run cli extract   [--snapshot <id>] [--ecosystem all] [--cache <dir>]
  *   bun run cli aggregate [--snapshot <id>]
  *   bun run cli verify    [--snapshot <id>] [--depsdev]
  *   bun run cli registry  [--snapshot <id>]
- *   bun run cli run       [--snapshot <id>] [--n 500] [--random 1000] [--seed <s>] [--ecosystem all]
+ *   bun run cli run       [--snapshot <id>] [--n <size>] [--random <size>] [--seed <s>] [--ecosystem all]
  *   bun run cli status
+ *
+ * Without `--n` / `--random`, an existing snapshot keeps the sample sizes in its config
+ * (`topN`, `randomN`), so re-running a stage never silently re-ranks it at another size; a new
+ * snapshot defaults to a top-50 sample and no random layer.
  *
  * Markdown reports and charts are rendered by `src-unverified/` (outside verification scope):
  *   bun run report        [--snapshot <id>]
@@ -32,6 +36,7 @@ import {
   listSnapshots,
   loadSnapshot,
   newSnapshotId,
+  resolveSampleSize,
   resolveSnapshotId,
 } from "./pipeline/shared/snapshot.ts";
 import { depsdevOracle } from "./pipeline/verify/depsdev-oracle.ts";
@@ -105,8 +110,8 @@ async function main(): Promise<void> {
       snapshot: { type: "string" },
       ecosystem: { type: "string", default: "all" },
       layer: { type: "string", default: "top" },
-      n: { type: "string", default: "50" },
-      random: { type: "string", default: "0" },
+      n: { type: "string" },
+      random: { type: "string" },
       seed: { type: "string" },
       fresh: { type: "boolean", default: false },
       cache: { type: "string" },
@@ -125,12 +130,13 @@ async function main(): Promise<void> {
 
   switch (sub) {
     case "rank": {
-      const n = Number(values.n);
-      if (!Number.isInteger(n) || n < 1) throw new Error("--n must be a positive integer");
       const layer = parseLayer(values.layer);
       const snapshotId = values.snapshot ?? newSnapshotId();
+      const n = await resolveSampleSize(values.n, snapshotId, layer, "--n");
+      if (n < 1) throw new Error(`--n is required: snapshot ${snapshotId} has no ${layer} sample size`);
       const http = await liveClient(snapshotId);
       logStep(`rank · snapshot=${snapshotId} layer=${layer} n=${n}`);
+      let rankedAnew = false;
       try {
         const res = await runRank({
           ecosystems,
@@ -142,12 +148,16 @@ async function main(): Promise<void> {
           http,
           onProgress: progress,
         });
+        rankedAnew = res.some((r) => !r.reused);
         for (const r of res) {
           logStep(`${r.ecosystem} (${r.layer}): ${r.count} -> ${r.path}${r.reused ? " (reused)" : ""}`);
         }
+      } catch (err) {
+        if (err instanceof RankIncompleteError) rankedAnew = err.results.some((r) => !r.reused);
+        throw err;
       } finally {
         await http.flush();
-        await finishSnapshot(snapshotId);
+        if (rankedAnew || http.stats.fetched > 0) await finishSnapshot(snapshotId);
       }
       break;
     }
@@ -169,9 +179,11 @@ async function main(): Promise<void> {
         for (const s of res) {
           logStep(`${s.ecosystem}: ${s.succeeded}/${s.attempted} fetched (${s.failed} failed)`);
         }
+        logStep(`${http.stats.fetched} network requests, ${http.stats.cacheHits} cache hits`);
       } finally {
         await http.flush();
-        await finishSnapshot(snapshotId);
+        // A fetch served entirely from the cache collected nothing, so `finishedAt` stays put.
+        if (http.stats.fetched > 0) await finishSnapshot(snapshotId);
       }
       break;
     }
@@ -242,25 +254,24 @@ async function main(): Promise<void> {
     }
 
     case "run": {
-      const n = Number(values.n);
-      const random = Number(values.random);
-      if (!Number.isInteger(n) || n < 1) throw new Error("--n must be a positive integer");
-      if (!Number.isInteger(random) || random < 0) {
-        throw new Error("--random must be a non-negative integer");
-      }
       const snapshotId = values.snapshot ?? newSnapshotId();
+      const n = await resolveSampleSize(values.n, snapshotId, "top", "--n");
+      const random = await resolveSampleSize(values.random, snapshotId, "random", "--random");
       const http = await liveClient(snapshotId);
+      let rankedAnew = false;
       const incomplete: string[] = [];
       try {
         try {
-          await runRank({ ecosystems, n, snapshotId, layer: "top", fresh: values.fresh, http, onProgress: progress });
+          const res = await runRank({ ecosystems, n, snapshotId, layer: "top", fresh: values.fresh, http, onProgress: progress });
+          rankedAnew ||= res.some((r) => !r.reused);
         } catch (err) {
           if (!(err instanceof RankIncompleteError)) throw err;
+          rankedAnew ||= err.results.some((r) => !r.reused);
           incomplete.push(...err.failures.map((f) => `top:${f.ecosystem}`));
         }
         if (random > 0) {
           try {
-            await runRank({
+            const res = await runRank({
               ecosystems,
               n: random,
               snapshotId,
@@ -270,15 +281,17 @@ async function main(): Promise<void> {
               http,
               onProgress: progress,
             });
+            rankedAnew ||= res.some((r) => !r.reused);
           } catch (err) {
             if (!(err instanceof RankIncompleteError)) throw err;
+            rankedAnew ||= err.results.some((r) => !r.reused);
             incomplete.push(...err.failures.map((f) => `random:${f.ecosystem}`));
           }
         }
         await runFetch({ ecosystems, snapshotId, http, onProgress: (p) => progress(`[${p.ecosystem}] ${p.index}/${p.total}`) });
       } finally {
         await http.flush();
-        await finishSnapshot(snapshotId);
+        if (rankedAnew || http.stats.fetched > 0) await finishSnapshot(snapshotId);
       }
       await runExtract({ ecosystems, snapshotId, cache: http.cache });
       if (incomplete.length > 0) {
@@ -320,7 +333,7 @@ function printHelp(): void {
       "pkg-trust-census — Verifiable trust-signal census across seven package registries",
       "",
       "Commands:",
-      "  rank       Build candidate samples (--layer top|random --n 500)",
+      "  rank       Build candidate samples (--layer top|random --n <size>; default: the snapshot's size)",
       "  fetch      Warm HTTP response cache for sampled packages",
       "  extract    Offline extraction to endpoints.schema.json + signals.jsonl.gz",
       "  aggregate  Compute aggregate.json + LaTeX paper/*.csv tables",

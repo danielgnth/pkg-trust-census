@@ -5,7 +5,7 @@
 
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
-import { ECOSYSTEMS, type SnapshotConfig } from "../../types.ts";
+import { ECOSYSTEMS, type SampleLayer, type SnapshotConfig } from "../../types.ts";
 import { readJson, readJsonIfExists, writeJson } from "./files.ts";
 import { snapshotConfigPath, snapshotsDir } from "./paths.ts";
 
@@ -18,13 +18,46 @@ export function loadSnapshot(snapshotId: string): Promise<SnapshotConfig> {
   return readJson<SnapshotConfig>(path, `no snapshot config at ${path} — run \`rank\` first`);
 }
 
+/** The snapshot's config, or null when `rank` has not created it yet. */
+export function findSnapshot(snapshotId: string): Promise<SnapshotConfig | null> {
+  return readJsonIfExists<SnapshotConfig>(snapshotConfigPath(snapshotId));
+}
+
+/** New snapshots rank this many top packages unless `--n` says otherwise. */
+export const DEFAULT_TOP_N = 50;
+
+/**
+ * The sample size for one layer: the explicit flag value, else the size the snapshot was ranked
+ * at, else the default for a new snapshot (top 50, no random layer). Falling back to the stored
+ * size keeps `rank --snapshot <id>` from re-ranking (and overwriting) a finished sample at another
+ * size just because a flag was left out.
+ */
+export async function resolveSampleSize(
+  raw: string | undefined,
+  snapshotId: string,
+  layer: SampleLayer,
+  flag = "--n",
+): Promise<number> {
+  if (raw === undefined) {
+    const cfg = await findSnapshot(snapshotId);
+    const stored = layer === "top" ? cfg?.topN : cfg?.randomN;
+    if (stored !== undefined) return stored;
+    return layer === "top" ? DEFAULT_TOP_N : 0;
+  }
+  const n = Number(raw);
+  if (!Number.isInteger(n) || n < 0 || (layer === "top" && n === 0)) {
+    throw new Error(`${flag} must be a ${layer === "top" ? "positive" : "non-negative"} integer`);
+  }
+  return n;
+}
+
 /** Loads the snapshot, creating it from `defaults`, or updating its sample sizes and seed. */
 export async function ensureSnapshot(
   snapshotId: string,
   defaults: Partial<Omit<SnapshotConfig, "snapshotId">> = {},
 ): Promise<SnapshotConfig> {
   const path = snapshotConfigPath(snapshotId);
-  const existing = await readJsonIfExists<SnapshotConfig>(path);
+  const existing = await findSnapshot(snapshotId);
   if (existing) {
     const updated: SnapshotConfig = {
       ...existing,
@@ -39,7 +72,7 @@ export async function ensureSnapshot(
     snapshotId,
     asOf: defaults.asOf ?? new Date().toISOString(),
     seed: defaults.seed ?? snapshotId,
-    topN: defaults.topN ?? 50,
+    topN: defaults.topN ?? DEFAULT_TOP_N,
     randomN: defaults.randomN ?? 0,
     ecosystems: defaults.ecosystems ?? [...ECOSYSTEMS],
   };
@@ -48,8 +81,10 @@ export async function ensureSnapshot(
 }
 
 /**
- * Stamps `finishedAt` on the snapshot. Runs in `finally` blocks, so a snapshot whose config was
- * never written (the stage failed before creating it) is left alone rather than masking that error.
+ * Stamps `finishedAt` on the snapshot. Callers stamp only after a stage collected something new
+ * (a network response or a new ranking), so re-running a fully reused or cached stage leaves the
+ * committed config untouched. Runs in `finally` blocks, so a snapshot whose config was never
+ * written (the stage failed before creating it) is left alone rather than masking that error.
  */
 export async function finishSnapshot(snapshotId: string): Promise<void> {
   const path = snapshotConfigPath(snapshotId);
