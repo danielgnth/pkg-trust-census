@@ -12,11 +12,13 @@ bun test                                        # offline test suite (architectu
 # Stage-by-stage CLI:
 bun run cli status                              # per snapshot: asOf, layers drawn, sampled packages, cached responses
 bun run cli rank      --n 500                   # rank top-N candidates (add --layer random --n 1000 for random draw)
+                                                # without --n, an existing snapshot reuses its stored topN / randomN
+                                                # rank and fetch stamp finishedAt only when they collected something new
 bun run cli fetch     --snapshot <id>           # warm data/cache/<id>/ with polite per-host rate limiting
 bun run cli extract   --snapshot <id>           # 100% offline extraction -> packages.jsonl, signals.jsonl.gz, endpoints.schema.json
 bun run cli aggregate --snapshot <id>           # 100% offline reduction -> aggregate.json, paper/*.csv, matrix.csv
 bun run cli verify    --snapshot <id>           # independent zero-shared-logic SHA-256 + AJV + trace + sum check
-bun run cli verify    --snapshot <id> --depsdev # also cross-check latest releases against api.deps.dev/v3
+bun run cli verify    --snapshot <id> --depsdev # also cross-check latest releases against api.deps.dev/v3 (cached per day, never in the snapshot cache)
 bun run cli registry  --snapshot <id>           # optional BigQuery whole-registry Sigstore counts -> registry.md
 
 # Presentation (outside verification scope; reads only finished files, imports only src/types.ts):
@@ -55,10 +57,11 @@ bun run viz           --snapshot <id>           # reads ONLY aggregate.json -> d
 | `data/snapshots/<id>.json` | Yes | Snapshot metadata (`snapshotId`, `asOf` UTC instant, `seed`, `topN`, `randomN`, `ecosystems`) |
 | `data/rankings/<eco>_<id>[_random].json` | Local / Release | Ranked candidate lists and full random-draw rejection logs |
 | `data/cache/<id>/` | Git-ignored | Append-only `manifest.jsonl` + content-addressed `.json.gz` raw HTTP responses |
+| `data/cache/depsdev-oracle-<YYYYMMDD>/` | Git-ignored | Live `api.deps.dev` responses for `verify --depsdev`, one cache per UTC day, kept apart from every snapshot's cache |
 | `data/bigquery/<id>/attestations.json` | Yes | Stored `deps.dev` BigQuery aggregate rows, SQL, snapshot timestamp, and job ID |
 | `data/out/<id>/endpoints.schema.json` | Yes | Exported JSON Schema (Draft 2020-12) for every HTTP and BigQuery endpoint |
-| `data/out/<id>/packages.jsonl` / `.csv` | `.csv` | Per-package sample membership, latest version, kept-version count, `notPackage`, errors |
-| `data/out/<id>/signals.jsonl.gz` | Local / Release | Complete stream of every `SignalPoint` and its `FieldTrace[]` across all kept versions |
+| `data/out/<id>/packages.jsonl` / `.csv` | Yes | Per-package sample membership, latest version, kept-version count, `notPackage`, errors |
+| `data/out/<id>/signals.jsonl.gz` | Yes | Complete stream of every `SignalPoint` and its `FieldTrace[]` across all kept versions |
 | `data/out/<id>/signals_latest.csv` | Yes | Flat tabular view of latest-release and package signals with endpoint IDs, SHA-256s, and field paths |
 | `data/out/<id>/aggregate.json` | Yes | Complete statistical aggregate (`ecosystems` plug-in metadata, `layers.top` / `layers.random`, `overlap`) |
 | `data/out/<id>/matrix.csv`, `timeseries.csv` | Yes | Matrix-signal adoption of latest releases and of each quarter's anchors, both layers |
