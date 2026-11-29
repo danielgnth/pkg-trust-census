@@ -1,7 +1,8 @@
 /**
  * Optional external oracle for `verify --depsdev`: compares our latest-release Sigstore
  * evidence against `api.deps.dev/v3` for every ecosystem whose plug-in declares a
- * `depsdev` mapping. Not imported by `index.ts`, so the verifier itself shares no modules with
+ * `depsdev` mapping. The caller passes a client over the dated oracle cache, never the
+ * snapshot's own, so a live cross-check never adds to the frozen census responses. Not imported by `index.ts`, so the verifier itself shares no modules with
  * `src/adapters/` or `src/core/`; `runVerify` only receives the resulting function.
  */
 
@@ -54,21 +55,29 @@ async function runDepsdevOracleCheck(
       notInDepsdev: 0,
     };
 
+    // Every request is issued at once; the client's host limiter paces them to the declared
+    // `api.deps.dev` policy (`DEPSDEV_HOSTS`). Results are folded in package order below, so
+    // the row counts and the disagreement list do not depend on response timing.
+    let done = 0;
+    const responses = await Promise.all(
+      pkgs.map(async (p) => {
+        const res = await port.read(
+          depsdevVersion,
+          { system: cfg.system.toLowerCase(), package: p.package, version: p.latestVersion! },
+          { ecosystem: eco, package: p.package },
+        );
+        if (++done % 100 === 0) onProgress?.(`[deps.dev] ${eco}: ${done}/${pkgs.length}`);
+        return res;
+      }),
+    );
+
     for (const [i, p] of pkgs.entries()) {
       const version = p.latestVersion!;
       const s = sigMap.get(`${eco}/${p.package}@${version}`);
       const ours = Boolean(s?.details?.hasSignedBundle);
       if (ours) row.oursAttested++;
 
-      const res = await port.read(
-        depsdevVersion,
-        { system: cfg.system.toLowerCase(), package: p.package, version },
-        { ecosystem: eco, package: p.package },
-      );
-      if ((i + 1) % 100 === 0) {
-        onProgress?.(`[deps.dev] ${eco}: ${i + 1}/${pkgs.length}`);
-      }
-
+      const res = responses[i]!;
       if (!res.ok || !res.data) {
         row.notInDepsdev++;
         continue;

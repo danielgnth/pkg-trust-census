@@ -68,15 +68,27 @@ function parseLayer(raw: string | undefined): SampleLayer {
   return layer;
 }
 
-/** Live client for `snapshotId`, paced by the host policies every plug-in and provider declares. */
-async function liveClient(snapshotId: string): Promise<HttpClient> {
+/**
+ * Live client paced by the host policies every plug-in and provider declares, caching into
+ * `data/cache/<cacheId>/` (a snapshot's cache, or the dated deps.dev oracle cache).
+ */
+async function liveClient(cacheId: string): Promise<HttpClient> {
   const http = new HttpClient({
-    cache: new ResponseCache(snapshotId),
+    cache: new ResponseCache(cacheId),
     policies: hostPolicies(),
     onEvent: (m) => console.warn(`  [rate-limit] ${m}`),
   });
   await http.cache.load();
   return http;
+}
+
+/**
+ * Cache folder for the live `verify --depsdev` oracle, one per UTC day. Kept out of the
+ * snapshot's own cache so the frozen census responses (and the `requests.json` manifest summary)
+ * never change, and dated so a later run asks deps.dev again instead of replaying old answers.
+ */
+function depsdevCacheId(now: Date = new Date()): string {
+  return `depsdev-oracle-${now.toISOString().slice(0, 10).replace(/-/g, "")}`;
 }
 
 function logStep(msg: string): void {
@@ -228,7 +240,7 @@ async function main(): Promise<void> {
       const rep = await runVerify({
         snapshotId,
         cacheDirOverride: values.cache,
-        depsdev: values.depsdev ? depsdevOracle(await liveClient(snapshotId), logStep) : undefined,
+        depsdev: values.depsdev ? depsdevOracle(await liveClient(depsdevCacheId()), logStep) : undefined,
         onProgress: logStep,
       });
       logStep(
