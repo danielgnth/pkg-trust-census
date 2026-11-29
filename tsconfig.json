@@ -18,5 +18,5 @@
 
     "types": ["bun-types"]
   },
-  "include": ["src/**/*.ts", "test/**/*.ts", "scripts/**/*.ts"]
+  "include": ["src/**/*.ts", "test/**/*.ts", "src-unverified/**/*.ts"]
 }
