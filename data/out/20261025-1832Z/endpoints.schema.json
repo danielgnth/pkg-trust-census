@@ -1306,29 +1306,6 @@
           ],
           "additionalProperties": false
         }
-      },
-      "intoto": {
-        "description": "Base64 in-toto statement envelope predicateType",
-        "jsonSchema": {
-          "$schema": "https://json-schema.org/draft/2020-12/schema",
-          "type": "object",
-          "properties": {
-            "predicateType": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            }
-          },
-          "required": [
-            "predicateType"
-          ],
-          "additionalProperties": false
-        }
       }
     }
   },
@@ -1731,7 +1708,7 @@
     "source": "deps.dev",
     "dataset": "bigquery-public-data.deps_dev_v1.PackageVersions",
     "description": "Whole-registry Sigstore attestation counts per quarter anchor and at the snapshot instant.",
-    "sql": "WITH releases AS (\n  SELECT\n    System AS system,\n    Name AS name,\n    UpstreamPublishedAt AS t,\n    ARRAY_LENGTH(Attestations) > 0 AS attested,\n    ARRAY_LENGTH(Attestations) > 0 AND NOT EXISTS (SELECT 1 FROM UNNEST(Attestations) a WHERE NOT IFNULL(a.Verified, FALSE)) AS verified,\n    EXISTS (SELECT 1 FROM UNNEST(Attestations) a WHERE IFNULL(a.SourceRepository, '') != '' AND IFNULL(a.Commit, '') != '') AS linked\n  FROM `bigquery-public-data.deps_dev_v1.PackageVersions`\n  WHERE SnapshotAt = TIMESTAMP(@snapshot)\n    AND System IN UNNEST(@systems)\n    AND VersionInfo.IsRelease\n    AND UpstreamPublishedAt IS NOT NULL\n),\npoints AS (\n  SELECT p.label, TIMESTAMP(p.until) AS boundary FROM UNNEST(@points) AS p\n),\nanchors AS (\n  SELECT\n    points.label,\n    points.boundary,\n    releases.system,\n    releases.name,\n    ARRAY_AGG(STRUCT(releases.t, releases.attested, releases.verified, releases.linked) ORDER BY releases.t DESC LIMIT 1)[OFFSET(0)] AS newest\n  FROM releases\n  JOIN points ON releases.t <= points.boundary\n  GROUP BY 1, 2, 3, 4\n)\nSELECT\n  label AS point,\n  system,\n  COUNT(*) AS packages,\n  COUNTIF(newest.attested) AS attested,\n  COUNTIF(newest.verified) AS verified,\n  COUNTIF(newest.linked) AS linked,\n  COUNTIF(newest.t > TIMESTAMP(DATETIME_SUB(DATETIME(boundary), INTERVAL @months MONTH))) AS active,\n  COUNTIF(newest.attested AND newest.t > TIMESTAMP(DATETIME_SUB(DATETIME(boundary), INTERVAL @months MONTH))) AS active_attested\nFROM anchors\nGROUP BY 1, 2\nORDER BY 1, 2",
+    "sql": "WITH releases AS (\n  SELECT\n    System AS system,\n    Name AS name,\n    UpstreamPublishedAt AS t,\n    ARRAY_LENGTH(Attestations) > 0 AS attested,\n    ARRAY_LENGTH(Attestations) > 0 AND NOT EXISTS (SELECT 1 FROM UNNEST(Attestations) a WHERE NOT IFNULL(a.Verified, FALSE)) AS verified,\n    EXISTS (SELECT 1 FROM UNNEST(Attestations) a WHERE IFNULL(a.SourceRepository, '') != '' AND IFNULL(a.Commit, '') != '') AS linked\n  FROM `bigquery-public-data.deps_dev_v1.PackageVersions`\n  WHERE SnapshotAt = TIMESTAMP(@snapshot)\n    AND System IN UNNEST(@systems)\n    AND VersionInfo.IsRelease\n    AND UpstreamPublishedAt IS NOT NULL\n),\npoints AS (\n  SELECT p.label, TIMESTAMP(p.until) AS boundary FROM UNNEST(@points) AS p\n),\nanchors AS (\n  SELECT\n    points.label,\n    points.boundary,\n    releases.system,\n    releases.name,\n    ARRAY_AGG(STRUCT(releases.t, releases.attested, releases.verified, releases.linked) ORDER BY releases.t DESC LIMIT 1)[OFFSET(0)] AS newest\n  FROM releases\n  JOIN points ON releases.t <= points.boundary\n  GROUP BY 1, 2, 3, 4\n)\nSELECT\n  label AS point,\n  system,\n  COUNT(*) AS packages,\n  COUNTIF(newest.attested) AS attested,\n  COUNTIF(newest.verified) AS verified,\n  COUNTIF(newest.linked) AS linked,\n  COUNTIF(newest.t >= TIMESTAMP(DATETIME_SUB(DATETIME(boundary), INTERVAL @months MONTH))) AS active,\n  COUNTIF(newest.attested AND newest.t >= TIMESTAMP(DATETIME_SUB(DATETIME(boundary), INTERVAL @months MONTH))) AS active_attested\nFROM anchors\nGROUP BY 1, 2\nORDER BY 1, 2",
     "rowJsonSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",

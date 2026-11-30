@@ -1,15 +1,15 @@
 {
   "snapshotId": "20261025-1832Z",
-  "verifiedAt": "2026-11-29T10:32:20.696Z",
+  "verifiedAt": "2026-11-29T16:52:32.418Z",
   "passed": true,
   "totalErrors": 0,
   "counts": {
     "packages": 10480,
-    "signals": 208128,
-    "signalsReDerived": 208128,
-    "fieldTraces": 144278,
-    "uniqueResponsesVerified": 48536,
-    "schemasValidated": 35435,
+    "signals": 208263,
+    "signalsReDerived": 208263,
+    "fieldTraces": 144332,
+    "uniqueResponsesVerified": 48563,
+    "schemasValidated": 35462,
     "decodedPayloadsValidated": 9963,
     "matrixCellsVerified": 70,
     "seriesPointsVerified": 770
