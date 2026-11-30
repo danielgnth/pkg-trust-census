@@ -5,7 +5,8 @@
  *     `src-unverified/` imports nothing from `src/` but the dependency-free `src/types.ts`.
  *  3. `src/adapters/` never transitively touches raw HTTP clients, rate limiters, filesystem, or SQLite:
  *     not in its own files and not in any module they reach (the random draw goes through `DrawPort`).
- *  4. `src/pipeline/verify/index.ts` transitively shares ZERO modules with `src/adapters/` or `src/core/`.
+ *  4. `src/pipeline/verify/index.ts` transitively shares ZERO modules with `src/adapters/`, `src/core/`,
+ *     `src/http/`, or `src/providers/`; offline stages reach no HTTP client, socket, or subprocess.
  *  5. Every ecosystem plug-in follows the uniform 5-file layout (`helpers.ts`, `endpoints.ts`, `signals.ts`,
  *     `sample.ts`, `index.ts`).
  *  6. Every registered endpoint schema compiles cleanly under AJV JSON Schema Draft 2020-12.
@@ -128,11 +129,18 @@ describe("4-layer architecture boundaries", () => {
   test("registry plug-ins in src/adapters/ never transitively perform HTTP, cache, or filesystem I/O", async () => {
     const files = await listTsFiles("src/adapters");
     expect(files).toHaveLength(2 + ECOSYSTEMS.length * 5);
-    const io = /from\s+["'](?:node:fs|fs|node:fs\/promises|fs\/promises|ky|bun:sqlite|drizzle-orm)["']/;
-    const ioCall = /\bfetch\s*\(|\bBun\.(?:file|write|spawn)\b/;
+    const io =
+      /(?:from\s+|import\s*\(\s*)["'](?:node:fs|fs|node:fs\/promises|fs\/promises|node:https?|node:net|node:tls|node:child_process|ky|p-queue|@google-cloud\/bigquery|google-auth-library|bun:sqlite|drizzle-orm)["']/;
+    const ioCall = /\bfetch\s*\(|\bBun\.(?:file|write|spawn|connect)\b/;
     for (const f of files) {
       const reached = [f, ...(await transitiveStaticImports(f))];
       expect([f, reached.filter((d) => d.includes("/src/http/") || d.includes("/src/pipeline/"))]).toEqual([f, []]);
+      // One plug-in never reaches into another's folder (shared code lives in src/core/).
+      const own = f.match(/\/src\/adapters\/([^/]+)\//)?.[1];
+      if (own) {
+        const foreign = reached.filter((d) => /\/src\/adapters\/[^/]+\//.test(d) && !d.includes(`/src/adapters/${own}/`));
+        expect([f, foreign]).toEqual([f, []]);
+      }
       for (const d of reached) {
         const code = stripComments(await Bun.file(d).text());
         expect([f, d, io.test(code), ioCall.test(code)]).toEqual([f, d, false, false]);
@@ -140,16 +148,32 @@ describe("4-layer architecture boundaries", () => {
     }
   });
 
-  test("offline stages (extract, aggregate, verify) never load the HTTP client, ky, or BigQuery", async () => {
-    const live = /from\s+["'](?:ky|@google-cloud\/bigquery|google-auth-library)["']/;
+  test("offline stages (extract, aggregate, verify) never load the HTTP client, ky, BigQuery, or a socket", async () => {
+    const live =
+      /(?:from\s+|import\s*\(\s*)["'](?:ky|@google-cloud\/bigquery|google-auth-library|node:https?|node:net|node:tls|node:child_process)["']|\bfetch\s*\(|\bBun\.(?:spawn|connect)\b/;
     for (const entry of ["extract", "aggregate", "verify"]) {
-      const f = join(ROOT, "src/pipeline", entry, "index.ts");
-      const reached = [f, ...(await transitiveStaticImports(f))];
-      const liveModules = reached.filter((d) => d.endsWith("/src/http/client.ts") || d.endsWith("/depsdev-bigquery.ts"));
-      expect([entry, liveModules]).toEqual([entry, []]);
-      for (const d of reached) {
-        expect([entry, d, live.test(stripComments(await Bun.file(d).text()))]).toEqual([entry, d, false]);
+      // Every file of the stage, not only what index.ts reaches today. The live `--depsdev`
+      // oracle is the one exception: the CLI builds it and passes it in (`ExternalOracle`).
+      const files = (await listTsFiles(join("src/pipeline", entry))).filter((f) => !f.endsWith("/verify/depsdev-oracle.ts"));
+      for (const f of files) {
+        const reached = [f, ...(await transitiveStaticImports(f))];
+        const liveModules = reached.filter((d) => d.endsWith("/src/http/client.ts") || d.endsWith("/depsdev-bigquery.ts"));
+        expect([f, liveModules]).toEqual([f, []]);
+        for (const d of reached) {
+          expect([f, d, live.test(stripComments(await Bun.file(d).text()))]).toEqual([f, d, false]);
+        }
       }
+    }
+  });
+
+  test("src/types.ts and src/data-dir.ts import nothing from src/; src/core/ imports only itself and src/types.ts", async () => {
+    expect([...(await transitiveStaticImports(join(ROOT, "src/types.ts")))]).toEqual([]);
+    expect([...(await transitiveStaticImports(join(ROOT, "src/data-dir.ts")))]).toEqual([]);
+    for (const f of await listTsFiles("src/core")) {
+      const outside = [...(await transitiveStaticImports(f))].filter(
+        (d) => !d.includes("/src/core/") && d !== join(ROOT, "src/types.ts"),
+      );
+      expect([f, outside]).toEqual([f, []]);
     }
   });
 
@@ -174,10 +198,13 @@ describe("4-layer architecture boundaries", () => {
     }
   });
 
-  test("verify/index.ts transitively shares zero static imports with src/adapters/ or src/core/", async () => {
+  test("verify/index.ts transitively shares zero static imports with src/adapters/, src/core/, src/http/, or src/providers/", async () => {
     const deps = [...(await transitiveStaticImports(join(ROOT, "src/pipeline/verify/index.ts")))];
     expect(deps.filter((d) => d.includes("/src/adapters/"))).toEqual([]);
     expect(deps.filter((d) => d.includes("/src/core/"))).toEqual([]);
+    // Not even the cache module: the verifier checks the digests that module wrote.
+    expect(deps.filter((d) => d.includes("/src/http/"))).toEqual([]);
+    expect(deps.filter((d) => d.includes("/src/providers/"))).toEqual([]);
   });
 
   test("each pipeline step is a folder with index.ts; shared/ (but hosts.ts) never reaches src/core/ or src/adapters/", async () => {
