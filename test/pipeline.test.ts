@@ -4,7 +4,7 @@
  */
 
 import { beforeEach, describe, expect, test } from "bun:test";
-import { rmSync } from "node:fs";
+import { cpSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { useTempDataDir } from "./temp-data.ts";
 
@@ -281,6 +281,86 @@ describe("end-to-end pipeline + independent verify", () => {
     const badSha = await runVerify({ snapshotId: snap });
     expect(badSha.passed).toBe(false);
     expect(badSha.errors.some((e) => e.includes("SHA-256 mismatch on disk"))).toBe(true);
+  });
+
+  test("verify catches dropped or duplicated rows, a forged trust level, a misdirected witness, and a missing paper table", async () => {
+    const snap = "20261025-0003Z";
+    await ensureSnapshot(snap, { asOf: "2026-10-25T00:00:00.000Z", topN: 2, ecosystems: ["pypi"] });
+    const http = new HttpClient({ fetch: mockFetch, cache: new ResponseCache(snap) });
+    await runRank({ ecosystems: ["pypi"], n: 2, snapshotId: snap, http });
+    await runFetch({ ecosystems: ["pypi"], snapshotId: snap, http });
+    await runExtract({ ecosystems: ["pypi"], snapshotId: snap, cache: new ResponseCache(snap) });
+    await runAggregate(snap);
+    expect((await runVerify({ snapshotId: snap })).passed).toBe(true);
+
+    const origSignals = await readGzipJsonl<SignalPoint>(signalsJsonlGzPath(snap));
+    const origAgg = (await Bun.file(aggregatePath(snap)).json()) as SnapshotAggregate;
+    const failsWith = async (fragment: string) => {
+      const rep = await runVerify({ snapshotId: snap });
+      expect(rep.passed).toBe(false);
+      expect([fragment, rep.errors.some((e) => e.includes(fragment))]).toEqual([fragment, true]);
+    };
+    const withSignals = async (rows: SignalPoint[], fragment: string) => {
+      await writeGzipJsonl(signalsJsonlGzPath(snap), rows);
+      await failsWith(fragment);
+      await writeGzipJsonl(signalsJsonlGzPath(snap), origSignals);
+    };
+    const withAggregate = async (edit: (a: SnapshotAggregate) => void, fragment: string) => {
+      const agg = structuredClone(origAgg);
+      edit(agg);
+      await Bun.write(aggregatePath(snap), JSON.stringify(agg));
+      await failsWith(fragment);
+      await Bun.write(aggregatePath(snap), JSON.stringify(origAgg));
+    };
+
+    // A duplicated signal row, and a dropped one.
+    await withSignals([...origSignals, origSignals[0]!], "duplicate signal");
+    const latestSigned = origSignals.findIndex((s) => s.isLatest && s.signal === "signed");
+    await withSignals(origSignals.filter((_, i) => i !== latestSigned), "latest release lacks signed");
+
+    // A trust level edited on its own: the latest release's own signals disagree with it.
+    const forged = structuredClone(origSignals);
+    const dg = forged.find((s) => s.signal === "trust_downgrade")!;
+    dg.details = { ...dg.details, latestLevel: "trusted_publisher_source" };
+    await withSignals(forged, "latest level trusted_publisher_source");
+
+    // A rule's trace pointed at another field of the same response.
+    const misdirected = structuredClone(origSignals);
+    const signed = misdirected.find((s) => s.ruleId === "pypi.signed.pep740")!;
+    signed.traces[0]!.field = "versions";
+    await withSignals(misdirected, "rule pypi.signed.pep740 reads pypi.simple_index");
+
+    // Rows dropped from aggregate sections.
+    await withAggregate((a) => void (a.layers.top!.series = []), "series top: missing row");
+    await withAggregate((a) => void (a.layers.top!.activity = []), "activity top: missing row");
+    await withAggregate((a) => void (a.layers.top!.coverage[0]!.fetchErrors = 7), "coverage mismatch on top pypi: fetchErrors");
+
+    // The paper table removed.
+    const adoption = join(outDir(snap), "paper", "adoption.csv");
+    const csv = await Bun.file(adoption).text();
+    rmSync(adoption);
+    await failsWith("paper/adoption.csv is missing");
+    await Bun.write(adoption, csv);
+    expect((await runVerify({ snapshotId: snap })).passed).toBe(true);
+  });
+
+  test("extract and verify read a cache copied to another folder (--cache)", async () => {
+    const snap = "20261025-0004Z";
+    await ensureSnapshot(snap, { asOf: "2026-10-25T00:00:00.000Z", topN: 2, ecosystems: ["pypi"] });
+    const http = new HttpClient({ fetch: mockFetch, cache: new ResponseCache(snap) });
+    await runRank({ ecosystems: ["pypi"], n: 2, snapshotId: snap, http });
+    await runFetch({ ecosystems: ["pypi"], snapshotId: snap, http });
+
+    // The manifest names payloads under data/cache/<id>/; the copy lives elsewhere.
+    const moved = join(TMP, "moved-cache");
+    cpSync(join(TMP, "cache", snap), moved, { recursive: true });
+    rmSync(join(TMP, "cache", snap), { recursive: true, force: true });
+
+    await runExtract({ ecosystems: ["pypi"], snapshotId: snap, cache: ResponseCache.at(moved) });
+    await runAggregate(snap);
+    const rep = await runVerify({ snapshotId: snap, cacheDirOverride: moved });
+    expect(rep.errors).toEqual([]);
+    expect(rep.counts.uniqueResponsesVerified).toBeGreaterThan(0);
   });
 
   test("one failing ecosystem in rank throws RankIncompleteError while saving the succeeding one", async () => {

@@ -48,8 +48,9 @@ export function parseFieldPathSegments(pathStr: string): Array<string | number> 
         i = end + 2;
       } else {
         const close = pathStr.indexOf("]", i + 1);
-        if (close === -1) throw new Error(`malformed field path: ${pathStr}`);
-        segments.push(Number(pathStr.slice(i + 1, close)));
+        const index = close === -1 ? "" : pathStr.slice(i + 1, close);
+        if (!/^\d+$/.test(index)) throw new Error(`malformed field path: ${pathStr}`);
+        segments.push(Number(index));
         i = close + 1;
       }
     } else {
@@ -89,7 +90,8 @@ export function resolveFieldIndependent(
       cur = undefined;
       break;
     }
-    cur = (cur as Record<string | number, unknown>)[seg];
+    // Own properties only: `constructor` or `__proto__` must not resolve to Object.prototype.
+    cur = Object.hasOwn(cur, seg) ? (cur as Record<string | number, unknown>)[seg] : undefined;
   }
 
   if (subSpec === null) {
@@ -97,6 +99,10 @@ export function resolveFieldIndependent(
   }
 
   const dotIdx = subSpec.indexOf(".");
+  if (dotIdx <= 0 || dotIdx === subSpec.length - 1) {
+    pushErr(`malformed decoder field '${fieldExpr}' (expected outer#decoder.key)`);
+    return null;
+  }
   const decoderName = subSpec.slice(0, dotIdx);
   const subKey = subSpec.slice(dotIdx + 1);
   const decodeFn = DECODERS[decoderName];

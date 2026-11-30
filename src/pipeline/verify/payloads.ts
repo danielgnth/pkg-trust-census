@@ -4,15 +4,39 @@
  * field to the traced value.
  */
 
+import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { sha256 } from "../../http/cache.ts";
 import type { CacheEntry, FieldTrace } from "../../types.ts";
 import type { ErrorLog } from "./errors.ts";
-import { resolveFieldIndependent } from "./fields.ts";
+import { parseFieldPathSegments, resolveFieldIndependent, splitDecoder } from "./fields.ts";
 import type { CompiledSchemas } from "./schemas.ts";
 import type { TraceRef } from "./signals.ts";
 import { INDEPENDENT_WIRE_PARSERS } from "./wire.ts";
+
+/** Computed here rather than imported from the cache module whose digests are being checked. */
+const sha256 = (text: string): string => createHash("sha256").update(text, "utf8").digest("hex");
+
+/**
+ * Where a payload lies when the cache was moved: payloads sit at
+ * `<cache>/<ecosystem>/<package slug>/<url hash>.json.gz`, and manifests written by `fetch` name
+ * them from the working directory, so the last three segments are resolved against the override.
+ */
+const movedPayloadPath = (cacheDir: string, entryPath: string): string =>
+  join(cacheDir, ...entryPath.split(/[\\/]/).slice(-3));
+
+/**
+ * Whole-package version listings: a release signal's trace into one must cite the record of that
+ * release (`versions[i]` on crates.io, `[i]` on RubyGems), read from the parsed body.
+ */
+const LISTING_VERSION: Record<string, (parsed: unknown, segs: Array<string | number>) => unknown> = {
+  "crates.versions_page": (parsed, segs) =>
+    segs[0] === "versions" && typeof segs[1] === "number"
+      ? (parsed as { versions?: Array<{ num?: unknown }> } | null)?.versions?.[segs[1]]?.num
+      : undefined,
+  "rubygems.versions": (parsed, segs) =>
+    typeof segs[0] === "number" ? (parsed as Array<{ number?: unknown }> | null)?.[segs[0]]?.number : undefined,
+};
 
 export interface PayloadCounts {
   uniqueResponsesVerified: number;
@@ -39,15 +63,15 @@ export async function checkPayloads(opts: {
     if (body === null) continue;
     counts.uniqueResponsesVerified++;
 
-    const byEndpoint = new Map<string, FieldTrace[]>();
+    const byEndpoint = new Map<string, TraceRef[]>();
     for (const ref of refs) {
       checkOwnership(entry, cacheKey, ref, body.sha, opts.log);
       const group = byEndpoint.get(ref.trace.endpointId);
-      if (group) group.push(ref.trace);
-      else byEndpoint.set(ref.trace.endpointId, [ref.trace]);
+      if (group) group.push(ref);
+      else byEndpoint.set(ref.trace.endpointId, [ref]);
     }
-    for (const [endpointId, traces] of byEndpoint) {
-      checkEndpointTraces({ endpointId, traces, entry, cacheKey, text: body.text, counts, ...opts });
+    for (const [endpointId, endpointRefs] of byEndpoint) {
+      checkEndpointTraces({ endpointId, refs: endpointRefs, entry, cacheKey, text: body.text, counts, ...opts });
     }
   }
   return counts;
@@ -60,7 +84,7 @@ async function readVerifiedBody(
   cacheDirOverride: string | undefined,
   log: ErrorLog,
 ): Promise<{ text: string; sha: string } | null> {
-  const path = cacheDirOverride ? join(cacheDirOverride, entry.path) : entry.path;
+  const path = cacheDirOverride ? movedPayloadPath(cacheDirOverride, entry.path) : entry.path;
   const gz = Bun.file(path);
   if (!(await gz.exists())) {
     log.push(`cached payload missing on disk: ${path}`);
@@ -86,8 +110,7 @@ function checkOwnership(entry: CacheEntry, cacheKey: string, { signal, trace }: 
   if (entry.ecosystem !== signal.ecosystem) {
     log.push(`witness ecosystem mismatch on ${cacheKey}: manifest=${entry.ecosystem}, signal=${signal.ecosystem}`);
   }
-  // `_draw`: activity checks made once for the random draw and reused by extraction.
-  if (entry.package !== signal.package && entry.package !== "_draw") {
+  if (entry.package !== signal.package) {
     log.push(`witness package mismatch on ${cacheKey}: manifest=${entry.package}, signal=${signal.package}`);
   }
   if (trace.sha256 !== sha) {
@@ -101,7 +124,7 @@ function checkOwnership(entry: CacheEntry, cacheKey: string, { signal, trace }: 
 /** Schema-validates one response as one endpoint, then resolves each of its traced fields. */
 function checkEndpointTraces(o: {
   endpointId: string;
-  traces: readonly FieldTrace[];
+  refs: readonly TraceRef[];
   entry: CacheEntry;
   cacheKey: string;
   text: string;
@@ -148,7 +171,21 @@ function checkEndpointTraces(o: {
     o.counts.schemasValidated++;
   }
 
-  for (const t of o.traces) {
+  const listed = LISTING_VERSION[endpointId];
+  for (const { signal, trace: t } of o.refs) {
+    if (listed && signal.scope === "release" && signal.version) {
+      let version: unknown;
+      try {
+        version = listed(parsed, parseFieldPathSegments(splitDecoder(t.field).outer));
+      } catch {
+        version = undefined; // the malformed path is reported when the field is resolved below
+      }
+      if (version !== undefined && version !== signal.version) {
+        log.push(
+          `${signal.ecosystem}/${signal.package}@${signal.version} ${signal.signal}: ${endpointId} trace '${t.field}' cites the record of ${JSON.stringify(version)}`,
+        );
+      }
+    }
     const actual = resolveFieldIndependent(
       parsed,
       entry.httpStatus,

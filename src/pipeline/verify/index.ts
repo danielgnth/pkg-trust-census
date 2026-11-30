@@ -13,8 +13,7 @@
  * Writes `verification.json`, a machine-checkable certificate of the run.
  */
 
-import { join } from "node:path";
-import { manifestPath } from "../../http/cache.ts";
+import { manifestPathIn, snapshotCacheDir } from "../../data-dir.ts";
 import type { PackageRecord, SignalPoint, SnapshotAggregate } from "../../types.ts";
 import { readGzipJsonl, readJson, readJsonl } from "../shared/files.ts";
 import { jsonOutput, writeOutputs } from "../shared/output.ts";
@@ -32,7 +31,7 @@ import { ErrorLog } from "./errors.ts";
 import { loadManifest } from "./manifest.ts";
 import { checkPayloads } from "./payloads.ts";
 import { compileSchemas } from "./schemas.ts";
-import { checkSignals, type TimeBounds } from "./signals.ts";
+import { checkCompleteness, checkSignals, checkTrustDowngrades, type TimeBounds } from "./signals.ts";
 import type { ExportedEndpointEntry, ExternalOracle, VerificationReport } from "./types.ts";
 
 export type * from "./types.ts";
@@ -53,11 +52,13 @@ export async function runVerify(opts: {
   const signals = await readGzipJsonl<SignalPoint>(signalsJsonlGzPath(snapshotId));
   const agg = await readJson<SnapshotAggregate>(aggregatePath(snapshotId));
   const manifest = await loadManifest(
-    cacheDirOverride ? join(cacheDirOverride, "manifest.jsonl") : manifestPath(snapshotId),
+    manifestPathIn(cacheDirOverride ?? snapshotCacheDir(snapshotId)),
     log,
   );
 
   const { tracesByCacheKey, fieldTraces, signalsReDerived } = checkSignals(signals, bounds, log);
+  checkCompleteness(packages, signals, log);
+  checkTrustDowngrades(signals, agg.ecosystems, log);
   const payloads = await checkPayloads({
     tracesByCacheKey,
     manifest,
@@ -68,7 +69,7 @@ export async function runVerify(opts: {
   opts.onProgress?.(
     `verified ${payloads.uniqueResponsesVerified} cached payloads, ${payloads.schemasValidated} schemas, ${signalsReDerived} rules, ${fieldTraces} field traces`,
   );
-  const aggCounts = checkAggregate(agg, packages, signals, log);
+  const aggCounts = checkAggregate(agg, packages, signals, new Date(bounds.windowStartMs).toISOString(), log);
   await checkAdoptionCsv(outDir(snapshotId), agg, log);
   const depsdev = opts.depsdev ? await opts.depsdev(packages, signals) : undefined;
 
@@ -95,8 +96,13 @@ export async function runVerify(opts: {
 async function timeBounds(snapshotId: string): Promise<TimeBounds> {
   const cfg = await loadSnapshot(snapshotId);
   const asOfMs = Date.parse(cfg.asOf);
+  // 36 calendar months back, the day clamped to the month's end (restated from `core/versions.ts`).
   const windowStart = new Date(asOfMs);
+  const day = windowStart.getUTCDate();
+  windowStart.setUTCDate(1);
   windowStart.setUTCMonth(windowStart.getUTCMonth() - 36);
+  const lastDay = new Date(Date.UTC(windowStart.getUTCFullYear(), windowStart.getUTCMonth() + 1, 0)).getUTCDate();
+  windowStart.setUTCDate(Math.min(day, lastDay));
   return {
     asOfMs,
     latestCeilingMs: cfg.finishedAt ? Date.parse(cfg.finishedAt) : asOfMs,

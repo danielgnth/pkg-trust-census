@@ -19,7 +19,11 @@ const pct1 = (p: number | null) => (p === null ? "nan" : (Math.round(p * 1000) /
 
 export async function checkAdoptionCsv(dir: string, agg: SnapshotAggregate, log: ErrorLog): Promise<void> {
   const file = Bun.file(join(dir, "paper", "adoption.csv"));
-  if (!agg.layers.top || !(await file.exists())) return;
+  if (!SAMPLE_LAYERS.some((l) => agg.layers[l])) return;
+  if (!(await file.exists())) {
+    log.push("paper/adoption.csv is missing");
+    return;
+  }
   const rows = parseCsv(await file.text(), { columns: true }) as Array<Record<string, string>>;
   const ecosystems = agg.ecosystems.map((m) => m.id);
   if (rows.length !== ecosystems.length) {

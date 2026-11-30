@@ -25,10 +25,12 @@ function readTlv(buf: Uint8Array, offset: number): Asn1Tlv | null {
   } else {
     const n = b1 & 0x7f;
     if (n === 0 || n > 4 || start + n > buf.length) return null;
-    for (let i = 0; i < n; i++) len = (len << 8) | buf[start + i]!;
+    // Multiply rather than shift: `<< 8` on a 4-byte length with its top bit set goes negative,
+    // and a negative length would move `next` backwards (an endless `listChildren` loop).
+    for (let i = 0; i < n; i++) len = len * 256 + buf[start + i]!;
     start += n;
   }
-  if (start + len > buf.length) return null;
+  if (len < 0 || start + len > buf.length) return null;
   return { tag, body: buf.subarray(start, start + len), next: start + len };
 }
 
@@ -61,12 +63,8 @@ function decodeOidDotted(oidBytes: Uint8Array): string {
 /** Walks RFC 5280 Certificate -> TBSCertificate -> [3] Extensions structurally. */
 function verifyDecodeFulcioCert(derBase64: string): SourceClaim | null {
   if (!derBase64) return null;
-  let der: Uint8Array;
-  try {
-    der = Uint8Array.from(Buffer.from(derBase64, "base64"));
-  } catch {
-    return null;
-  }
+  // `Buffer.from(_, "base64")` skips invalid characters rather than throwing.
+  const der = Uint8Array.from(Buffer.from(derBase64, "base64"));
   const cert = readTlv(der, 0);
   if (!cert || cert.tag !== 0x30) return null;
   const tbs = readTlv(cert.body, 0);
@@ -129,18 +127,7 @@ function verifyDecodeSlsaPayload(payloadBase64: string): SourceClaim | null {
   };
 }
 
-function verifyDecodeInTotoStatement(b64: string): { predicateType: string | null } | null {
-  if (!b64) return null;
-  try {
-    const obj = JSON.parse(Buffer.from(b64, "base64").toString("utf8"));
-    return { predicateType: typeof obj?.predicateType === "string" ? obj.predicateType : null };
-  } catch {
-    return null;
-  }
-}
-
 export const DECODERS: Record<string, (b64: string) => unknown> = {
   fulcio: verifyDecodeFulcioCert,
   slsa: verifyDecodeSlsaPayload,
-  intoto: verifyDecodeInTotoStatement,
 };
