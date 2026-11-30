@@ -4,7 +4,7 @@
  */
 
 import { join } from "node:path";
-import { dataDir } from "../../http/cache.ts";
+import { dataDir } from "../../data-dir.ts";
 import type { EcosystemId, SampleLayer } from "../../types.ts";
 
 export const snapshotsDir = (): string => join(dataDir(), "snapshots");
