@@ -28,7 +28,10 @@ export function parseMavenMetadataXml(xml: string): { release: string | null; ve
   if (!/<metadata[\s>]/.test(xml)) {
     throw new WireParseError("maven.metadata_xml", "missing <metadata> root element");
   }
-  const versions = [...xml.matchAll(/<version>\s*([^<\s]+)\s*<\/version>/g)].map((m) => m[1]!);
+  // Only `<versioning><versions>`: a legacy top-level `<version>` (the artifact's own) is not a
+  // release list entry, and the verifier's parse selects `versioning > versions > version`.
+  const list = /<versions>([\s\S]*?)<\/versions>/.exec(xml)?.[1] ?? "";
+  const versions = [...list.matchAll(/<version>\s*([^<\s]+)\s*<\/version>/g)].map((m) => m[1]!);
   const release = /<release>\s*([^<\s]+)\s*<\/release>/.exec(xml)?.[1] ?? null;
   return { release, versions };
 }

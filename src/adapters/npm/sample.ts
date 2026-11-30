@@ -81,6 +81,8 @@ export const drawSource: DrawSource = {
     const res = await port.endpoints.read(npmPackument, { package: name }, { ecosystem: "npm", package: name });
     if (!res.data) return { latestRelease: null, missing: "not on npm" };
     const releases = Object.keys(res.data.versions ?? {}).filter((v) => !isNpmSecurityPlaceholder(v));
+    // Kept as one reason for both an empty and a placeholder-only version map: the rejection
+    // reason is part of the draw record, which must stay byte-identical for a given seed.
     if (releases.length === 0) return { latestRelease: null, missing: NPM_NO_RELEASE_LEFT };
     const timeMap = res.data.time ?? {};
     return {

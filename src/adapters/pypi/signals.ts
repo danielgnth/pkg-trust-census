@@ -284,12 +284,16 @@ function pypiTrustRelease(
       traces: [fileTrace],
     };
   }
+  // PyPI accepts PEP 740 attestations only from Trusted Publishers, so a file with provenance was
+  // trusted-published (the `trusted_publishing` rule reads the same field). An unreadable bundle
+  // or a certificate naming no repository and commit is still that level, never `signed`, which
+  // would rank it below its own earlier trusted-published releases (a false downgrade).
   if (!prov?.ok) {
     return {
       version: r.version,
       publishedAt: r.publishedAt,
       prerelease: r.prerelease,
-      evidence: "signed",
+      evidence: "trusted_publisher",
       traces: [fileTrace, ...(prov ? [prov.statusTrace()] : [])],
     };
   }
@@ -304,7 +308,7 @@ function pypiTrustRelease(
   );
   const evidence: TrustLevel = namesRepositoryAndCommit(fulcio.data)
     ? "trusted_publisher_source"
-    : "signed";
+    : "trusted_publisher";
   return {
     version: r.version,
     publishedAt: r.publishedAt,

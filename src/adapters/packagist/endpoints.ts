@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { defineEndpoint } from "../../core/endpoint.ts";
+import { defineEndpoint, requireHttpsOn } from "../../core/endpoint.ts";
 
 export const packagistPopular = defineEndpoint({
   id: "packagist.popular",
@@ -16,7 +16,7 @@ export const packagistPopular = defineEndpoint({
     ),
     next: z.string().nullable().optional(),
   }),
-  request: (p: { url: string }) => ({ url: p.url }),
+  request: (p: { url: string }) => ({ url: requireHttpsOn(p.url, "packagist.org", "packagist.popular") }),
 });
 
 export const packagistPackage = defineEndpoint({

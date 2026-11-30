@@ -16,12 +16,17 @@ export async function rankTop(n: number, port: EndpointPort): Promise<Candidate[
     package: RANKING_CACHE_KEY,
   });
   if (!res.data?.rows.length) throw new Error("no rows in PyPI top ranking source");
-  return [...res.data.rows]
-    .sort((a, b) => b.download_count - a.download_count)
+  // Normalized before cutting to `n`: two spellings of one project are one candidate.
+  const byName = new Map<string, { name: string; download_count: number }>();
+  for (const row of [...res.data.rows].sort((a, b) => b.download_count - a.download_count)) {
+    const name = normalizePypiName(row.project);
+    if (!byName.has(name)) byName.set(name, { name, download_count: row.download_count });
+  }
+  return [...byName.values()]
     .slice(0, n)
     .map((row, i) => ({
       ecosystem: "pypi",
-      name: normalizePypiName(row.project),
+      name: row.name,
       layer: "top",
       rank: i + 1,
       rankFrame: "downloads",

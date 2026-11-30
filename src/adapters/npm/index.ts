@@ -9,7 +9,7 @@ import {
 import type { Candidate, ExtractedPackage } from "../../types.ts";
 import type { CollectContext, RegistryPlugin } from "../types.ts";
 import { npmAttestations, npmPackument } from "./endpoints.ts";
-import { DEPSDEV_SYSTEM, isNpmSecurityPlaceholder, NPM_NO_RELEASE_LEFT } from "./helpers.ts";
+import { DEPSDEV_SYSTEM, isNpmSecurityPlaceholder, npmNoReleaseReason } from "./helpers.ts";
 import { drawSource, rankTop } from "./sample.ts";
 import { extractNpmSignals } from "./signals.ts";
 
@@ -17,7 +17,8 @@ export interface NpmBundle {
   packument: Validated<typeof npmPackument>;
   kept: KeptVersion<VersionLike>[];
   attestations: Map<string, Validated<typeof npmAttestations>>;
-  removed: boolean;
+  /** Why the package has no real release (removed, or never published), or null. */
+  noRelease: string | null;
 }
 
 export const npmPlugin: RegistryPlugin<NpmBundle> = {
@@ -64,7 +65,8 @@ export const npmPlugin: RegistryPlugin<NpmBundle> = {
     }
 
     const allVersions = Object.keys(packument.data.versions);
-    const removed = allVersions.every(isNpmSecurityPlaceholder);
+    // `[].every(...)` is true, so an empty version map is told apart from a removed package.
+    const noRelease = npmNoReleaseReason(allVersions);
     const timeMap = packument.data.time ?? {};
     const records: VersionLike[] = allVersions
       .filter((v) => !isNpmSecurityPlaceholder(v))
@@ -87,17 +89,17 @@ export const npmPlugin: RegistryPlugin<NpmBundle> = {
       }
     }
 
-    return { packument, kept, attestations, removed };
+    return { packument, kept, attestations, noRelease };
   },
 
   extract(candidate: Candidate, bundle: NpmBundle, ctx: CollectContext): ExtractedPackage {
-    if (bundle.removed) {
+    if (bundle.noRelease) {
       return {
         ecosystem: "npm",
         name: candidate.name,
         latestVersion: null,
         latestPublishDate: null,
-        notPackage: NPM_NO_RELEASE_LEFT,
+        notPackage: bundle.noRelease,
         keptVersions: [],
         signals: [],
       };

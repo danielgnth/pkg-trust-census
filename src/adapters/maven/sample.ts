@@ -48,6 +48,11 @@ export const drawSource: DrawSource = {
     if (res.status !== 200) {
       return { latestRelease: null, missing: `no maven-metadata.xml (HTTP ${res.status})` };
     }
+    // The landmark `parseMavenMetadataXml` checks: an HTML error page served with 200 is no
+    // metadata at all, not a package without a `<lastUpdated>`.
+    if (!/<metadata[\s>]/.test(res.body)) {
+      return { latestRelease: null, missing: "maven-metadata.xml is not Maven metadata XML" };
+    }
     const m = /<lastUpdated>\s*(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})\s*<\/lastUpdated>/.exec(
       res.body,
     );

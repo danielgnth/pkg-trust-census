@@ -21,8 +21,13 @@ export function flattenCrateVersionPages(
   pages: ReadonlyArray<Validated<typeof cratesVersionsPage>>,
 ): CrateVersionRecord[] {
   const records: CrateVersionRecord[] = [];
+  // A release published while paging shifts older ones onto the next page, so one can be listed
+  // twice; keep its first record, or every signal of it would be emitted twice.
+  const seen = new Set<string>();
   for (const page of pages) {
     for (const [indexInPage, raw] of (page.data?.versions ?? []).entries()) {
+      if (seen.has(raw.num)) continue;
+      seen.add(raw.num);
       records.push({
         version: raw.num,
         publishedAt: raw.created_at,

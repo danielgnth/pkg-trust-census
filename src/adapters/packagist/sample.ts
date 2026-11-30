@@ -5,13 +5,14 @@
 
 import { paginate } from "../../core/combinators.ts";
 import type { DrawSource } from "../../core/draw.ts";
-import { DRAW_CACHE_KEY, RANKING_CACHE_KEY, type EndpointPort } from "../../core/endpoint.ts";
+import { RANKING_CACHE_KEY, type EndpointPort } from "../../core/endpoint.ts";
 import { newestBefore } from "../../core/versions.ts";
 import type { Candidate } from "../../types.ts";
 import { packagistP2, packagistPopular } from "./endpoints.ts";
 
 export async function rankTop(n: number, port: EndpointPort): Promise<Candidate[]> {
-  const rows: Array<{ name: string; downloads: number }> = [];
+  // Keyed by name: a package moving across a page boundary while paging is listed twice.
+  const rows = new Map<string, { name: string; downloads: number }>();
   await paginate({
     port,
     endpoint: packagistPopular,
@@ -19,14 +20,14 @@ export async function rankTop(n: number, port: EndpointPort): Promise<Candidate[
     ctx: { ecosystem: "packagist", package: RANKING_CACHE_KEY },
     stopWhen: (page) => {
       if (!page.data?.packages.length) return true;
-      rows.push(...page.data.packages);
-      return rows.length >= n;
+      for (const p of page.data.packages) if (!rows.has(p.name)) rows.set(p.name, p);
+      return rows.size >= n;
     },
     nextParams: (page) => (page.data?.next ? { url: page.data.next } : null),
   });
-  if (rows.length === 0) throw new Error("no packages returned by Packagist popular.json");
+  if (rows.size === 0) throw new Error("no packages returned by Packagist popular.json");
 
-  return rows.slice(0, n).map((r, i) => ({
+  return [...rows.values()].slice(0, n).map((r, i) => ({
     ecosystem: "packagist",
     name: r.name,
     layer: "top",
@@ -53,7 +54,7 @@ export const drawSource: DrawSource = {
     const res = await port.endpoints.read(
       packagistP2,
       { package: name },
-      { ecosystem: "packagist", package: DRAW_CACHE_KEY },
+      { ecosystem: "packagist", package: name },
     );
     if (!res.data) return { latestRelease: null };
     return {

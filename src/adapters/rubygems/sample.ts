@@ -61,6 +61,8 @@ async function rubygemsDumpKey(port: DrawPort, asOf: Date): Promise<string> {
   do {
     const url: string = `${RUBYGEMS_DUMPS}/?list-type=2&prefix=production/public_postgresql/${token ? `&continuation-token=${encodeURIComponent(token)}` : ""}`;
     const xml: string = await port.text(url);
+    // An S3 error or an HTML page would read as "no dumps" and end the listing early.
+    if (!/<ListBucketResult[\s>]/.test(xml)) throw new Error(`not an S3 bucket listing: ${url}`);
     keys.push(...[...xml.matchAll(/<Key>([^<]+public_postgresql\.tar)<\/Key>/g)].map((m) => m[1]!));
     token = /<IsTruncated>true<\/IsTruncated>/.test(xml)
       ? (/<NextContinuationToken>([^<]+)</.exec(xml)?.[1] ?? null)
@@ -95,11 +97,21 @@ export async function rubygemsLatest(dump: AsyncIterable<Uint8Array>, asOf: Date
       entry.resume();
       continue;
     }
-    let block: { table: string; columns: string[] } | null = null;
+    // A COPY block's column positions, looked up once per block rather than once per row of a
+    // multi-million-row dump; a missing column fails loudly instead of reading `undefined`.
+    let block: { table: string; at: Record<string, number> } | null = null;
     for await (const line of readLines(gunzipped(entry))) {
       if (!block) {
         const copy = /^COPY public\.(rubygems|versions) \(([^)]+)\) FROM stdin;$/.exec(line);
-        if (copy) block = { table: copy[1]!, columns: copy[2]!.split(",").map((c) => c.trim()) };
+        if (copy) {
+          const table = copy[1]!;
+          const columns = copy[2]!.split(",").map((c) => c.trim());
+          const needed = table === "rubygems" ? ["id", "name"] : ["rubygem_id", "indexed", "created_at"];
+          const at = Object.fromEntries(needed.map((c) => [c, columns.indexOf(c)]));
+          const missing = needed.filter((c) => at[c]! < 0);
+          if (missing.length) throw new Error(`RubyGems dump: ${table} lacks column(s) ${missing.join(", ")}`);
+          block = { table, at };
+        }
         continue;
       }
       if (line === "\\.") {
@@ -107,13 +119,13 @@ export async function rubygemsLatest(dump: AsyncIterable<Uint8Array>, asOf: Date
         continue;
       }
       const cells = line.split("\t");
-      const col = (name: string) => cells[block!.columns.indexOf(name)];
-      if (block.table === "rubygems") names.set(col("id")!, col("name")!);
+      const at = block.at;
+      if (block.table === "rubygems") names.set(cells[at.id!]!, cells[at.name!]!);
       else {
-        const id = col("rubygem_id")!;
+        const id = cells[at.rubygem_id!]!;
         withVersions.add(id);
-        if (col("indexed") === "t") indexed.add(id);
-        const t = newestBefore([newest.get(id), pgTime(col("created_at"))], asOf);
+        if (cells[at.indexed!] === "t") indexed.add(id);
+        const t = newestBefore([newest.get(id), pgTime(cells[at.created_at!])], asOf);
         if (t) newest.set(id, t);
       }
     }

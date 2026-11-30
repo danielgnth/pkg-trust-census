@@ -92,7 +92,9 @@ export function extractNpmSignals(args: {
             details: {
               claimLevel: "signed",
               hasSignedBundle: true,
-              claimRead: false,
+              // A bundle that was read but holds no SLSA statement names no source; only an
+              // unreadable bundle (an error status) is an unread claim.
+              claimRead: Boolean(bundle?.ok),
               repository: null,
               commit: null,
               workflow: null,

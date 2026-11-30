@@ -15,7 +15,7 @@ import type {
   EcosystemId,
   ExtractedPackage,
   HostPolicy,
-  LaunchMechanism,
+  MechanismLaunch,
   RankFrame,
   ReleaseSignalId,
   SignalMeta,
@@ -26,11 +26,7 @@ export interface CollectContext {
   asOf: Date;
 }
 
-export interface PluginLaunch {
-  readonly mechanism: LaunchMechanism;
-  readonly date: string | null;
-  readonly note?: string;
-}
+export type PluginLaunch = MechanismLaunch;
 
 
 export interface RegistryPlugin<Bundle = unknown> {

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { defineEndpoint } from "../../core/endpoint.ts";
+import { defineEndpoint, requireQuery } from "../../core/endpoint.ts";
 
 export const CrateVersionSchema = z.looseObject({
   num: z.string(),
@@ -38,7 +38,7 @@ export const cratesTopRanking = defineEndpoint({
       .optional(),
   }),
   request: (p: { query: string }) => ({
-    url: `https://crates.io/api/v1/crates${p.query}`,
+    url: `https://crates.io/api/v1/crates${requireQuery(p.query, "crates.top_ranking")}`,
   }),
 });
 
@@ -57,7 +57,7 @@ export const cratesVersionsPage = defineEndpoint({
       .optional(),
   }),
   request: (p: { crate: string; query: string }) => ({
-    url: `https://crates.io/api/v1/crates/${encodeURIComponent(p.crate)}/versions${p.query}`,
+    url: `https://crates.io/api/v1/crates/${encodeURIComponent(p.crate)}/versions${requireQuery(p.query, "crates.versions_page")}`,
   }),
 });
 

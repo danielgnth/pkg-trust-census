@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { defineEndpoint } from "../../core/endpoint.ts";
+import { defineEndpoint, requireHttpsOn } from "../../core/endpoint.ts";
 import { decodeSlsaPayload, SourceClaimSchema } from "../../core/wire.ts";
 import { npmPackumentUrl } from "./helpers.ts";
 
@@ -91,7 +91,7 @@ export const npmAttestations = defineEndpoint({
       decode: decodeSlsaPayload,
     },
   },
-  request: (p: { url: string }) => ({ url: p.url }),
+  request: (p: { url: string }) => ({ url: requireHttpsOn(p.url, "registry.npmjs.org", "npm.attestations") }),
 });
 
 export const npmDownloadsBulk = defineEndpoint({

@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { defineEndpoint } from "../../core/endpoint.ts";
-import { decodeFulcioCert, decodeInTotoStatement, SourceClaimSchema } from "../../core/wire.ts";
+import { defineEndpoint, requireHttpsOn } from "../../core/endpoint.ts";
+import { decodeFulcioCert, SourceClaimSchema } from "../../core/wire.ts";
 import { pypiJsonUrl, pypiSimpleUrl, SIMPLE_ACCEPT } from "./helpers.ts";
 
 export const pypiTopRanking = defineEndpoint({
@@ -65,10 +65,6 @@ export const pypiProjectJson = defineEndpoint({
   }),
 });
 
-const InTotoPredicateSchema = z.object({
-  predicateType: z.string().nullable(),
-});
-
 export const pypiProvenance = defineEndpoint({
   id: "pypi.provenance",
   source: "pypi",
@@ -112,11 +108,6 @@ export const pypiProvenance = defineEndpoint({
       schema: SourceClaimSchema,
       decode: decodeFulcioCert,
     },
-    intoto: {
-      description: "Base64 in-toto statement envelope predicateType",
-      schema: InTotoPredicateSchema,
-      decode: decodeInTotoStatement,
-    },
   },
-  request: (p: { url: string }) => ({ url: p.url }),
+  request: (p: { url: string }) => ({ url: requireHttpsOn(p.url, "pypi.org", "pypi.provenance") }),
 });

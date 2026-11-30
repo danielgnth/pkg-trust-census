@@ -28,11 +28,28 @@ export function parseRubygemsVersionPageHtml(html: string): { pushedBy: Rubygems
     return {
       pushedBy: {
         kind: "trusted_publisher",
-        name: (title[1] ?? title[2])!.replace(/&amp;/g, "&"),
+        name: decodeHtmlEntities((title[1] ?? title[2])!),
       },
     };
   }
   return { pushedBy: null };
+}
+
+const NAMED_ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: "\u00a0" };
+
+/**
+ * Decodes the HTML character references an attribute value can hold, in one pass (so `&amp;lt;`
+ * stays `&lt;`), as the verifier's DOM parse does; unescaping only `&amp;` made a workflow title
+ * with `&quot;` or `&#39;` differ from the verified value.
+ */
+function decodeHtmlEntities(s: string): string {
+  return s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, ref: string) => {
+    if (ref[0] === "#") {
+      const code = ref[1] === "x" || ref[1] === "X" ? parseInt(ref.slice(2), 16) : parseInt(ref.slice(1), 10);
+      return Number.isFinite(code) && code <= 0x10ffff ? String.fromCodePoint(code) : whole;
+    }
+    return NAMED_ENTITIES[ref.toLowerCase()] ?? whole;
+  });
 }
 
 export function rubygemsPlatformSuffix(record: GemVersionRecord): string {

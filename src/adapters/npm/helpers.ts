@@ -6,6 +6,15 @@ export const NPM_BULK_DOWNLOADS_LIMIT = 128;
 export const NPM_NO_RELEASE_LEFT =
   "npm removed every release; only its security holding package (0.0.1-security) is left";
 
+/** A packument with an empty `versions` map: unpublished, with no security holding package. */
+export const NPM_NO_VERSIONS = "npm lists no published versions";
+
+/** Why a packument's version list holds no real release, or null when it holds one. */
+export function npmNoReleaseReason(versions: readonly string[]): string | null {
+  if (versions.length === 0) return NPM_NO_VERSIONS;
+  return versions.every(isNpmSecurityPlaceholder) ? NPM_NO_RELEASE_LEFT : null;
+}
+
 export function npmPackumentUrl(name: string): string {
   return `https://registry.npmjs.org/${name.replace("/", "%2F")}`;
 }

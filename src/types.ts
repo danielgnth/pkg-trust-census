@@ -176,7 +176,6 @@ export interface CacheEntry {
   ecosystem: EcosystemId;
   package: string;
   path: string;
-  requestBody?: string;
 }
 
 export interface FetchResult {
@@ -276,6 +275,13 @@ export interface ClaimSplit {
 /** Mechanisms with a GA launch date (`RegistryPlugin.launches`), in `eligible` table order. */
 export const LAUNCH_MECHANISMS = ["trusted_publishing", "signed_claim", "source_named", "token_lockout"] as const;
 export type LaunchMechanism = (typeof LAUNCH_MECHANISMS)[number];
+
+/** A mechanism's GA launch (`RegistryPlugin.launches`); no date: always there (mandatory). */
+export interface MechanismLaunch {
+  readonly mechanism: LaunchMechanism;
+  readonly date: string | null;
+  readonly note?: string;
+}
 
 export interface EligibleCell {
   ecosystem: EcosystemId;
@@ -401,7 +407,11 @@ export interface EcosystemMeta {
   label: string;
   hasUpload: boolean;
   hasSigning: boolean;
+  /** How the top layer is ranked when no package records it. */
+  rankFrame: Exclude<RankFrame, "random">;
   signals: Record<ReleaseSignalId, SignalMeta>;
+  /** Mechanism launches, so `eligible` can be checked for missing cells. */
+  launches: MechanismLaunch[];
   trustHistory: TrustHistoryMeta;
   depsdev: DepsdevMapping | null;
 }
