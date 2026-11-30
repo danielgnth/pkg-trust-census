@@ -18,14 +18,14 @@
     "@types/semver": "^7.8.0",
     "@types/tar-stream": "^3.1.5",
     "@types/validate-npm-package-name": "^4.0.2",
-    "ajv": "^8.20.0",
-    "ajv-formats": "^3.0.1",
     "typescript": "^5"
   },
   "dependencies": {
     "@google-cloud/bigquery": "^9.4.0",
     "@observablehq/plot": "^0.6.17",
     "@renovatebot/pep440": "^5.0.1",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
     "csv-parse": "^7.0.3",
     "csv-stringify": "^6.9.0",
     "google-auth-library": "^11.3.1",
