@@ -4,6 +4,7 @@
  */
 
 import {
+  LAUNCH_MECHANISMS,
   MATRIX_SIGNALS,
   RELEASE_SIGNALS,
   type ClaimTally,
@@ -19,7 +20,7 @@ import {
 import type { Ecosystems } from "../shared.ts";
 import { intervalText, LAUNCH_LABEL, pctText, rule, shareText, SIGNAL_LABEL, TRUST_LEVEL_LABEL, wilson } from "./format.ts";
 
-/** What every section reads: the layers drawn (top first) and the top layer's ecosystems. */
+/** What every section reads: the layers drawn (top first) and the ecosystems of any layer. */
 interface Paper {
   eco: Ecosystems;
   snap: SnapshotAggregate;
@@ -46,7 +47,8 @@ export function renderPaperMarkdown(
     snap,
     top,
     aggs,
-    ecosystems: eco.among(top.coverage.map((c) => c.ecosystem)),
+    // Every layer's ecosystems: one that failed in `top` but was drawn in `random` still gets a row.
+    ecosystems: eco.among(aggs.flatMap((a) => a.coverage.map((c) => c.ecosystem))),
     label: (e) => eco.label(e),
     both: (f) => aggs.map(f).join(" | "),
     head: (label) => aggs.map((a) => `${label} (${a.layer})`).join(" | "),
@@ -80,6 +82,8 @@ export function renderPaperMarkdown(
 const matrixShare = (a: LayerAggregate, e: EcosystemId, signal: string) => {
   const c = a.matrix.find((m) => m.ecosystem === e && m.signal === signal);
   if (!c || c.availability === "no_mechanism") return "no mechanism";
+  if (c.availability === "not_exposed") return "not exposed";
+  if (c.availability === "not_applicable") return "n/a";
   return shareText(c, c.availability === "inferred");
 };
 
@@ -108,15 +112,15 @@ const ladderText = (c: ClaimTally | undefined) => {
 };
 
 /** The signed-claim ladder of latest releases: none · signed · source named · unknown. */
-function claimLadder({ top, aggs, label }: Paper): string[] {
+function claimLadder({ aggs, ecosystems, label }: Paper): string[] {
+  const signing = ecosystems.filter((e) => aggs.some((a) => a.claims.some((c) => c.ecosystem === e)));
   return [
     "### Signed-claim ladder (latest release)",
     "",
     `| Platform | ${aggs.map((a) => `none · signed · source named · unknown (${a.layer})`).join(" | ")} |`,
     rule(aggs.length),
-    ...top.claims.map(
-      (c) =>
-        `| **${label(c.ecosystem)}** | ${aggs.map((a) => ladderText(a.claims.find((x) => x.ecosystem === c.ecosystem))).join(" | ")} |`,
+    ...signing.map(
+      (e) => `| **${label(e)}** | ${aggs.map((a) => ladderText(a.claims.find((x) => x.ecosystem === e))).join(" | ")} |`,
     ),
     "",
   ];
@@ -170,13 +174,20 @@ const eligibleText = (c: EligibleCell | undefined, which: "all" | "eligible") =>
   c ? shareText(c[which], c.lowerBound) : "–";
 
 /** 4: each mechanism's adoption among all latest releases and those since its launch. */
-function eligible({ top, aggs, label, head }: Paper): string[] {
+function eligible({ aggs, ecosystems, label, head }: Paper): string[] {
+  // Every (ecosystem, mechanism) cell of any layer, in ecosystem then mechanism order.
+  const cells = ecosystems.flatMap((e) =>
+    LAUNCH_MECHANISMS.flatMap((m) => {
+      const c = aggs.map((a) => a.eligible.find((x) => x.ecosystem === e && x.mechanism === m)).find(Boolean);
+      return c ? [c] : [];
+    }),
+  );
   return [
     "## 4. Eligible-release denominators",
     "",
     `| Platform | Mechanism | Launch | ${head("All")} | ${head("Eligible")} |`,
     rule(2 + aggs.length * 2),
-    ...top.eligible.map((c) => {
+    ...cells.map((c) => {
       const cs = aggs.map((a) =>
         a.eligible.find((x) => x.ecosystem === c.ecosystem && x.mechanism === c.mechanism),
       );

@@ -20,7 +20,10 @@ export function renderSummaryMarkdown(
   for (const a of aggs) {
     const sampled = a.coverage.reduce((s, c) => s + c.sampled - c.notPackages, 0);
     const extracted = a.coverage.reduce((s, c) => s + c.extracted, 0);
-    const rate = sampled ? (sampled - extracted) / sampled : 0;
+    // Errors, not "sampled minus extracted": a package that extracted cleanly with no kept
+    // release is not measured, but it is not an error either.
+    const errors = a.coverage.reduce((s, c) => s + c.extractErrors, 0);
+    const rate = sampled ? errors / sampled : 0;
     lines.push(
       `## Sample coverage (${a.layer})`,
       "",

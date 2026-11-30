@@ -38,7 +38,13 @@ export async function writeFiles(dir: string, files: ReadonlyArray<readonly [str
 /** The snapshot named by `--snapshot`, else the one with the newest `asOf`. */
 export async function snapshotFromArgs(dataRoot: string): Promise<string> {
   const { values } = parseArgs({ options: { snapshot: { type: "string" } } });
-  if (values.snapshot) return values.snapshot;
+  if (values.snapshot) {
+    // A plain path segment only: the charts step deletes `<data>/out/<id>/charts`.
+    if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(values.snapshot) || values.snapshot.includes("..")) {
+      throw new Error(`invalid snapshot id ${JSON.stringify(values.snapshot)}`);
+    }
+    return values.snapshot;
+  }
   const configs: Array<{ snapshotId: string; asOf: string }> = [];
   const dir = join(dataRoot, "snapshots");
   try {

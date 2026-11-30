@@ -21,8 +21,18 @@ export function matrixSvg(agg: LayerAggregate, eco: Ecosystems): string {
       if (c.signal === "trusted_publishing" && !eco.meta(c.ecosystem).hasUpload) {
         return { col, row, fill: NEUTRAL, ink: INK_2, label: "n/a: forge publishes", title, quiet: true };
       }
-      if (c.availability === "no_mechanism" || c.n === 0 || c.pct == null) {
-        return { col, row, fill: NEUTRAL, ink: INK_2, label: "no mechanism", title, quiet: true };
+      // Distinct reasons for an empty cell: no such mechanism, a registry that does not expose
+      // it, one that does not apply, and no measured release at all (not "no mechanism").
+      const empty =
+        c.availability === "no_mechanism"
+          ? "no mechanism"
+          : c.availability === "not_exposed"
+            ? "not exposed"
+            : c.availability === "not_applicable"
+              ? "n/a"
+              : null;
+      if (empty || c.n === 0 || c.pct == null) {
+        return { col, row, fill: NEUTRAL, ink: INK_2, label: empty ?? "no data", title, quiet: true };
       }
       const bound = c.availability === "inferred" && c.u > 0 ? "≥ " : "";
       const label = `${bound}${pctText(c.pct)} (${c.t}/${c.n})`;
