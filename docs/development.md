@@ -31,6 +31,7 @@ bun run viz           --snapshot <id>           # reads ONLY aggregate.json -> d
 | Path | Layer / Role |
 |---|---|
 | `src/types.ts` | Dependency-free core domain types (`SignalPoint`, `FieldTrace`, `SnapshotAggregate`, etc.) |
+| `src/data-dir.ts` | Dependency-free `data/` root (`PKG_TRUST_DATA_DIR`) and cache-folder paths, shared by the cache, the steps, the verifier, and providers |
 | `src/core/wire.ts` | Layer 2 open-standard decoders: Fulcio X.509 DER OIDs, base64 DSSE SLSA statements, in-toto predicates |
 | `src/core/endpoint.ts` | Layer 2 `defineEndpoint`, `ValidatedResponse` (atomic value + `FieldTrace` reader), `EndpointPort`, JSON Schema Draft 2020-12 exporter |
 | `src/core/combinators.ts` | Layer 2 `paginate`, `binarySearchAnchors`, and pure `SignalPoint` builders |
