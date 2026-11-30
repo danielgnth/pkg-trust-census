@@ -127,8 +127,8 @@ SELECT
   COUNTIF(newest.attested) AS attested,
   COUNTIF(newest.verified) AS verified,
   COUNTIF(newest.linked) AS linked,
-  COUNTIF(newest.t > TIMESTAMP(DATETIME_SUB(DATETIME(boundary), INTERVAL @months MONTH))) AS active,
-  COUNTIF(newest.attested AND newest.t > TIMESTAMP(DATETIME_SUB(DATETIME(boundary), INTERVAL @months MONTH))) AS active_attested
+  COUNTIF(newest.t >= TIMESTAMP(DATETIME_SUB(DATETIME(boundary), INTERVAL @months MONTH))) AS active,
+  COUNTIF(newest.attested AND newest.t >= TIMESTAMP(DATETIME_SUB(DATETIME(boundary), INTERVAL @months MONTH))) AS active_attested
 FROM anchors
 GROUP BY 1, 2
 ORDER BY 1, 2

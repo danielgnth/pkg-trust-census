@@ -12,7 +12,7 @@ import { mkdir, rename } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import type { z } from "zod";
 import { ACTIVITY_MONTHS, quarterBoundaries } from "../core/versions.ts";
-import { dataDir } from "../http/cache.ts";
+import { dataDir } from "../data-dir.ts";
 import type { BulkFile, EcosystemId, QueryStats, RegistryRow, StoredQuery } from "../types.ts";
 import {
   DEPSDEV_DATASET,
@@ -45,14 +45,24 @@ async function bqClient(): Promise<BigQuery> {
     process.env.GOOGLE_APPLICATION_CREDENTIALS ??
     join(homedir(), ".config", "gcloud", "application_default_credentials.json");
   if (await Bun.file(adc).exists()) return (cachedBq = new BigQuery({ projectId }));
+  // A `gcloud` access token lives about an hour and comes without a refresh token, so the client
+  // asks `gcloud` for a new one when it expires: a long random draw outlives the first.
+  const auth = new OAuth2Client();
+  auth.refreshHandler = gcloudAccessToken;
+  auth.setCredentials(await gcloudAccessToken());
+  return (cachedBq = new BigQuery({ projectId, authClient: auth }));
+}
+
+/** Tokens are refreshed this long before `gcloud`'s one-hour lifetime runs out. */
+const GCLOUD_TOKEN_MS = 45 * 60_000;
+
+async function gcloudAccessToken(): Promise<{ access_token: string; expiry_date: number }> {
   const proc = Bun.spawn(["gcloud", "auth", "print-access-token"], { stdout: "pipe", stderr: "pipe" });
   const token = (await new Response(proc.stdout).text()).trim();
   if ((await proc.exited) !== 0 || !token) {
     throw new Error(`no BigQuery credentials: run \`gcloud auth login\` (${(await new Response(proc.stderr).text()).trim()})`);
   }
-  const auth = new OAuth2Client();
-  auth.setCredentials({ access_token: token });
-  return (cachedBq = new BigQuery({ projectId, authClient: auth }));
+  return { access_token: token, expiry_date: Date.now() + GCLOUD_TOKEN_MS };
 }
 
 /** A stored result, or null when missing or cut short by an interrupted write (it is then re-run). */
