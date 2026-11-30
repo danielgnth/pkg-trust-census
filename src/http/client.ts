@@ -25,7 +25,7 @@ import type { BulkFile, EcosystemId, FetchResult } from "../types.ts";
 import { ResponseCache } from "./cache.ts";
 import { cacheKey } from "./replay.ts";
 import {
-  DEFAULT_RATE_LIMIT,
+  defaultRateLimit,
   HostLimiter,
   RateLimitedError,
   RETRYABLE,
@@ -61,8 +61,7 @@ export interface RequestOptions {
   ecosystem: EcosystemId;
   package: string;
   headers?: Record<string, string> | undefined;
-  method?: "GET" | "HEAD" | "POST" | undefined;
-  body?: string | undefined;
+  method?: "GET" | "HEAD" | undefined;
   force?: boolean | undefined;
   acceptStatuses?: number[] | undefined;
 }
@@ -111,7 +110,7 @@ export class HttpClient {
     this.cache = opts.cache ?? new ResponseCache();
     this.#fetch = opts.fetch ?? defaultFetch;
     this.#policies = { ...opts.policies };
-    this.#rateLimit = { ...DEFAULT_RATE_LIMIT, ...opts.rateLimit };
+    this.#rateLimit = { ...defaultRateLimit(), ...opts.rateLimit };
     this.#onEvent = opts.onEvent;
     const maxRetries = opts.maxRetries ?? 4;
     this.#ky = ky.create({
@@ -121,7 +120,7 @@ export class HttpClient {
       retry: {
         limit: RETRY_CEILING,
         statusCodes: RETRYABLE,
-        methods: ["get", "head", "post"],
+        methods: ["get", "head"],
         delay: (attempt) => 1000 * 2 ** (attempt - 1),
         backoffLimit: 30_000,
         maxRetryAfter: this.#rateLimit.patienceMs,
@@ -175,7 +174,7 @@ export class HttpClient {
   }
 
   async get(url: string, opts: RequestOptions): Promise<FetchResult> {
-    const key = cacheKey(url, opts.method, opts.body);
+    const key = cacheKey(url, opts.method);
     if (!opts.force) {
       const hit = await this.cache.get(key);
       if (hit) {
@@ -184,17 +183,14 @@ export class HttpClient {
       }
     }
 
-    const accept = new Set([200, 404, ...(opts.acceptStatuses ?? [])]);
+    // An endpoint's own list wins: forcing 404 in would cache a status it rejects.
+    const accept = new Set(opts.acceptStatuses ?? [200, 404]);
     let attempts = 1;
     let res: Response;
     try {
       res = await this.#ky(url, {
         method: opts.method ?? "GET",
-        headers:
-          opts.body === undefined
-            ? opts.headers
-            : { "Content-Type": "application/json", ...opts.headers },
-        body: opts.body,
+        headers: opts.headers,
         throwHttpErrors: (status) => !accept.has(status),
         hooks: {
           beforeRetry: [
@@ -221,7 +217,6 @@ export class HttpClient {
       httpStatus: res.status,
       ecosystem: opts.ecosystem,
       package: opts.package,
-      requestBody: opts.body,
     });
     return { url, status: res.status, body, fromCache: false, entry };
   }
@@ -246,8 +241,9 @@ export class HttpClient {
   ): Promise<BulkFile> {
     const sidecar = Bun.file(`${dest}.json`);
     if ((await sidecar.exists()) && (await Bun.file(dest).exists())) {
-      const known = (await sidecar.json()) as BulkFile;
-      if (known.url === url && (await sha256File(dest)) === known.sha256) return { ...known, path: dest };
+      // A sidecar cut short by a crash reads as absent: the file is downloaded again.
+      const known = (await sidecar.json().catch(() => null)) as BulkFile | null;
+      if (known?.url === url && (await sha256File(dest)) === known.sha256) return { ...known, path: dest };
     }
     await mkdir(dirname(dest), { recursive: true });
     const partial = `${dest}.partial`;
@@ -266,7 +262,8 @@ export class HttpClient {
       fetchedAt,
       path: dest,
     };
-    await Bun.write(sidecar, JSON.stringify(file, null, 2) + "\n");
+    await Bun.write(`${dest}.json.partial`, JSON.stringify(file, null, 2) + "\n");
+    await rename(`${dest}.json.partial`, `${dest}.json`);
     return file;
   }
 

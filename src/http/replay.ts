@@ -17,15 +17,9 @@ import {
 import type { FetchResult } from "../types.ts";
 import { sha256, type ResponseCache } from "./cache.ts";
 
-/** The manifest key of a request: the URL, prefixed for HEAD, plus the body digest for POST. */
-export function cacheKey(
-  url: string,
-  method: "GET" | "HEAD" | "POST" = "GET",
-  body?: string,
-): string {
-  if (method === "HEAD") return `HEAD ${url}`;
-  if (method === "POST") return `POST ${url} ${sha256(body ?? "")}`;
-  return url;
+/** The manifest key of a request: the URL, prefixed for HEAD. */
+export function cacheKey(url: string, method: "GET" | "HEAD" = "GET"): string {
+  return method === "HEAD" ? `HEAD ${url}` : url;
 }
 
 export class CacheMissError extends Error {

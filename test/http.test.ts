@@ -398,35 +398,27 @@ describe("HttpClient", () => {
     }
   });
 
-  test("a POST is cached per body, records the body in the manifest, and retries on 503", async () => {
-    const bodies: string[] = [];
+  test("a GET retries on 503, is cached once, and replays from the cache", async () => {
     let attempt = 0;
-    const srv = serve(async (req) => {
+    let served = 0;
+    const srv = serve(async () => {
       if (++attempt === 1) return new Response("busy", { status: 503 });
-      const body = await req.text();
-      bodies.push(body);
-      return Response.json({ echo: JSON.parse(body), type: req.headers.get("content-type") });
+      served++;
+      return Response.json({ ok: true });
     });
     try {
       const http = new HttpClient({ maxRetries: 2 });
-      const url = `http://localhost:${srv.port}/v1/querybatch`;
-      const opts = { ecosystem: "npm" as const, package: "chalk", method: "POST" as const };
-      const a = await http.get(url, { ...opts, body: '{"q":1}' });
-      const again = await http.get(url, { ...opts, body: '{"q":1}' });
-      const b = await http.get(url, { ...opts, body: '{"q":2}' });
+      const url = `http://localhost:${srv.port}/v1/thing`;
+      const opts = { ecosystem: "npm" as const, package: "chalk" };
+      const a = await http.get(url, opts);
+      const again = await http.get(url, opts);
       await http.flush();
 
-      expect(bodies).toEqual(['{"q":1}', '{"q":2}']);
-      expect(JSON.parse(a.body)).toEqual({ echo: { q: 1 }, type: "application/json" });
+      expect(served).toBe(1);
+      expect(JSON.parse(a.body)).toEqual({ ok: true });
+      expect(a.fromCache).toBe(false);
       expect(again.fromCache).toBe(true);
-      expect(b.fromCache).toBe(false);
-      expect(a.entry.url).toBe(`POST ${url} ${sha256('{"q":1}')}`);
-
-      const manifest = (await Bun.file(join(TMP, "cache", "manifest.jsonl")).text())
-        .trim()
-        .split("\n")
-        .map((l) => JSON.parse(l));
-      expect(manifest.find((e) => e.url === a.entry.url).requestBody).toBe('{"q":1}');
+      expect(a.entry.url).toBe(url);
     } finally {
       srv.stop(true);
     }
@@ -445,9 +437,9 @@ describe("HostLimiter", () => {
   });
 
   test("halves the pace on a 429, then speeds up in steps, staying under the rate that met it", async () => {
-    const { HostLimiter, DEFAULT_RATE_LIMIT } = await import("../src/http/limiter.ts");
+    const { HostLimiter, defaultRateLimit } = await import("../src/http/limiter.ts");
     const events: string[] = [];
-    const l = new HostLimiter("h", { rps: 10, concurrency: 4 }, { ...DEFAULT_RATE_LIMIT, recoverAfter: 3 }, (m) => events.push(m));
+    const l = new HostLimiter("h", { rps: 10, concurrency: 4 }, { ...defaultRateLimit(), recoverAfter: 3 }, (m) => events.push(m));
     const ok = (times: number) => {
       for (let i = 0; i < times; i++) l.observe(i % 2 ? 404 : 200, null);
     };
@@ -472,17 +464,17 @@ describe("HostLimiter", () => {
   });
 
   test("a 503 with Retry-After pauses the host but does not slow it down", async () => {
-    const { HostLimiter, DEFAULT_RATE_LIMIT } = await import("../src/http/limiter.ts");
+    const { HostLimiter, defaultRateLimit } = await import("../src/http/limiter.ts");
     const events: string[] = [];
-    const l = new HostLimiter("h", { rps: 10, concurrency: 4 }, { ...DEFAULT_RATE_LIMIT, recoverAfter: 1 }, (m) => events.push(m));
+    const l = new HostLimiter("h", { rps: 10, concurrency: 4 }, { ...defaultRateLimit(), recoverAfter: 1 }, (m) => events.push(m));
     l.observe(503, "0");
     expect(l.rate).toBe(10);
     expect(events).toEqual([]);
   });
 
   test("a 429 with a Retry-After beyond the patience gives up at once", async () => {
-    const { HostLimiter, DEFAULT_RATE_LIMIT } = await import("../src/http/limiter.ts");
-    const l = new HostLimiter("h", { rps: 10, concurrency: 4 }, { ...DEFAULT_RATE_LIMIT, patienceMs: 60_000 });
+    const { HostLimiter, defaultRateLimit } = await import("../src/http/limiter.ts");
+    const l = new HostLimiter("h", { rps: 10, concurrency: 4 }, { ...defaultRateLimit(), patienceMs: 60_000 });
     l.observe(429, "3600");
     expect(l.givenUp).toBe(true);
     await expect(l.run(async () => "sent")).rejects.toThrow(/^h is rate limiting \(HTTP 429\); not retrying before /);

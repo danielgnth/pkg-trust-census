@@ -11,27 +11,11 @@
 import { createHash } from "node:crypto";
 import { appendFile, mkdir } from "node:fs/promises";
 import { dirname, join, relative } from "node:path";
+import { manifestPathIn, snapshotCacheDir } from "../data-dir.ts";
 import type { CacheEntry, EcosystemId } from "../types.ts";
 
-/**
- * Resolved per call rather than at module load: capturing the environment once means the
- * first importer wins, which silently pointed separate test files at a shared directory.
- */
-export function dataDir(): string {
-  return process.env.PKG_TRUST_DATA_DIR ?? "data";
-}
-
-export function cacheDir(): string {
-  return join(dataDir(), "cache");
-}
-
-/** A snapshot's cache folder; without a snapshot, the shared root (tests, fixture capture). */
-export function snapshotCacheDir(snapshotId?: string): string {
-  return snapshotId ? join(cacheDir(), snapshotId) : cacheDir();
-}
-
 export function manifestPath(snapshotId?: string): string {
-  return join(snapshotCacheDir(snapshotId), "manifest.jsonl");
+  return manifestPathIn(snapshotCacheDir(snapshotId));
 }
 
 export function sha256(s: string): string {
@@ -83,31 +67,39 @@ export class ResponseCache {
   #index = new Map<string, CacheEntry>();
   /** Shared by concurrent first callers, so none of them reads a half-loaded index. */
   #loading: Promise<void> | null = null;
+  /** URLs `put` during this run: a manifest load finishing later must not replace them. */
+  #written = new Set<string>();
   readonly dir: string;
-  /** A published cache records payload paths relative to its folder, so it can be unpacked anywhere. */
-  #relative = false;
+  /** A moved cache records new payload paths relative to its folder, so it can live anywhere. */
+  readonly #relative: boolean;
 
-  /** `snapshotId`: whose responses this cache holds; omitted, the shared root (tests). */
-  constructor(readonly snapshotId?: string) {
-    this.dir = snapshotCacheDir(snapshotId);
-    this.#manifest = new ManifestWriter(join(this.dir, "manifest.jsonl"));
+  /**
+   * `snapshotId`: whose responses this cache holds; omitted, the shared root (tests).
+   * `dir`: an explicit cache folder instead (`ResponseCache.at`).
+   */
+  constructor(readonly snapshotId?: string, dir?: string) {
+    this.dir = dir ?? snapshotCacheDir(snapshotId);
+    this.#relative = dir !== undefined;
+    this.#manifest = new ManifestWriter(manifestPathIn(this.dir));
   }
 
   /**
-   * A cache in `dir` whose manifest names payloads relative to it: the layout of a published
-   * cache release, so `extract --cache <dir>` can rebuild a snapshot from the release alone.
+   * The cache in `dir`, wherever it was copied or unpacked to, so `extract --cache <dir>` can
+   * rebuild a snapshot from that folder alone.
    */
   static at(dir: string): ResponseCache {
-    const cache = new ResponseCache();
-    (cache as { dir: string }).dir = dir;
-    cache.#manifest = new ManifestWriter(join(dir, "manifest.jsonl"));
-    cache.#relative = true;
-    return cache;
+    return new ResponseCache(undefined, dir);
   }
 
-  /** Where a record's payload lies on disk. */
+  /**
+   * Where a record's payload lies on disk. Every payload sits at
+   * `<cache>/<ecosystem>/<package slug>/<url hash>.json.gz` (`put`), and manifests written by
+   * `fetch` name that path from the working directory (`data/cache/<id>/...`). Resolving the
+   * last three segments against this cache's folder reads both layouts, and keeps working after
+   * the folder is moved.
+   */
   payloadPath(entry: CacheEntry): string {
-    return this.#relative ? join(this.dir, entry.path) : entry.path;
+    return join(this.dir, ...entry.path.split(/[\\/]/).slice(-3));
   }
 
   load(): Promise<void> {
@@ -115,17 +107,22 @@ export class ResponseCache {
   }
 
   async #readManifest(): Promise<void> {
-    const f = Bun.file(join(this.dir, "manifest.jsonl"));
+    const f = Bun.file(manifestPathIn(this.dir));
     if (!(await f.exists())) return;
-    for (const line of (await f.text()).split("\n")) {
-      if (!line.trim()) continue;
+    const lines = (await f.text()).split("\n").filter((l) => l.trim().length > 0);
+    for (const [i, line] of lines.entries()) {
+      let e: CacheEntry;
       try {
-        const e = JSON.parse(line) as CacheEntry;
-        // Later lines win, so a re-fetch supersedes an earlier record of the same URL.
-        this.#index.set(e.url, e);
-      } catch {
-        // A truncated final line from an interrupted run is recoverable: skip it.
+        e = JSON.parse(line) as CacheEntry;
+      } catch (err) {
+        // A truncated final line from an interrupted run is recoverable: skip it. Anything
+        // earlier is corruption of the integrity record, which `verify` would reject anyway.
+        if (i === lines.length - 1) continue;
+        throw new Error(`corrupt line ${i + 1} in ${manifestPathIn(this.dir)}: ${(err as Error).message}`);
       }
+      // Later lines win, so a re-fetch supersedes an earlier record of the same URL. Entries
+      // already written by `put` before the load finished are newer still and are kept.
+      if (!this.#written.has(e.url)) this.#index.set(e.url, e);
     }
   }
 
@@ -160,8 +157,6 @@ export class ResponseCache {
     httpStatus: number;
     ecosystem: EcosystemId;
     package: string;
-    /** The body of a POST, kept so the request can be replayed from the manifest. */
-    requestBody?: string | undefined;
   }): Promise<CacheEntry> {
     const path = join(this.dir, args.ecosystem, slug(args.package), `${sha256(args.url).slice(0, 32)}.json.gz`);
     await mkdir(dirname(path), { recursive: true });
@@ -176,9 +171,9 @@ export class ResponseCache {
       ecosystem: args.ecosystem,
       package: args.package,
       path: this.#relative ? relative(this.dir, path) : path,
-      ...(args.requestBody !== undefined ? { requestBody: args.requestBody } : {}),
     };
     this.#index.set(entry.url, entry);
+    this.#written.add(entry.url);
     await this.#manifest.append(entry);
     return entry;
   }

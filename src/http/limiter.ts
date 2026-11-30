@@ -31,15 +31,20 @@ export interface RateLimitOptions {
   maxSpacingMs: number;
 }
 
-const patienceMinutes = Number(process.env.PKG_TRUST_RATE_LIMIT_PATIENCE);
-
-export const DEFAULT_RATE_LIMIT: RateLimitOptions = {
-  patienceMs: (patienceMinutes > 0 ? patienceMinutes : 60) * 60_000,
-  firstBlockMs: 30_000,
-  maxBlockMs: 10 * 60_000,
-  recoverAfter: 50,
-  maxSpacingMs: 10_000,
-};
+/**
+ * The rate-limit defaults, with `PKG_TRUST_RATE_LIMIT_PATIENCE` (minutes) read when a client is
+ * built rather than when this module loads, so a value set after import still applies.
+ */
+export function defaultRateLimit(): RateLimitOptions {
+  const patienceMinutes = Number(process.env.PKG_TRUST_RATE_LIMIT_PATIENCE);
+  return {
+    patienceMs: (Number.isFinite(patienceMinutes) && patienceMinutes > 0 ? patienceMinutes : 60) * 60_000,
+    firstBlockMs: 30_000,
+    maxBlockMs: 10 * 60_000,
+    recoverAfter: 50,
+    maxSpacingMs: 10_000,
+  };
+}
 
 /** Statuses that mean "not now" rather than an answer. */
 export const RETRYABLE = [408, 425, 429, 500, 502, 503, 504];
@@ -83,7 +88,7 @@ export class HostLimiter {
   constructor(
     readonly host: string,
     readonly policy: HostPolicy,
-    readonly opts: RateLimitOptions = DEFAULT_RATE_LIMIT,
+    readonly opts: RateLimitOptions = defaultRateLimit(),
     readonly onEvent?: (message: string) => void,
   ) {
     this.#interval = 1000 / policy.rps;
@@ -139,10 +144,7 @@ export class HostLimiter {
     // A 429 in flight with a longer Retry-After can push an existing block past the patience.
     const outOfPatience = this.#blockedUntil - this.#limitedSince > this.opts.patienceMs;
     if (sameBlock) {
-      if (outOfPatience && !this.givenUp) {
-        this.#gaveUpUntil = this.#blockedUntil;
-        this.onEvent?.(`${this.host}: ${this.error().message}`);
-      }
+      if (outOfPatience && !this.givenUp) this.#giveUp(now);
       return;
     }
 
@@ -152,14 +154,22 @@ export class HostLimiter {
     this.#spacing = Math.min(Math.max(this.#spacing * 2, this.#interval * 2, 1000 / this.#ceiling), this.opts.maxSpacingMs);
     this.#queue.concurrency = 1;
     if (outOfPatience) {
-      this.#gaveUpUntil = this.#blockedUntil;
-      this.onEvent?.(`${this.host}: ${this.error().message}`);
+      this.#giveUp(now);
     } else {
       this.onEvent?.(
         `${this.host}: HTTP 429, pausing ${duration(wait)} (${after !== null ? "Retry-After" : "backoff"}), ` +
           `then ${formatRate(this.rate)}, one at a time; staying under ${formatRate(this.#ceiling)} from now on`,
       );
     }
+  }
+
+  /**
+   * Stops retrying until the block ends, and for at least one first-block length: a host
+   * answering `Retry-After: 0` has a block that ends now, which would undo the give-up at once.
+   */
+  #giveUp(now: number): void {
+    this.#gaveUpUntil = Math.max(this.#blockedUntil, now + this.opts.firstBlockMs);
+    this.onEvent?.(`${this.host}: ${this.error().message}`);
   }
 
   #speedUp(): void {
