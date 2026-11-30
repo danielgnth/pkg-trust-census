@@ -23,15 +23,13 @@
 import { parseArgs } from "node:util";
 import { ResponseCache } from "./http/cache.ts";
 import { allPlugins } from "./adapters/index.ts";
-import { HttpClient, USER_AGENT } from "./http/client.ts";
+import type { HttpClient } from "./http/client.ts";
 import { runAggregate } from "./pipeline/aggregate/index.ts";
 import { runExtract } from "./pipeline/extract/index.ts";
-import { runFetch } from "./pipeline/fetch/index.ts";
-import { RankIncompleteError, runRank } from "./pipeline/rank/index.ts";
-import { hostPolicies } from "./pipeline/shared/hosts.ts";
 import { outDir } from "./pipeline/shared/paths.ts";
 import { loadSampledPackages } from "./pipeline/shared/sample.ts";
 import {
+  assertSnapshotId,
   finishSnapshot,
   listSnapshots,
   loadSnapshot,
@@ -39,9 +37,7 @@ import {
   resolveSampleSize,
   resolveSnapshotId,
 } from "./pipeline/shared/snapshot.ts";
-import { depsdevOracle } from "./pipeline/verify/depsdev-oracle.ts";
 import { runVerify } from "./pipeline/verify/index.ts";
-import { registryAttestations } from "./providers/depsdev-bigquery.ts";
 import {
   ECOSYSTEMS,
   SAMPLE_LAYERS,
@@ -73,6 +69,13 @@ function parseLayer(raw: string | undefined): SampleLayer {
  * `data/cache/<cacheId>/` (a snapshot's cache, or the dated deps.dev oracle cache).
  */
 async function liveClient(cacheId: string): Promise<HttpClient> {
+  // Loaded here, not at the top: offline commands (extract, aggregate, verify) never load ky,
+  // p-queue, or the live pipeline steps.
+  const [{ HttpClient, USER_AGENT }, { hostPolicies }] = await Promise.all([
+    import("./http/client.ts"),
+    import("./pipeline/shared/hosts.ts"),
+  ]);
+  if (process.env.PKG_TRUST_QUIET !== "1") process.stderr.write(`UA: ${USER_AGENT}\n`);
   const http = new HttpClient({
     cache: new ResponseCache(cacheId),
     policies: hostPolicies(),
@@ -112,10 +115,6 @@ async function main(): Promise<void> {
     printHelp();
     return;
   }
-  if (process.env.PKG_TRUST_QUIET !== "1") {
-    process.stderr.write(`UA: ${USER_AGENT}\n`);
-  }
-
   const { values } = parseArgs({
     args: rest,
     options: {
@@ -142,8 +141,9 @@ async function main(): Promise<void> {
 
   switch (sub) {
     case "rank": {
+      const { RankIncompleteError, runRank } = await import("./pipeline/rank/index.ts");
       const layer = parseLayer(values.layer);
-      const snapshotId = values.snapshot ?? newSnapshotId();
+      const snapshotId = assertSnapshotId(values.snapshot ?? newSnapshotId());
       const n = await resolveSampleSize(values.n, snapshotId, layer, "--n");
       if (n < 1) throw new Error(`--n is required: snapshot ${snapshotId} has no ${layer} sample size`);
       const http = await liveClient(snapshotId);
@@ -175,6 +175,7 @@ async function main(): Promise<void> {
     }
 
     case "fetch": {
+      const { runFetch } = await import("./pipeline/fetch/index.ts");
       const snapshotId = await resolveSnapshotId(values.snapshot);
       const http = await liveClient(snapshotId);
       logStep(`fetch · snapshot=${snapshotId}`);
@@ -240,7 +241,9 @@ async function main(): Promise<void> {
       const rep = await runVerify({
         snapshotId,
         cacheDirOverride: values.cache,
-        depsdev: values.depsdev ? depsdevOracle(await liveClient(depsdevCacheId()), logStep) : undefined,
+        depsdev: values.depsdev
+          ? (await import("./pipeline/verify/depsdev-oracle.ts")).depsdevOracle(await liveClient(depsdevCacheId()), logStep)
+          : undefined,
         onProgress: logStep,
       });
       logStep(
@@ -258,6 +261,7 @@ async function main(): Promise<void> {
       const cfg = await loadSnapshot(snapshotId);
       logStep(`registry (deps.dev BigQuery) · snapshot=${snapshotId}`);
       const systems = allPlugins().flatMap((p) => (p.depsdev ? [p.depsdev.system] : []));
+      const { registryAttestations } = await import("./providers/depsdev-bigquery.ts");
       const q = await registryAttestations(snapshotId, new Date(cfg.asOf), systems);
       logStep(
         `${q.rows.length} rows from deps.dev snapshot ${q.depsdevSnapshot} (${(q.stats.bytesProcessed / 1024 ** 3).toFixed(1)} GiB processed)`,
@@ -266,7 +270,11 @@ async function main(): Promise<void> {
     }
 
     case "run": {
-      const snapshotId = values.snapshot ?? newSnapshotId();
+      const [{ RankIncompleteError, runRank }, { runFetch }] = await Promise.all([
+        import("./pipeline/rank/index.ts"),
+        import("./pipeline/fetch/index.ts"),
+      ]);
+      const snapshotId = assertSnapshotId(values.snapshot ?? newSnapshotId());
       const n = await resolveSampleSize(values.n, snapshotId, "top", "--n");
       const random = await resolveSampleSize(values.random, snapshotId, "random", "--random");
       const http = await liveClient(snapshotId);
@@ -354,9 +362,10 @@ function printHelp(): void {
       "  run        End-to-end: rank -> fetch -> extract -> aggregate -> verify",
       "  status     Show snapshots, sample counts, and cache sizes",
       "",
-      "Outside verification scope (read only finished files under data/out/<id>/):",
+      "Outside verification scope (read only finished files under data/, never src/ code):",
       "  bun run report  Render paper.md + summary.md + layers.csv + requests.json (+ registry.md)",
-      "  bun run viz     Render exploratory charts/*.svg",
+      "                  from data/out/<id>/, data/cache/<id>/manifest.jsonl, data/bigquery/<id>/",
+      "  bun run viz     Render exploratory charts/*.svg from data/out/<id>/aggregate.json",
     ].join("\n"),
   );
 }

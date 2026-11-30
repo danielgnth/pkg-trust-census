@@ -9,6 +9,17 @@ import { ECOSYSTEMS, type SampleLayer, type SnapshotConfig } from "../../types.t
 import { readJson, readJsonIfExists, writeJson } from "./files.ts";
 import { snapshotConfigPath, snapshotsDir } from "./paths.ts";
 
+/**
+ * A snapshot id names folders and files under `data/`, so it is one plain path segment: letters,
+ * digits, `.`, `_`, `-`, never `..` (a `--snapshot ../x` would read and delete outside `data/`).
+ */
+export function assertSnapshotId(id: string): string {
+  if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(id) || id.includes("..")) {
+    throw new Error(`invalid snapshot id ${JSON.stringify(id)} (expected e.g. 20261025-1832Z)`);
+  }
+  return id;
+}
+
 export function newSnapshotId(now: Date = new Date()): string {
   return now.toISOString().slice(0, 16).replace(/[-:]/g, "").replace("T", "-") + "Z";
 }
@@ -44,7 +55,7 @@ export async function resolveSampleSize(
     if (stored !== undefined) return stored;
     return layer === "top" ? DEFAULT_TOP_N : 0;
   }
-  const n = Number(raw);
+  const n = /^\d+$/.test(raw) ? Number(raw) : NaN;
   if (!Number.isInteger(n) || n < 0 || (layer === "top" && n === 0)) {
     throw new Error(`${flag} must be a ${layer === "top" ? "positive" : "non-negative"} integer`);
   }
@@ -59,8 +70,13 @@ export async function ensureSnapshot(
   const path = snapshotConfigPath(snapshotId);
   const existing = await findSnapshot(snapshotId);
   if (existing) {
+    // Ecosystems ranked into the snapshot later join its list (in `ECOSYSTEMS` order).
+    const ecosystems = defaults.ecosystems
+      ? ECOSYSTEMS.filter((e) => existing.ecosystems.includes(e) || defaults.ecosystems!.includes(e))
+      : existing.ecosystems;
     const updated: SnapshotConfig = {
       ...existing,
+      ecosystems,
       ...(defaults.topN !== undefined ? { topN: defaults.topN } : {}),
       ...(defaults.randomN !== undefined ? { randomN: defaults.randomN } : {}),
       ...(defaults.seed !== undefined ? { seed: defaults.seed } : {}),
@@ -100,17 +116,27 @@ export async function listSnapshots(): Promise<SnapshotConfig[]> {
   } catch {
     return [];
   }
-  const configs = await Promise.all(
-    entries
-      .filter((e) => e.endsWith(".json"))
-      .sort()
-      .map((name) => readJson<SnapshotConfig>(join(snapshotsDir(), name))),
-  );
+  const configs = (
+    await Promise.all(
+      entries
+        .filter((e) => e.endsWith(".json"))
+        .sort()
+        .map(async (name) => {
+          try {
+            return await readJson<SnapshotConfig>(join(snapshotsDir(), name));
+          } catch (err) {
+            // One unreadable config must not hide every other snapshot.
+            console.warn(`skipping data/snapshots/${name}: ${(err as Error).message}`);
+            return null;
+          }
+        }),
+    )
+  ).filter((c): c is SnapshotConfig => c !== null);
   return configs.sort((a, b) => (a.asOf < b.asOf ? 1 : a.asOf > b.asOf ? -1 : 0));
 }
 
 export async function resolveSnapshotId(explicit?: string): Promise<string> {
-  if (explicit) return explicit;
+  if (explicit) return assertSnapshotId(explicit);
   const [latest] = await listSnapshots();
   if (!latest) throw new Error("no snapshots found in data/snapshots/ — run `rank` first");
   return latest.snapshotId;

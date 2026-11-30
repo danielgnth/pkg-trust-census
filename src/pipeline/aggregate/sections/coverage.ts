@@ -1,3 +1,4 @@
+import { getPlugin } from "../../../adapters/index.ts";
 import type { Coverage } from "../../../types.ts";
 import { count } from "../../shared/util.ts";
 import { isMeasured, type LayerInput } from "../input.ts";
@@ -9,7 +10,9 @@ export function coverage(input: LayerInput): Coverage[] {
     return {
       ecosystem,
       rankFrame:
-        input.layer === "random" ? "random" : (mine.find((p) => p.topRankFrame)?.topRankFrame ?? "downloads"),
+        input.layer === "random"
+          ? "random"
+          : (mine.find((p) => p.topRankFrame)?.topRankFrame ?? getPlugin(ecosystem).rankFrame),
       sampled: mine.length,
       notPackages: count(mine, (p) => p.notPackage !== null),
       fetched: count(mine, (p) => p.fetchError === null),

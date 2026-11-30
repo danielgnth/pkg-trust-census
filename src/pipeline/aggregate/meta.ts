@@ -10,7 +10,9 @@ export function ecosystemMeta(plugin: RegistryPlugin): EcosystemMeta {
     label: plugin.label,
     hasUpload: plugin.hasUpload,
     hasSigning: plugin.hasSigning,
+    rankFrame: plugin.rankFrame,
     signals: structuredClone(plugin.signalMeta) as EcosystemMeta["signals"],
+    launches: plugin.launches.map((l) => ({ ...l })),
     trustHistory: { ...plugin.trustHistory },
     depsdev: plugin.depsdev ? { ...plugin.depsdev } : null,
   };

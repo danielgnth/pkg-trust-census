@@ -1,6 +1,6 @@
 import type { SignalPoint } from "../../../types.ts";
 import { defineCsv } from "../../shared/csv.ts";
-import { layersByPackage, type AggregateOutput } from "./context.ts";
+import { layersByPackage, measuredSignals, type AggregateOutput } from "./context.ts";
 
 /** `trust_downgrades.csv`: every package whose latest release has weaker evidence than an earlier one. */
 export const trustDowngradesCsv: AggregateOutput = (ctx) => {
@@ -20,6 +20,6 @@ export const trustDowngradesCsv: AggregateOutput = (ctx) => {
         ["earlier_evidence", (s) => s.details?.priorLevel ?? null],
         ["earlier_version", (s) => s.details?.priorVersion ?? null],
       ],
-    }).output(ctx.signals.filter((s) => s.signal === "trust_downgrade" && s.value === "true")),
+    }).output(measuredSignals(ctx).filter((s) => s.signal === "trust_downgrade" && s.value === "true")),
   ];
 };

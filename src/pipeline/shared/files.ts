@@ -4,7 +4,7 @@
  * encoders the output helpers use.
  */
 
-import { mkdir, rename } from "node:fs/promises";
+import { mkdir, rename, rm } from "node:fs/promises";
 import { dirname } from "node:path";
 
 /** Pretty JSON with a trailing newline, the format of every `.json` result file. */
@@ -26,9 +26,15 @@ const parseLines = <T>(text: string): T[] =>
  */
 export async function writeFile(path: string, body: string | Uint8Array): Promise<void> {
   await mkdir(dirname(path), { recursive: true });
-  const partial = `${path}.partial`;
-  await Bun.write(partial, body);
-  await rename(partial, path);
+  // Unique per process, so two runs writing the same result never share a temp file.
+  const partial = `${path}.${process.pid}.partial`;
+  try {
+    await Bun.write(partial, body);
+    await rename(partial, path);
+  } catch (err) {
+    await rm(partial, { force: true });
+    throw err;
+  }
 }
 
 export const writeJson = (path: string, value: unknown): Promise<void> => writeFile(path, encodeJson(value));

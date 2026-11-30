@@ -15,6 +15,8 @@ import {
   type SnapshotAggregate,
 } from "../../../types.ts";
 import type { OutputFile } from "../../shared/output.ts";
+import { packageKey } from "../../shared/util.ts";
+import { isMeasured } from "../input.ts";
 
 export interface OutputContext {
   agg: SnapshotAggregate;
@@ -66,6 +68,15 @@ export const PAPER_SIGNAL_KEY: Record<MatrixSignalId, string> = {
 /** A share as a percentage with one decimal (`44.4`), or `nan` for `pgfplots` to skip. */
 export const pct1 = (p: number | null | undefined): string =>
   p == null ? "nan" : (Math.round(p * 1000) / 10).toFixed(1);
+
+/**
+ * Signals of measured packages only (`isMeasured`), the rows every aggregate section counts, so
+ * the per-package CSVs list exactly what the aggregate sums.
+ */
+export function measuredSignals(ctx: OutputContext): SignalPoint[] {
+  const measured = new Set(ctx.packages.filter(isMeasured).map(packageKey));
+  return ctx.signals.filter((s) => measured.has(packageKey(s)));
+}
 
 /** `layer`'s space-separated layer list per package, for the per-package CSVs. */
 export function layersByPackage(packages: readonly PackageRecord[]): (s: SignalPoint) => string {

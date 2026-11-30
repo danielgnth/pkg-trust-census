@@ -45,7 +45,7 @@ export async function readRanking(
   } catch {
     return null;
   }
-  if (!stored) return null;
+  if (!stored || !Array.isArray(stored.candidates)) return null;
   const storedLayer = stored.layer ?? "top";
   if (storedLayer !== layer || stored.returned !== stored.candidates.length) return null;
   if (expect.n !== undefined && stored.requested_n !== expect.n) return null;

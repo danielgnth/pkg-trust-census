@@ -34,8 +34,18 @@ export async function runFetch(opts: {
   const errors = await loadFetchErrors(opts.snapshotId);
   const key = (eco: EcosystemId, name: string) => packageKey({ ecosystem: eco, package: name });
 
+  const sample = await loadSampledPackages(opts.snapshotId, opts.ecosystems);
+  // Errors of packages no longer sampled (a `--fresh` re-rank dropped them) would still mark
+  // them failed; only this run's ecosystems are pruned, the others are kept as they were.
+  const sampled = new Set(
+    [...sample.byEcosystem].flatMap(([eco, pkgs]) => pkgs.map((p) => key(eco, p.candidate.name))),
+  );
+  for (const k of Object.keys(errors)) {
+    if (opts.ecosystems.some((e) => k.startsWith(`${e}/`)) && !sampled.has(k)) delete errors[k];
+  }
+
   const summaries = await forEachSampledPackage<FetchSummary>({
-    sample: await loadSampledPackages(opts.snapshotId, opts.ecosystems),
+    sample,
     ecosystems: opts.ecosystems,
     start: (ecosystem, total) => ({ ecosystem, attempted: total, succeeded: 0, failed: 0 }),
     async visit(item, summary, eco) {

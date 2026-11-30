@@ -1,6 +1,6 @@
 import type { SignalPoint } from "../../../types.ts";
 import { defineCsv } from "../../shared/csv.ts";
-import { layersByPackage, type AggregateOutput } from "./context.ts";
+import { layersByPackage, measuredSignals, type AggregateOutput } from "./context.ts";
 
 /**
  * `claims.csv`: every kept release's signed claim (latest and quarter anchors) in ecosystems with
@@ -27,6 +27,6 @@ export const claimsCsv: AggregateOutput = (ctx) => {
         ["commit", (s) => s.details?.commit ?? null],
         ["workflow", (s) => s.details?.workflow ?? null],
       ],
-    }).output(ctx.signals.filter((s) => s.signal === "source_named" && ctx.meta(s.ecosystem).hasSigning)),
+    }).output(measuredSignals(ctx).filter((s) => s.signal === "source_named" && ctx.meta(s.ecosystem).hasSigning)),
   ];
 };
