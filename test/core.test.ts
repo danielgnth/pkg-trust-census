@@ -28,7 +28,6 @@ import {
   type TracedTrustRelease,
 } from "../src/core/stats.ts";
 import {
-  earliestTimestamp,
   isSemverPrerelease,
   selectKeptVersions,
 } from "../src/core/versions.ts";
@@ -103,6 +102,27 @@ describe("binarySearchAnchors", () => {
     );
   });
 
+  test("an undated midpoint does not hide the dated releases after it", async () => {
+    // Oldest first; "c" (the first midpoint) has no date and "e" comes after the snapshot, so
+    // every quarter's anchor is "d". Counting "c" as newer than every cutoff never probed "d".
+    const dates: Record<string, string | null> = {
+      a: "2023-01-01T00:00:00Z",
+      b: "2023-02-01T00:00:00Z",
+      c: null,
+      d: "2023-04-01T00:00:00Z",
+      e: "2099-01-01T00:00:00Z",
+    };
+    const probed = await binarySearchAnchors(Object.keys(dates), async (v) => dates[v]!, AS_OF);
+    expect(probed.get("d")).toBe("2023-04-01T00:00:00Z");
+    const kept = selectKeptVersions(
+      [...probed].map(([version, publishedAt]) => ({ version, publishedAt })),
+      null,
+      AS_OF,
+    );
+    const anchors = kept.filter((k) => k.quarterAnchors.length > 0).map((k) => k.record.version);
+    expect(anchors).toEqual(["d"]);
+  });
+
   test("an undated release is never chosen as an anchor; empty history probes nothing", async () => {
     const probed = await binarySearchAnchors(
       ["a", "b", "c"],
@@ -167,9 +187,6 @@ describe("version & URL helpers", () => {
     expect(npmPackumentUrl("@types/node")).toBe("https://registry.npmjs.org/@types%2Fnode");
     expect(mavenPomUrl("com.google.guava:guava", "33.4.8-jre")).toBe(
       "https://repo1.maven.org/maven2/com/google/guava/guava/33.4.8-jre/guava-33.4.8-jre.pom",
-    );
-    expect(earliestTimestamp(["2024-02-01T00:00:00Z", "junk", null, "2024-01-01T00:00:00.5Z"])).toBe(
-      "2024-01-01T00:00:00.500Z",
     );
   });
 });

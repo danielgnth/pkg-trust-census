@@ -45,12 +45,8 @@ const BUILD_CONFIG_URI = fulcioOid(0x12);
  */
 export function decodeFulcioCert(derBase64: string | null | undefined): SourceClaim | null {
   if (!derBase64) return null;
-  let der: Uint8Array;
-  try {
-    der = Uint8Array.from(Buffer.from(derBase64, "base64"));
-  } catch {
-    return null;
-  }
+  // `Buffer.from(_, "base64")` skips invalid characters rather than throwing.
+  const der = Uint8Array.from(Buffer.from(derBase64, "base64"));
   if (der.length === 0 || der[0] !== 0x30) return null;
   return {
     repository: readFulcioUtf8Extension(der, SOURCE_REPOSITORY_URI),
@@ -128,19 +124,4 @@ export function decodeSlsaPayload(payloadBase64: string | null | undefined): Sou
     commit: typeof commit === "string" ? commit : null,
     workflow: typeof workflow === "string" ? workflow : null,
   };
-}
-
-/** Decodes an in-toto statement's `predicateType` from base64 JSON. */
-export function decodeInTotoStatement(
-  statementBase64: string | null | undefined,
-): { predicateType: string | null } | null {
-  if (!statementBase64) return null;
-  try {
-    const parsed = JSON.parse(Buffer.from(statementBase64, "base64").toString("utf8"));
-    return {
-      predicateType: typeof parsed?.predicateType === "string" ? parsed.predicateType : null,
-    };
-  } catch {
-    return null;
-  }
 }

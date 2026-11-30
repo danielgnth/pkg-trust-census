@@ -53,6 +53,32 @@ export interface BigQueryEndpointDescriptor<RowSchema extends z.ZodTypeAny = z.Z
   readonly rowSchema: RowSchema;
 }
 
+/**
+ * A URL read from a registry response (a provenance link, a next-page link) before it is fetched:
+ * it must be HTTPS on the endpoint's own host. Otherwise a malformed or hostile response could
+ * send the client to any host, outside that host's declared pacing, carrying our User-Agent.
+ */
+export function requireHttpsOn(url: string, host: string, endpointId: string): string {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    throw new Error(`${endpointId}: not a URL: ${url}`);
+  }
+  if (parsed.protocol !== "https:" || parsed.host !== host) {
+    throw new Error(`${endpointId}: refusing ${url} (expected https://${host}/...)`);
+  }
+  return url;
+}
+
+/** A query string read from a response, appended to a fixed path: it must start the query. */
+export function requireQuery(query: string, endpointId: string): string {
+  if (query !== "" && (!query.startsWith("?") || /[#\s]/.test(query))) {
+    throw new Error(`${endpointId}: refusing query ${JSON.stringify(query)}`);
+  }
+  return query;
+}
+
 const HTTP_ENDPOINTS = new Map<string, EndpointDescriptor<any, any, any>>();
 const BQ_ENDPOINTS = new Map<string, BigQueryEndpointDescriptor<any>>();
 
@@ -199,7 +225,8 @@ export class ValidatedResponse<T, Decoders extends DecoderMap = Record<never, ne
         cur = undefined;
         break;
       }
-      cur = (cur as Record<string | number, unknown>)[seg];
+      // Own properties only: `constructor` or `__proto__` must not resolve to Object.prototype.
+      cur = Object.hasOwn(cur, seg) ? (cur as Record<string | number, unknown>)[seg] : undefined;
     }
     return {
       value: cur as V | undefined,
@@ -214,7 +241,7 @@ export class ValidatedResponse<T, Decoders extends DecoderMap = Record<never, ne
     };
   }
 
-  /** Decodes a base64 field using a registered decoder (`fulcio`, `slsa`, `intoto`) and traces sub-fields. */
+  /** Decodes a base64 field using a registered decoder (`fulcio`, `slsa`) and traces sub-fields. */
   decoded<K extends keyof Decoders & string>(
     decoderName: K,
     ...path: Array<string | number>
@@ -230,7 +257,16 @@ export class ValidatedResponse<T, Decoders extends DecoderMap = Record<never, ne
     if (!spec) throw new Error(`endpoint ${this.endpointId} has no decoder "${decoderName}"`);
     const rawField = this.field<string>(...path);
     const decoded = typeof rawField.value === "string" ? spec.decode(rawField.value) : null;
-    const validated = decoded !== null ? spec.schema.parse(decoded) : null;
+    let validated: unknown = null;
+    if (decoded !== null) {
+      const parsed = spec.schema.safeParse(decoded);
+      if (!parsed.success) {
+        throw new Error(
+          `${this.endpointId} ${rawField.trace.field}#${decoderName}: decoded value fails its schema: ${parsed.error.message}`,
+        );
+      }
+      validated = parsed.data;
+    }
     return {
       raw: rawField.value,
       data: validated as ReturnType<Decoders[K]["decode"]>,
@@ -319,9 +355,6 @@ export function parseEndpointResult<
 
 /** Cache-manifest `package` of reads that rank a whole registry rather than one package. */
 export const RANKING_CACHE_KEY = "_ranking";
-
-/** Cache-manifest `package` of random-draw activity checks shared by many candidates. */
-export const DRAW_CACHE_KEY = "_draw";
 
 export interface PortContext {
   ecosystem: EcosystemId;

@@ -57,7 +57,13 @@ export async function paginate<
  * Binary-searches release dates over an oldest-first ordered list of stable versions for
  * each completed quarter boundary up to `asOf`.
  *
- * Preserves exact `(lo + hi) >> 1` midpoint probing so cached responses replay without misses.
+ * Probes `(lo + hi) >> 1` midpoints, so a replay from the cache asks for the same versions.
+ * An undated midpoint (a 404 probe, Go's zero time) says nothing about which side of the cutoff
+ * it is on, so the nearest dated version inside `[lo, hi]` decides instead; counting it as newer
+ * than every cutoff discarded all dated releases after it.
+ *
+ * Known limit: releases are assumed dated in list order, which a backport published after a
+ * newer line breaks in a SemVer-ordered list (Go).
  */
 export async function binarySearchAnchors(
   orderedOldestFirst: readonly string[],
@@ -80,6 +86,15 @@ export async function binarySearchAnchors(
     return p;
   };
 
+  /** The dated index nearest `mid` within `[lo, hi]` (right first, then left), or null. */
+  const nearestDated = async (mid: number, lo: number, hi: number): Promise<number | null> => {
+    for (let d = 1; mid + d <= hi || mid - d >= lo; d++) {
+      if (mid + d <= hi && Number.isFinite(await timeAt(mid + d))) return mid + d;
+      if (mid - d >= lo && Number.isFinite(await timeAt(mid - d))) return mid - d;
+    }
+    return null;
+  };
+
   if (orderedOldestFirst.length === 0) return probed;
   await timeAt(orderedOldestFirst.length - 1);
 
@@ -90,8 +105,21 @@ export async function binarySearchAnchors(
       let hi = orderedOldestFirst.length - 1;
       while (lo <= hi) {
         const mid = (lo + hi) >> 1;
-        if ((await timeAt(mid)) <= cutoff) lo = mid + 1;
-        else hi = mid - 1;
+        const t = await timeAt(mid);
+        if (Number.isFinite(t)) {
+          if (t <= cutoff) lo = mid + 1;
+          else hi = mid - 1;
+          continue;
+        }
+        const dated = await nearestDated(mid, lo, hi);
+        if (dated === null) break; // nothing left in range has a date
+        const before = (await timeAt(dated)) <= cutoff;
+        if (dated > mid) {
+          // mid..dated-1 are undated: no anchor among them either way.
+          if (before) lo = dated + 1;
+          else hi = mid - 1;
+        } else if (before) lo = mid + 1;
+        else hi = dated - 1;
       }
     }),
   );

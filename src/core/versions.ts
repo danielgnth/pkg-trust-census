@@ -10,10 +10,23 @@ import type { ExtractedVersionSummary } from "../types.ts";
 export const BACKFILL_START = "2024-01-01T00:00:00Z";
 export const ACTIVITY_MONTHS = 36;
 
-export function activityWindowStart(asOf: Date): Date {
-  const d = new Date(asOf);
-  d.setUTCMonth(d.getUTCMonth() - ACTIVITY_MONTHS);
+/**
+ * `asOf` moved by `months` calendar months, the day clamped to the target month's last day
+ * (`2028-02-29` - 36 months = `2025-02-28`), as BigQuery's `DATETIME_SUB` does.
+ * `setUTCMonth` alone rolls over instead (`2025-03-01`).
+ */
+export function addUtcMonths(at: Date, months: number): Date {
+  const d = new Date(at);
+  const day = d.getUTCDate();
+  d.setUTCDate(1);
+  d.setUTCMonth(d.getUTCMonth() + months);
+  const lastDay = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
+  d.setUTCDate(Math.min(day, lastDay));
   return d;
+}
+
+export function activityWindowStart(asOf: Date): Date {
+  return addUtcMonths(asOf, -ACTIVITY_MONTHS);
 }
 
 export interface VersionLike {
@@ -138,11 +151,6 @@ function newestByDate<T extends VersionLike>(records: readonly T[]): T | undefin
 function dateSortKey(iso: string | null): number {
   const t = iso ? Date.parse(iso) : NaN;
   return Number.isFinite(t) ? t : Number.POSITIVE_INFINITY;
-}
-
-/** Earliest valid ISO timestamp among a collection of release artifact timestamps. */
-export function earliestTimestamp(timestamps: Iterable<string | null | undefined>): string | null {
-  return earliestOf([...timestamps], (ts) => ts)?.at ?? null;
 }
 
 /** The item with the earliest valid timestamp (the first one on a tie) and that time as ISO-8601. */
