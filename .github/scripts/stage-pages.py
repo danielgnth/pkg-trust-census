@@ -11,7 +11,7 @@ import re
 import shutil
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
 OUT_ROOT = ROOT / "data" / "out"
 DOCS_DIR = ROOT / "docs"
 STAGE_DIR = ROOT / "_pages"
