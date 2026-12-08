@@ -10,6 +10,7 @@
     "cli": "bun run src/cli.ts",
     "report": "bun run src-unverified/report/index.ts",
     "viz": "bun run src-unverified/charts/index.ts",
+    "publish-cache": "bun run src-unverified/publish/index.ts",
     "test": "bun test",
     "typecheck": "bunx tsc --noEmit"
   },

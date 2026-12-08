@@ -8,6 +8,7 @@
 |---|---|---|---|
 | `report/` | `bun run report [--snapshot <id>]` | `data/out/<id>/aggregate.json`, `random/draw.json`, optionally `data/bigquery/<id>/attestations.json` and `data/cache/<id>/manifest.jsonl` | `paper.md` (`paper-md.ts`), `summary.md`, `layers.csv`, `requests.json`, `registry.md` / `registry.csv` (one file each) |
 | `charts/` | `bun run viz [--snapshot <id>]` | `data/out/<id>/aggregate.json` only | `data/out/<id>/charts/*.svg` (one file per chart, plus `style.ts` and `figure.ts`) |
+| `publish/` | `bun run publish-cache [--snapshot <id>] [--dry-run]` | `data/cache/<id>/`, `data/rankings/*_<id>*.json`, `data/out/<id>/verification.json` | Packs `cache-<id>.tar` + `.sha256` and uploads a GitHub Release via `gh` |
 
 `shared.ts` holds what both use: reading `aggregate.json`, picking the snapshot (`--snapshot`, else the newest `asOf`), the `Ecosystems` metadata lookup, and writing files.
 
