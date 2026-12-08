@@ -1,1 +1,0 @@
-ALTER TABLE `packages` ADD `extract_error` text;

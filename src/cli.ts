@@ -1,509 +1,376 @@
 #!/usr/bin/env bun
 /**
- * Stage runner.
+ * Deterministic, non-interactive CLI runner for the 7-registry trust-signal pipeline.
  *
- * Every stage is independently re-runnable and keyed by snapshot id, so an interrupted run
- * resumes from the cache and `extract` can be re-run offline as parsers are refined.
+ *   bun run cli rank      [--snapshot <id>] [--layer top|random] [--n <size>] [--seed <s>] [--ecosystem all]
+ *   bun run cli fetch     [--snapshot <id>] [--ecosystem all]
+ *   bun run cli extract   [--snapshot <id>] [--ecosystem all] [--cache <dir>]
+ *   bun run cli aggregate [--snapshot <id>]
+ *   bun run cli verify    [--snapshot <id>] [--depsdev]
+ *   bun run cli registry  [--snapshot <id>]
+ *   bun run cli run       [--snapshot <id>] [--n <size>] [--random <size>] [--seed <s>] [--ecosystem all]
+ *   bun run cli status
  *
- * Interactive prompts appear only on a TTY when a required choice was not supplied on the
- * command line — the pipeline has to stay runnable headless from a scheduled job.
+ * Without `--n` / `--random`, an existing snapshot keeps the sample sizes in its config
+ * (`topN`, `randomN`), so re-running a stage never silently re-ranks it at another size; a new
+ * snapshot defaults to a top-50 sample and no random layer.
+ *
+ * Markdown reports and charts are rendered by `src-unverified/` (outside verification scope):
+ *   bun run report        [--snapshot <id>]
+ *   bun run viz           [--snapshot <id>]
  */
 
-import { defineCommand, runMain } from "citty";
-import * as p from "@clack/prompts";
-import { ECOSYSTEMS, SAMPLE_LAYERS, type EcosystemId, type SampleLayer } from "./types.ts";
-import {
-  closeDb,
-  dbPath,
-  ensureSnapshot,
-  finishSnapshot,
-  latestSnapshot,
-  newSnapshotId,
-  openDb,
-  snapshotAsOf,
-  type Db,
-} from "./db/open.ts";
-import { packages, sampleMembers, snapshots } from "./db/schema.ts";
-import { HttpClient, TOOL_VERSION, USER_AGENT } from "./http/client.ts";
+import { parseArgs } from "node:util";
 import { ResponseCache } from "./http/cache.ts";
-import { implementedEcosystems } from "./adapters/index.ts";
-import { RankIncompleteError, runRank, snapshotLayers } from "./stages/rank.ts";
-import { runFetch } from "./stages/fetch.ts";
-import { runExtract } from "./stages/extract.ts";
-import { outDir, runAggregate } from "./stages/aggregate.ts";
-import { runLayersReport, runReport } from "./stages/report.ts";
-import { runPublish } from "./publish/publish.ts";
-import { registryAttestations } from "./bigquery/registry.ts";
-import { and, count, desc, eq, isNotNull, sql } from "drizzle-orm";
+import { allPlugins } from "./adapters/index.ts";
+import type { HttpClient } from "./http/client.ts";
+import { runAggregate } from "./pipeline/aggregate/index.ts";
+import { runExtract } from "./pipeline/extract/index.ts";
+import { outDir } from "./pipeline/shared/paths.ts";
+import { loadSampledPackages } from "./pipeline/shared/sample.ts";
+import {
+  assertSnapshotId,
+  finishSnapshot,
+  listSnapshots,
+  loadSnapshot,
+  newSnapshotId,
+  resolveSampleSize,
+  resolveSnapshotId,
+} from "./pipeline/shared/snapshot.ts";
+import { runVerify } from "./pipeline/verify/index.ts";
+import {
+  ECOSYSTEMS,
+  SAMPLE_LAYERS,
+  type EcosystemId,
+  type SampleLayer,
+} from "./types.ts";
 
-const isInteractive = () => process.stdout.isTTY === true && !process.env.CI;
-
-const sharedArgs = {
-  ecosystem: {
-    type: "string" as const,
-    description: `comma-separated ecosystems, or "all" (${ECOSYSTEMS.join(", ")})`,
-    default: "all",
-  },
-  snapshot: {
-    type: "string" as const,
-    description: "snapshot id to operate on (defaults to the most recent)",
-  },
-};
-
-function parseEcosystems(value: string): EcosystemId[] {
-  if (value === "all") return [...ECOSYSTEMS];
-  return value.split(",").map((raw) => {
-    const e = raw.trim();
-    if (!ECOSYSTEMS.includes(e as EcosystemId)) {
-      throw new Error(`unknown ecosystem "${e}" (known: ${ECOSYSTEMS.join(", ")})`);
+function parseEcosystemList(raw: string | undefined): EcosystemId[] {
+  if (!raw || raw === "all") return [...ECOSYSTEMS];
+  return raw.split(",").map((part) => {
+    const e = part.trim() as EcosystemId;
+    if (!ECOSYSTEMS.includes(e)) {
+      throw new Error(`unknown ecosystem "${e}" (expected: ${ECOSYSTEMS.join(", ")})`);
     }
-    return e as EcosystemId;
+    return e;
   });
 }
 
-/**
- * Narrows the requested list to ecosystems that actually have an adapter, so a default of
- * "all" does something useful while adapters are still landing per milestone.
- */
-function withAdapters(requested: EcosystemId[]): { runnable: EcosystemId[]; skipped: EcosystemId[] } {
-  const available = new Set(implementedEcosystems());
-  return {
-    runnable: requested.filter((e) => available.has(e)),
-    skipped: requested.filter((e) => !available.has(e)),
-  };
-}
-
-/** Resolves the snapshot to operate on, prompting only when interactive and ambiguous. */
-async function resolveSnapshot(db: Db, explicit: string | undefined): Promise<string> {
-  if (explicit) return explicit;
-
-  const rows = db
-    .select({ id: snapshots.snapshotId, started: snapshots.startedAt })
-    .from(snapshots)
-    .orderBy(desc(snapshots.startedAt))
-    .limit(10)
-    .all();
-
-  if (rows.length === 0) throw new Error("no snapshot found — run `rank` first");
-  if (rows.length === 1 || !isInteractive()) return rows[0]!.id;
-
-  const choice = await p.select({
-    message: "Which snapshot?",
-    options: rows.map((r, i) => ({
-      value: r.id,
-      label: r.id,
-      hint: i === 0 ? "most recent" : r.started.slice(0, 19),
-    })),
-  });
-  if (p.isCancel(choice)) {
-    p.cancel("Cancelled.");
-    process.exit(1);
+function parseLayer(raw: string | undefined): SampleLayer {
+  const layer = (raw ?? "top") as SampleLayer;
+  if (!SAMPLE_LAYERS.includes(layer)) {
+    throw new Error(`unknown layer "${layer}" (expected: ${SAMPLE_LAYERS.join(", ")})`);
   }
-  return choice;
+  return layer;
 }
 
 /**
- * clack's spinner redraws many times a second, which floods a CI log or a piped file.
- * Off a TTY the same calls print the start and stop lines, plus a progress line at most
- * every 15 seconds so a long unattended run still shows where it is.
+ * Live client paced by the host policies every plug-in and provider declares, caching into
+ * `data/cache/<cacheId>/` (a snapshot's cache, or the dated deps.dev oracle cache).
  */
-function spinner(): { start(m: string): void; message(m: string): void; stop(m: string): void } {
-  if (isInteractive()) return p.spinner();
-  let last = Date.now();
-  return {
-    start: (m) => p.log.step(m),
-    message: (m) => {
-      if (Date.now() - last < 15_000) return;
-      last = Date.now();
-      p.log.message(m);
-    },
-    stop: (m) => p.log.step(m),
+async function liveClient(cacheId: string): Promise<HttpClient> {
+  // Loaded here, not at the top: offline commands (extract, aggregate, verify) never load ky,
+  // p-queue, or the live pipeline steps.
+  const [{ HttpClient, USER_AGENT }, { hostPolicies }] = await Promise.all([
+    import("./http/client.ts"),
+    import("./pipeline/shared/hosts.ts"),
+  ]);
+  if (process.env.PKG_TRUST_QUIET !== "1") process.stderr.write(`UA: ${USER_AGENT}\n`);
+  const http = new HttpClient({
+    cache: new ResponseCache(cacheId),
+    policies: hostPolicies(),
+    onEvent: (m) => console.warn(`  [rate-limit] ${m}`),
+  });
+  await http.cache.load();
+  return http;
+}
+
+/**
+ * Cache folder for the live `verify --depsdev` oracle, one per UTC day. Kept out of the
+ * snapshot's own cache so the frozen census responses (and the `requests.json` manifest summary)
+ * never change, and dated so a later run asks deps.dev again instead of replaying old answers.
+ */
+function depsdevCacheId(now: Date = new Date()): string {
+  return `depsdev-oracle-${now.toISOString().slice(0, 10).replace(/-/g, "")}`;
+}
+
+function logStep(msg: string): void {
+  console.log(`[pkg-trust-census] ${msg}`);
+}
+
+function throttledProgress(): (msg: string) => void {
+  let last = 0;
+  return (msg: string) => {
+    const now = Date.now();
+    if (now - last >= 5_000) {
+      last = now;
+      console.log(`  ${msg}`);
+    }
   };
 }
 
-function banner(stage: string, snapshotId: string, ecosystems: EcosystemId[], transport: string) {
-  p.intro(`pkg-trust-census · ${stage}`);
-  p.log.info(
+async function main(): Promise<void> {
+  const [sub, ...rest] = process.argv.slice(2);
+  if (!sub || sub === "--help" || sub === "-h") {
+    printHelp();
+    return;
+  }
+  const { values } = parseArgs({
+    args: rest,
+    options: {
+      snapshot: { type: "string" },
+      ecosystem: { type: "string", default: "all" },
+      layer: { type: "string", default: "top" },
+      n: { type: "string" },
+      random: { type: "string" },
+      seed: { type: "string" },
+      fresh: { type: "boolean", default: false },
+      cache: { type: "string" },
+      depsdev: { type: "boolean", default: false },
+      help: { type: "boolean", short: "h", default: false },
+    },
+  });
+
+  if (values.help) {
+    printHelp();
+    return;
+  }
+
+  const ecosystems = parseEcosystemList(values.ecosystem);
+  const progress = throttledProgress();
+
+  switch (sub) {
+    case "rank": {
+      const { RankIncompleteError, runRank } = await import("./pipeline/rank/index.ts");
+      const layer = parseLayer(values.layer);
+      const snapshotId = assertSnapshotId(values.snapshot ?? newSnapshotId());
+      const n = await resolveSampleSize(values.n, snapshotId, layer, "--n");
+      if (n < 1) throw new Error(`--n is required: snapshot ${snapshotId} has no ${layer} sample size`);
+      const http = await liveClient(snapshotId);
+      logStep(`rank · snapshot=${snapshotId} layer=${layer} n=${n}`);
+      let rankedAnew = false;
+      try {
+        const res = await runRank({
+          ecosystems,
+          n,
+          snapshotId,
+          layer,
+          seed: values.seed,
+          fresh: values.fresh,
+          http,
+          onProgress: progress,
+        });
+        rankedAnew = res.some((r) => !r.reused);
+        for (const r of res) {
+          logStep(`${r.ecosystem} (${r.layer}): ${r.count} -> ${r.path}${r.reused ? " (reused)" : ""}`);
+        }
+      } catch (err) {
+        if (err instanceof RankIncompleteError) rankedAnew = err.results.some((r) => !r.reused);
+        throw err;
+      } finally {
+        await http.flush();
+        if (rankedAnew || http.stats.fetched > 0) await finishSnapshot(snapshotId);
+      }
+      break;
+    }
+
+    case "fetch": {
+      const { runFetch } = await import("./pipeline/fetch/index.ts");
+      const snapshotId = await resolveSnapshotId(values.snapshot);
+      const http = await liveClient(snapshotId);
+      logStep(`fetch · snapshot=${snapshotId}`);
+      try {
+        const res = await runFetch({
+          ecosystems,
+          snapshotId,
+          http,
+          onProgress: (p) => {
+            progress(`[${p.ecosystem}] ${p.index}/${p.total} ${p.package}`);
+            if (p.error) console.error(`  [fetch-error] ${p.ecosystem}/${p.package}: ${p.error}`);
+          },
+        });
+        for (const s of res) {
+          logStep(`${s.ecosystem}: ${s.succeeded}/${s.attempted} fetched (${s.failed} failed)`);
+        }
+        logStep(`${http.stats.fetched} network requests, ${http.stats.cacheHits} cache hits`);
+      } finally {
+        await http.flush();
+        // A fetch served entirely from the cache collected nothing, so `finishedAt` stays put.
+        if (http.stats.fetched > 0) await finishSnapshot(snapshotId);
+      }
+      break;
+    }
+
+    case "extract": {
+      const snapshotId = await resolveSnapshotId(values.snapshot);
+      const cache = values.cache ? ResponseCache.at(values.cache) : new ResponseCache(snapshotId);
+      logStep(`extract (offline) · snapshot=${snapshotId}`);
+      const res = await runExtract({
+        ecosystems,
+        snapshotId,
+        cache,
+        onProgress: (p) => {
+          progress(`[${p.ecosystem}] ${p.index}/${p.total} ${p.package}`);
+          if (p.error) console.error(`  [extract-error] ${p.ecosystem}/${p.package}: ${p.error}`);
+        },
+      });
+      for (const s of res) {
+        logStep(
+          `${s.ecosystem}: ${s.extracted}/${s.packages} extracted (${s.notPackages} notPackage, ${s.failed} failed) · ${s.versions} versions · ${s.signals} signals`,
+        );
+      }
+      break;
+    }
+
+    case "aggregate": {
+      const snapshotId = await resolveSnapshotId(values.snapshot);
+      logStep(`aggregate · snapshot=${snapshotId}`);
+      const agg = await runAggregate(snapshotId);
+      for (const [layer, la] of Object.entries(agg.layers)) {
+        logStep(`${layer}: ${la.matrix.length} matrix cells, ${la.series.length} series points -> ${outDir(snapshotId)}`);
+      }
+      break;
+    }
+
+    case "report":
+      throw new Error("reports are rendered outside src/ now: run `bun run report [--snapshot <id>]`");
+
+    case "verify": {
+      const snapshotId = await resolveSnapshotId(values.snapshot);
+      logStep(`verify · snapshot=${snapshotId}${values.depsdev ? " (+deps.dev)" : ""}`);
+      const rep = await runVerify({
+        snapshotId,
+        cacheDirOverride: values.cache,
+        depsdev: values.depsdev
+          ? (await import("./pipeline/verify/depsdev-oracle.ts")).depsdevOracle(await liveClient(depsdevCacheId()), logStep)
+          : undefined,
+        onProgress: logStep,
+      });
+      logStep(
+        `result=${rep.passed ? "PASSED" : "FAILED"} · responses=${rep.counts.uniqueResponsesVerified} schemas=${rep.counts.schemasValidated} traces=${rep.counts.fieldTraces}`,
+      );
+      if (!rep.passed) {
+        for (const err of rep.errors) console.error(`  [verify-error] ${err}`);
+        process.exit(1);
+      }
+      break;
+    }
+
+    case "registry": {
+      const snapshotId = await resolveSnapshotId(values.snapshot);
+      const cfg = await loadSnapshot(snapshotId);
+      logStep(`registry (deps.dev BigQuery) · snapshot=${snapshotId}`);
+      const systems = allPlugins().flatMap((p) => (p.depsdev ? [p.depsdev.system] : []));
+      const { registryAttestations } = await import("./providers/depsdev-bigquery.ts");
+      const q = await registryAttestations(snapshotId, new Date(cfg.asOf), systems);
+      logStep(
+        `${q.rows.length} rows from deps.dev snapshot ${q.depsdevSnapshot} (${(q.stats.bytesProcessed / 1024 ** 3).toFixed(1)} GiB processed)`,
+      );
+      break;
+    }
+
+    case "run": {
+      const [{ RankIncompleteError, runRank }, { runFetch }] = await Promise.all([
+        import("./pipeline/rank/index.ts"),
+        import("./pipeline/fetch/index.ts"),
+      ]);
+      const snapshotId = assertSnapshotId(values.snapshot ?? newSnapshotId());
+      const n = await resolveSampleSize(values.n, snapshotId, "top", "--n");
+      const random = await resolveSampleSize(values.random, snapshotId, "random", "--random");
+      const http = await liveClient(snapshotId);
+      let rankedAnew = false;
+      const incomplete: string[] = [];
+      try {
+        try {
+          const res = await runRank({ ecosystems, n, snapshotId, layer: "top", fresh: values.fresh, http, onProgress: progress });
+          rankedAnew ||= res.some((r) => !r.reused);
+        } catch (err) {
+          if (!(err instanceof RankIncompleteError)) throw err;
+          rankedAnew ||= err.results.some((r) => !r.reused);
+          incomplete.push(...err.failures.map((f) => `top:${f.ecosystem}`));
+        }
+        if (random > 0) {
+          try {
+            const res = await runRank({
+              ecosystems,
+              n: random,
+              snapshotId,
+              layer: "random",
+              seed: values.seed,
+              fresh: values.fresh,
+              http,
+              onProgress: progress,
+            });
+            rankedAnew ||= res.some((r) => !r.reused);
+          } catch (err) {
+            if (!(err instanceof RankIncompleteError)) throw err;
+            rankedAnew ||= err.results.some((r) => !r.reused);
+            incomplete.push(...err.failures.map((f) => `random:${f.ecosystem}`));
+          }
+        }
+        await runFetch({ ecosystems, snapshotId, http, onProgress: (p) => progress(`[${p.ecosystem}] ${p.index}/${p.total}`) });
+      } finally {
+        await http.flush();
+        if (rankedAnew || http.stats.fetched > 0) await finishSnapshot(snapshotId);
+      }
+      await runExtract({ ecosystems, snapshotId, cache: http.cache });
+      if (incomplete.length > 0) {
+        throw new Error(`ranking incomplete (${incomplete.join(", ")}); re-run to finish`);
+      }
+      await runAggregate(snapshotId);
+      const rep = await runVerify({ snapshotId, onProgress: logStep });
+      if (!rep.passed) throw new Error(`verification failed with ${rep.totalErrors} errors`);
+      logStep(`verified · render with \`bun run report --snapshot ${snapshotId}\` and \`bun run viz --snapshot ${snapshotId}\``);
+      break;
+    }
+
+    case "status": {
+      const snaps = await listSnapshots();
+      if (snaps.length === 0) {
+        logStep("no snapshots in data/snapshots/");
+        return;
+      }
+      for (const s of snaps) {
+        const cache = new ResponseCache(s.snapshotId);
+        await cache.load();
+        const { layersPresent, byEcosystem } = await loadSampledPackages(s.snapshotId);
+        const totalSampled = [...byEcosystem.values()].reduce((acc, l) => acc + l.length, 0);
+        logStep(
+          `${s.snapshotId}  asOf=${s.asOf}  layers=[${layersPresent.join(",")}]  uniquePackages=${totalSampled}  cachedResponses=${cache.size}`,
+        );
+      }
+      break;
+    }
+
+    default:
+      throw new Error(`unknown command "${sub}" (run with --help)`);
+  }
+}
+
+function printHelp(): void {
+  console.log(
     [
-      `snapshot   ${snapshotId}`,
-      `ecosystems ${ecosystems.join(", ") || "(none)"}`,
-      `transport  ${transport}`,
-      `db         ${dbPath()}`,
+      "pkg-trust-census — Verifiable trust-signal census across seven package registries",
+      "",
+      "Commands:",
+      "  rank       Build candidate samples (--layer top|random --n <size>; default: the snapshot's size)",
+      "  fetch      Warm HTTP response cache for sampled packages",
+      "  extract    Offline extraction to endpoints.schema.json + signals.jsonl.gz",
+      "  aggregate  Compute aggregate.json + LaTeX paper/*.csv tables",
+      "  verify     Independent AJV schema + SHA-256 + field-trace verification (--depsdev)",
+      "  registry   Query whole-registry Sigstore counts from deps.dev BigQuery",
+      "  run        End-to-end: rank -> fetch -> extract -> aggregate -> verify",
+      "  status     Show snapshots, sample counts, and cache sizes",
+      "",
+      "Outside verification scope (read only finished files under data/, never src/ code):",
+      "  bun run report  Render paper.md + summary.md + layers.csv + requests.json (+ registry.md)",
+      "                  from data/out/<id>/, data/cache/<id>/manifest.jsonl, data/bigquery/<id>/",
+      "  bun run viz     Render exploratory charts/*.svg from data/out/<id>/aggregate.json",
     ].join("\n"),
   );
 }
 
-/** Rate-limit events from the HTTP client: a host blocking, slowing down or recovering. */
-const onHttpEvent = (message: string) => p.log.warn(message);
-
-/** The command that finishes a ranking some registries failed. */
-function rerunRank(snapshotId: string, layer: SampleLayer, n: number, seed: string | undefined, ecosystems: EcosystemId[]): string {
-  return `bun run cli rank --snapshot ${snapshotId} --layer ${layer} --n ${n} --ecosystem ${ecosystems.join(",")}${seed ? ` --seed ${seed}` : ""}`;
-}
-
-function parseLayer(value: string): SampleLayer {
-  if (!SAMPLE_LAYERS.includes(value as SampleLayer)) throw new Error(`unknown layer "${value}" (known: ${SAMPLE_LAYERS.join(", ")})`);
-  return value as SampleLayer;
-}
-
-const rank = defineCommand({
-  meta: { name: "rank", description: "Build the candidate sample per ecosystem" },
-  args: {
-    ...sharedArgs,
-    n: { type: "string", description: "sample size per ecosystem", default: "50" },
-    layer: { type: "string", description: `which sample to build (${SAMPLE_LAYERS.join(", ")})`, default: "top" },
-    seed: { type: "string", description: "seed of the random draw (default: the snapshot id)" },
-    fresh: { type: "boolean", description: "rank or draw again even where the snapshot already has the sample", default: false },
-  },
-  async run({ args }) {
-    const n = Number(args.n);
-    if (!Number.isInteger(n) || n < 1) throw new Error("--n must be a positive integer");
-    const layer = parseLayer(args.layer);
-
-    const requested = parseEcosystems(args.ecosystem);
-    const { runnable, skipped } = withAdapters(requested);
-    const db = openDb();
-    // `rank` always begins a new snapshot unless one was named explicitly.
-    const snapshotId = args.snapshot ?? newSnapshotId();
-    ensureSnapshot(db, snapshotId, { n, ecosystems: runnable }, TOOL_VERSION);
-
-    const http = new HttpClient({ cache: new ResponseCache(snapshotId), onEvent: onHttpEvent });
-    await http.cache.load();
-    banner("rank", snapshotId, runnable, http.transport.name);
-    if (skipped.length) p.log.warn(`no adapter yet: ${skipped.join(", ")}`);
-
-    const s = spinner();
-    s.start(layer === "top" ? `ranking top ${n}` : `drawing ${n} active packages`);
-    const ranked = (results: Array<{ ecosystem: string; count: number; path: string; reused?: boolean }>) => {
-      for (const r of results) p.log.success(`${r.ecosystem}: ${r.count} → ${r.path}${r.reused ? " (kept from an earlier run)" : ""}`);
-    };
-    try {
-      const results = await runRank(runnable, n, snapshotId, db, http, (m) => s.message(m), { layer, seed: args.seed, fresh: args.fresh });
-      s.stop(`${layer}: ${results.reduce((a, r) => a + r.count, 0)} packages`);
-      ranked(results);
-    } catch (err) {
-      if (!(err instanceof RankIncompleteError)) {
-        s.stop("ranking failed");
-        throw err;
-      }
-      s.stop(`${layer}: ranking incomplete`);
-      ranked(err.results);
-      for (const f of err.failures) p.log.error(`${f.ecosystem}: ${f.error}`);
-      p.log.info(`finish later (kept samples are reused, an interrupted draw continues):\n  ${rerunRank(snapshotId, layer, n, args.seed, err.failures.map((f) => f.ecosystem))}`);
-      throw err;
-    } finally {
-      await http.flush();
-      finishSnapshot(db, snapshotId);
-      closeDb(db);
-    }
-    p.outro(`snapshot ${snapshotId} — next: bun run cli fetch --snapshot ${snapshotId}`);
-  },
+main().catch((err) => {
+  console.error(err instanceof Error ? err.message : String(err));
+  process.exit(1);
 });
-
-const fetch = defineCommand({
-  meta: { name: "fetch", description: "Warm the response cache for the sampled packages" },
-  args: sharedArgs,
-  async run({ args }) {
-    const requested = parseEcosystems(args.ecosystem);
-    const { runnable } = withAdapters(requested);
-    const db = openDb();
-    const snapshotId = await resolveSnapshot(db, args.snapshot);
-
-    const http = new HttpClient({ cache: new ResponseCache(snapshotId), onEvent: onHttpEvent });
-    await http.cache.load();
-    banner("fetch", snapshotId, runnable, http.transport.name);
-
-    const s = spinner();
-    s.start("fetching");
-    try {
-      const summaries = await runFetch(runnable, snapshotId, db, http, (prog) => {
-        s.message(`[${prog.ecosystem}] ${prog.index}/${prog.total} ${prog.package}`);
-        if (prog.error) p.log.error(`${prog.package}: ${prog.error}`);
-      });
-      s.stop("fetch complete");
-
-      for (const sum of summaries) {
-        const line = `${sum.ecosystem}: ${sum.succeeded}/${sum.attempted}`;
-        if (sum.failed) p.log.warn(`${line} (${sum.failed} failed — recorded as fetch_error)`);
-        else p.log.success(line);
-      }
-      if (summaries.length === 0) p.log.warn("nothing to fetch — run `rank` first");
-    } catch (err) {
-      s.stop("fetch failed");
-      throw err;
-    } finally {
-      await http.flush();
-      finishSnapshot(db, snapshotId);
-      closeDb(db);
-    }
-
-    p.outro(
-      `fetched=${http.stats.fetched} cached=${http.stats.cacheHits} ` +
-        `retries=${http.stats.retries} errors=${http.stats.errors}`,
-    );
-  },
-});
-
-const extract = defineCommand({
-  meta: { name: "extract", description: "Parse cached responses into versions and signals (offline)" },
-  args: {
-    ...sharedArgs,
-    cache: { type: "string", description: "read a published cache release unpacked in this folder, not the snapshot's own cache" },
-  },
-  async run({ args }) {
-    const { runnable } = withAdapters(parseEcosystems(args.ecosystem));
-    const db = openDb();
-    const snapshotId = await resolveSnapshot(db, args.snapshot);
-    const http = new HttpClient({ cache: args.cache ? ResponseCache.at(args.cache) : new ResponseCache(snapshotId) });
-    await http.cache.load();
-    banner("extract", snapshotId, runnable, "cache only");
-
-    const s = spinner();
-    s.start("extracting");
-    try {
-      const summaries = await runExtract(runnable, snapshotId, db, http.cache, (prog) => {
-        s.message(`[${prog.ecosystem}] ${prog.index}/${prog.total} ${prog.package}`);
-        if (prog.error) p.log.error(`${prog.package}: ${prog.error}`);
-      });
-      s.stop("extract complete");
-      for (const sum of summaries) {
-        const line = `${sum.ecosystem}: ${sum.extracted}/${sum.packages} packages, ${sum.versions} versions, ${sum.signals} signals, ${sum.advisoryMatches} advisory matches`;
-        if (sum.failed) p.log.warn(`${line} (${sum.failed} failed — recorded as extract_error)`);
-        else p.log.success(line);
-      }
-      if (summaries.length === 0) p.log.warn("nothing to extract — run `rank` and `fetch` first");
-    } catch (err) {
-      s.stop("extract failed");
-      throw err;
-    } finally {
-      closeDb(db);
-    }
-    p.outro(`next: bun run cli aggregate --snapshot ${snapshotId}`);
-  },
-});
-
-const aggregate = defineCommand({
-  meta: { name: "aggregate", description: "Compute the maturity matrix and adoption series, per sample layer" },
-  args: { snapshot: sharedArgs.snapshot },
-  async run({ args }) {
-    const db = openDb();
-    try {
-      const snapshotId = await resolveSnapshot(db, args.snapshot);
-      p.intro(`pkg-trust-census · aggregate · ${snapshotId}`);
-      for (const layer of snapshotLayers(db, snapshotId)) {
-        const { aggregate: agg, path } = await runAggregate(db, snapshotId, layer);
-        p.log.success(`${layer}: ${agg.matrix.length} matrix cells, ${agg.series.length} series points → ${path}`);
-      }
-      p.outro(`next: bun run cli report --snapshot ${snapshotId}`);
-    } finally {
-      closeDb(db);
-    }
-  },
-});
-
-const report = defineCommand({
-  meta: { name: "report", description: "Write summary, matrix, CSVs and charts" },
-  args: { snapshot: sharedArgs.snapshot },
-  async run({ args }) {
-    const db = openDb();
-    try {
-      const snapshotId = await resolveSnapshot(db, args.snapshot);
-      p.intro(`pkg-trust-census · report · ${snapshotId}`);
-      for (const layer of snapshotLayers(db, snapshotId)) {
-        const { dir, files } = await runReport(db, snapshotId, layer);
-        p.log.success(`${layer}: ${files.length} files → ${dir}`);
-      }
-      const compared = await runLayersReport(db, snapshotId);
-      if (compared) p.log.success(`top vs random: ${compared.files.length} files → ${compared.dir}`);
-      p.outro(`open ${outDir(snapshotId)}/README.md`);
-    } finally {
-      closeDb(db);
-    }
-  },
-});
-
-const publish = defineCommand({
-  meta: { name: "publish", description: "Redact a snapshot's response cache and pack it as a GitHub release" },
-  args: {
-    snapshot: sharedArgs.snapshot,
-    upload: { type: "boolean", description: "create or update the release with gh (otherwise only stage it)", default: false },
-  },
-  async run({ args }) {
-    const db = openDb();
-    try {
-      const snapshotId = await resolveSnapshot(db, args.snapshot);
-      p.intro(`pkg-trust-census · publish · ${snapshotId}`);
-      const s = spinner();
-      s.start("redacting");
-      const r = await runPublish(db, snapshotId, { upload: args.upload, onProgress: (m) => s.message(m) });
-      s.stop(`${r.entries} responses, ${r.redacted} redacted; same ${r.compared.signals} signals from the redacted cache`);
-      if (r.missing.length) p.log.warn(`${r.missing.length} manifest records without a payload were left out`);
-      for (const a of r.assets) p.log.success(`${a.name}  ${(a.bytes / 1e6).toFixed(1)} MB`);
-      p.outro(r.uploaded ? `release ${r.tag} updated` : `staged in ${r.dir} — run with --upload to publish release ${r.tag}`);
-    } finally {
-      closeDb(db);
-    }
-  },
-});
-
-const registry = defineCommand({
-  meta: { name: "registry", description: "Count attestations across whole registries from deps.dev's BigQuery dataset (needs a Google login)" },
-  args: { snapshot: sharedArgs.snapshot },
-  async run({ args }) {
-    const db = openDb();
-    try {
-      const snapshotId = await resolveSnapshot(db, args.snapshot);
-      p.intro(`pkg-trust-census · registry · ${snapshotId}`);
-      const s = spinner();
-      s.start("querying deps.dev (a stored result is reused)");
-      const q = await registryAttestations(snapshotId, snapshotAsOf(db, snapshotId));
-      s.stop(`${q.rows.length} rows from deps.dev snapshot ${q.depsdevSnapshot}; ${(q.stats.bytesProcessed / 1024 ** 3).toFixed(1)} GiB processed`);
-      p.outro(`next: bun run cli report --snapshot ${snapshotId}`);
-    } finally {
-      closeDb(db);
-    }
-  },
-});
-
-/** All five stages in order: the unattended path for a scheduled run. */
-const run = defineCommand({
-  meta: { name: "run", description: "rank → fetch → extract → aggregate → report, in one go" },
-  args: {
-    ...sharedArgs,
-    n: { type: "string", description: "top sample size per ecosystem", default: "50" },
-    random: { type: "string", description: "random sample size per ecosystem (0: none)", default: "0" },
-    seed: { type: "string", description: "seed of the random draw (default: the snapshot id)" },
-  },
-  async run({ args }) {
-    const n = Number(args.n);
-    if (!Number.isInteger(n) || n < 1) throw new Error("--n must be a positive integer");
-    const random = Number(args.random);
-    if (!Number.isInteger(random) || random < 0) throw new Error("--random must be a non-negative integer");
-    const snapshotId = args.snapshot ?? newSnapshotId();
-    const shared = { ecosystem: args.ecosystem, snapshot: snapshotId };
-    // A registry whose ranking failed does not hold up the others: they are fetched and extracted,
-    // and the run stops before the report, which would otherwise describe an incomplete sample.
-    const unfinished: string[] = [];
-    const rankLayer = async (layer: SampleLayer, size: number, seed?: string) => {
-      try {
-        await rank.run!({ args: { ...shared, n: String(size), layer, seed, fresh: false }, rawArgs: [], cmd: rank } as never);
-      } catch (err) {
-        if (!(err instanceof RankIncompleteError)) throw err;
-        unfinished.push(rerunRank(snapshotId, layer, size, seed, err.failures.map((f) => f.ecosystem)));
-      }
-    };
-    await rankLayer("top", n);
-    if (random > 0) await rankLayer("random", random, args.seed);
-    await fetch.run!({ args: shared, rawArgs: [], cmd: fetch } as never);
-    await extract.run!({ args: shared, rawArgs: [], cmd: extract } as never);
-    if (unfinished.length) {
-      const then = ["fetch", "extract", "aggregate", "report"].map((stage) => `bun run cli ${stage} --snapshot ${snapshotId}`);
-      throw new Error(`ranking incomplete, so no aggregate or report yet. Once the registry allows it:\n  ${[...unfinished, ...then].join("\n  ")}`);
-    }
-    await aggregate.run!({ args: { snapshot: snapshotId }, rawArgs: [], cmd: aggregate } as never);
-    await report.run!({ args: { snapshot: snapshotId }, rawArgs: [], cmd: report } as never);
-  },
-});
-
-const status = defineCommand({
-  meta: { name: "status", description: "Show snapshots, cache and coverage" },
-  async run() {
-    const db = openDb();
-    const http = new HttpClient({ cache: new ResponseCache(latestSnapshot(db) ?? undefined) });
-    await http.cache.load();
-
-    const snaps = db
-      .select({
-        id: snapshots.snapshotId,
-        started: snapshots.startedAt,
-        finished: snapshots.finishedAt,
-      })
-      .from(snapshots)
-      .orderBy(desc(snapshots.startedAt))
-      .all();
-
-    p.intro("pkg-trust-census · status");
-    p.log.info(`db ${dbPath()}\ncached responses (latest snapshot) ${http.cache.size}\ntransport ${http.transport.name}`);
-
-    if (snaps.length === 0) {
-      p.log.warn("no snapshots yet — run `rank`");
-    } else {
-      const latest = latestSnapshot(db);
-      for (const s of snaps) {
-        p.log.message(
-          `${s.id}${s.id === latest ? " (latest)" : ""}  ` +
-            `started ${s.started.slice(0, 19)}  ${s.finished ? "complete" : "INCOMPLETE"}`,
-        );
-      }
-
-      const coverage = db
-        .select({
-          layer: sampleMembers.layer,
-          ecosystem: packages.ecosystem,
-          total: count(),
-          fetched: sql<number>`SUM(CASE WHEN ${packages.fetchTimestamp} IS NOT NULL THEN 1 ELSE 0 END)`,
-          errors: sql<number>`SUM(CASE WHEN ${packages.fetchError} IS NOT NULL THEN 1 ELSE 0 END)`,
-          extractErrors: sql<number>`SUM(CASE WHEN ${packages.extractError} IS NOT NULL THEN 1 ELSE 0 END)`,
-        })
-        .from(packages)
-        .innerJoin(
-          sampleMembers,
-          and(eq(sampleMembers.snapshotId, packages.snapshotId), eq(sampleMembers.ecosystem, packages.ecosystem), eq(sampleMembers.packageName, packages.packageName)),
-        )
-        .where(eq(packages.snapshotId, latest!))
-        .groupBy(sampleMembers.layer, packages.ecosystem)
-        .all();
-
-      for (const c of coverage) {
-        p.log.message(
-          `  ${c.layer} ${c.ecosystem}: ${c.total} sampled, ${c.fetched} fetched` +
-            (c.errors ? `, ${c.errors} fetch errors` : "") +
-            (c.extractErrors ? `, ${c.extractErrors} extract errors` : ""),
-        );
-      }
-    }
-
-    // Packages of the latest snapshot's samples only: a name dropped by a redraw keeps its row.
-    const failures = db
-      .selectDistinct({ ecosystem: packages.ecosystem, name: packages.packageName, err: packages.fetchError })
-      .from(packages)
-      .innerJoin(
-        sampleMembers,
-        and(eq(sampleMembers.snapshotId, packages.snapshotId), eq(sampleMembers.ecosystem, packages.ecosystem), eq(sampleMembers.packageName, packages.packageName)),
-      )
-      .where(and(eq(packages.snapshotId, latestSnapshot(db) ?? ""), isNotNull(packages.fetchError)))
-      .limit(5)
-      .all();
-    for (const f of failures) p.log.error(`${f.ecosystem}/${f.name}: ${f.err}`);
-
-    closeDb(db);
-    p.outro("ok");
-  },
-});
-
-const main = defineCommand({
-  meta: {
-    name: "pkg-trust-census",
-    version: TOOL_VERSION,
-    description: "Census of trust-signal adoption across seven package registries",
-  },
-  subCommands: {
-    rank,
-    fetch,
-    extract,
-    aggregate,
-    report,
-    run,
-    publish,
-    registry,
-    status,
-  },
-  setup() {
-    if (process.env.PKG_TRUST_QUIET !== "1") {
-      // Printed once per invocation: registries are entitled to know who is calling.
-      process.stderr.write(`UA: ${USER_AGENT}\n`);
-    }
-  },
-});
-
-runMain(main);

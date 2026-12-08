@@ -1,0 +1,1774 @@
+{
+  "crates.crate_info": {
+    "kind": "http",
+    "source": "crates",
+    "method": "GET",
+    "urlTemplate": "https://crates.io/api/v1/crates/{crate}?include=default_version",
+    "wireFormat": "json",
+    "acceptStatuses": [
+      200,
+      404
+    ],
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "crate": {
+          "type": "object",
+          "properties": {
+            "default_version": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "repository": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "trustpub_only": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": {}
+        }
+      },
+      "additionalProperties": {}
+    }
+  },
+  "crates.top_ranking": {
+    "kind": "http",
+    "source": "crates",
+    "method": "GET",
+    "urlTemplate": "https://crates.io/api/v1/crates{query}",
+    "wireFormat": "json",
+    "acceptStatuses": [
+      200,
+      404
+    ],
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "crates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "downloads": {
+                "type": "number"
+              },
+              "recent_downloads": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "downloads",
+              "recent_downloads"
+            ],
+            "additionalProperties": {}
+          }
+        },
+        "meta": {
+          "type": "object",
+          "properties": {
+            "next_page": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": {}
+        }
+      },
+      "required": [
+        "crates"
+      ],
+      "additionalProperties": {}
+    }
+  },
+  "crates.versions_page": {
+    "kind": "http",
+    "source": "crates",
+    "method": "GET",
+    "urlTemplate": "https://crates.io/api/v1/crates/{crate}/versions{query}",
+    "wireFormat": "json",
+    "acceptStatuses": [
+      200,
+      404
+    ],
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "versions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "num": {
+                "type": "string"
+              },
+              "created_at": {
+                "type": "string"
+              },
+              "yanked": {
+                "type": "boolean"
+              },
+              "trustpub_data": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "provider": {
+                        "type": "string"
+                      },
+                      "repository": {
+                        "type": "string"
+                      },
+                      "run_id": {
+                        "type": "string"
+                      },
+                      "sha": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": {}
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "num",
+              "created_at",
+              "yanked"
+            ],
+            "additionalProperties": {}
+          }
+        },
+        "meta": {
+          "type": "object",
+          "properties": {
+            "next_page": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": {}
+        }
+      },
+      "required": [
+        "versions"
+      ],
+      "additionalProperties": {}
+    }
+  },
+  "depsdev.version": {
+    "kind": "http",
+    "source": "deps.dev",
+    "method": "GET",
+    "urlTemplate": "https://api.deps.dev/v3/systems/{system}/packages/{package}/versions/{version}",
+    "wireFormat": "json",
+    "acceptStatuses": [
+      200,
+      404
+    ],
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "attestations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "verified": {
+                "type": "boolean"
+              },
+              "sourceRepository": {
+                "type": "string"
+              },
+              "commit": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": {}
+          }
+        }
+      },
+      "additionalProperties": {}
+    }
+  },
+  "ecosystems_ms.packages": {
+    "kind": "http",
+    "source": "ecosyste.ms",
+    "method": "GET",
+    "urlTemplate": "https://packages.ecosyste.ms/api/v1/registries/{registry}/packages?sort={sort}&order=desc&per_page={perPage}&page={page}",
+    "wireFormat": "json",
+    "acceptStatuses": [
+      200,
+      404
+    ],
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "downloads": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dependent_packages_count": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "downloads",
+          "dependent_packages_count"
+        ],
+        "additionalProperties": {}
+      }
+    }
+  },
+  "go.latest": {
+    "kind": "http",
+    "source": "go",
+    "method": "GET",
+    "urlTemplate": "https://proxy.golang.org/{escapedModule}/@latest",
+    "wireFormat": "json",
+    "acceptStatuses": [
+      200,
+      404,
+      410
+    ],
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "Version": {
+          "type": "string"
+        },
+        "Time": {
+          "type": "string"
+        },
+        "Origin": {
+          "type": "object",
+          "properties": {
+            "VCS": {
+              "type": "string"
+            },
+            "URL": {
+              "type": "string"
+            },
+            "Ref": {
+              "type": "string"
+            },
+            "Hash": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": {}
+        }
+      },
+      "required": [
+        "Version"
+      ],
+      "additionalProperties": {}
+    }
+  },
+  "go.sumdb_lookup": {
+    "kind": "http",
+    "source": "go",
+    "method": "GET",
+    "urlTemplate": "https://sum.golang.org/lookup/{escapedModule}@{escapedVersion}",
+    "wireFormat": "text",
+    "wireNote": "Signed transparency-log note; first line holds the sum.golang.org record ID.",
+    "acceptStatuses": [
+      200,
+      404,
+      410
+    ],
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "treeRecord": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "treeRecord"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "go.version_info": {
+    "kind": "http",
+    "source": "go",
+    "method": "GET",
+    "urlTemplate": "https://proxy.golang.org/{escapedModule}/@v/{escapedVersion}.info",
+    "wireFormat": "json",
+    "acceptStatuses": [
+      200,
+      404,
+      410
+    ],
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "Version": {
+          "type": "string"
+        },
+        "Time": {
+          "type": "string"
+        },
+        "Origin": {
+          "type": "object",
+          "properties": {
+            "VCS": {
+              "type": "string"
+            },
+            "URL": {
+              "type": "string"
+            },
+            "Ref": {
+              "type": "string"
+            },
+            "Hash": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": {}
+        }
+      },
+      "required": [
+        "Version"
+      ],
+      "additionalProperties": {}
+    }
+  },
+  "go.version_list": {
+    "kind": "http",
+    "source": "go",
+    "method": "GET",
+    "urlTemplate": "https://proxy.golang.org/{escapedModule}/@v/list",
+    "wireFormat": "text",
+    "wireNote": "Newline-separated list of version tags cached by proxy.golang.org.",
+    "acceptStatuses": [
+      200,
+      404,
+      410
+    ],
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "tags"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "maven.dir_listing": {
+    "kind": "http",
+    "source": "maven",
+    "method": "GET",
+    "urlTemplate": "https://repo1.maven.org/maven2/{groupPath}/{artifact}/",
+    "wireFormat": "html",
+    "wireNote": "Parses repository directory listing links and YYYY-MM-DD HH:MM deploy timestamps.",
+    "acceptStatuses": [
+      200,
+      404
+    ],
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "entries": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "required": [
+        "entries"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "maven.jar_asc_head": {
+    "kind": "http",
+    "source": "maven",
+    "method": "HEAD",
+    "urlTemplate": "https://repo1.maven.org/maven2/{groupPath}/{artifact}/{version}/{artifact}-{version}.jar.asc",
+    "wireFormat": "head-headers",
+    "acceptStatuses": [
+      200,
+      404
+    ],
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "last-modified": {
+          "type": "string"
+        },
+        "content-length": {
+          "type": "string"
+        },
+        "etag": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    }
+  },
+  "maven.jar_slsa_head": {
+    "kind": "http",
+    "source": "maven",
+    "method": "HEAD",
+    "urlTemplate": "https://repo1.maven.org/maven2/{groupPath}/{artifact}/{version}/{artifact}-{version}.jar.build.slsa",
+    "wireFormat": "head-headers",
+    "acceptStatuses": [
+      200,
+      404
+    ],
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "last-modified": {
+          "type": "string"
+        },
+        "content-length": {
+          "type": "string"
+        },
+        "etag": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    }
+  },
+  "maven.metadata_xml": {
+    "kind": "http",
+    "source": "maven",
+    "method": "GET",
+    "urlTemplate": "https://repo1.maven.org/maven2/{groupPath}/{artifact}/maven-metadata.xml",
+    "wireFormat": "xml",
+    "wireNote": "Parses <metadata> XML for <release> and all <version> entries.",
+    "acceptStatuses": [
+      200,
+      404
+    ],
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "release": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "versions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "release",
+        "versions"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "maven.pom_asc_head": {
+    "kind": "http",
+    "source": "maven",
+    "method": "HEAD",
+    "urlTemplate": "https://repo1.maven.org/maven2/{groupPath}/{artifact}/{version}/{artifact}-{version}.pom.asc",
+    "wireFormat": "head-headers",
+    "acceptStatuses": [
+      200,
+      404
+    ],
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "last-modified": {
+          "type": "string"
+        },
+        "content-length": {
+          "type": "string"
+        },
+        "etag": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    }
+  },
+  "maven.pom_head": {
+    "kind": "http",
+    "source": "maven",
+    "method": "HEAD",
+    "urlTemplate": "https://repo1.maven.org/maven2/{groupPath}/{artifact}/{version}/{artifact}-{version}.pom",
+    "wireFormat": "head-headers",
+    "acceptStatuses": [
+      200,
+      404
+    ],
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "last-modified": {
+          "type": "string"
+        },
+        "content-length": {
+          "type": "string"
+        },
+        "etag": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    }
+  },
+  "maven.pom_sigstore": {
+    "kind": "http",
+    "source": "maven",
+    "method": "GET",
+    "urlTemplate": "https://repo1.maven.org/maven2/{groupPath}/{artifact}/{version}/{artifact}-{version}.pom.sigstore.json",
+    "wireFormat": "json",
+    "acceptStatuses": [
+      200,
+      404
+    ],
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "verificationMaterial": {
+          "type": "object",
+          "properties": {
+            "certificate": {
+              "type": "object",
+              "properties": {
+                "rawBytes": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": {}
+            },
+            "x509CertificateChain": {
+              "type": "object",
+              "properties": {
+                "certificates": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "rawBytes": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": {}
+                  }
+                }
+              },
+              "additionalProperties": {}
+            }
+          },
+          "additionalProperties": {}
+        }
+      },
+      "additionalProperties": {}
+    },
+    "decoders": {
+      "fulcio": {
+        "description": "Fulcio X.509 DER certificate extensions (OIDs 1.3.6.1.4.1.57264.1.9/12/13/18)",
+        "jsonSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "repository": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "commit": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "workflow": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "repository",
+            "commit",
+            "workflow"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  },
+  "npm.attestations": {
+    "kind": "http",
+    "source": "npm",
+    "method": "GET",
+    "urlTemplate": "https://registry.npmjs.org/-/npm/v1/attestations/{package}@{version}",
+    "wireFormat": "json",
+    "acceptStatuses": [
+      200,
+      404
+    ],
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "attestations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "predicateType": {
+                "type": "string"
+              },
+              "bundle": {
+                "type": "object",
+                "properties": {
+                  "dsseEnvelope": {
+                    "type": "object",
+                    "properties": {
+                      "payload": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": {}
+                  }
+                },
+                "additionalProperties": {}
+              }
+            },
+            "additionalProperties": {}
+          }
+        }
+      },
+      "additionalProperties": {}
+    },
+    "decoders": {
+      "slsa": {
+        "description": "Base64 DSSE SLSA v1.0 / v0.2 provenance statement",
+        "jsonSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "repository": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "commit": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "workflow": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "repository",
+            "commit",
+            "workflow"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  },
+  "npm.downloads_bulk": {
+    "kind": "http",
+    "source": "npm",
+    "method": "GET",
+    "urlTemplate": "https://api.npmjs.org/downloads/point/last-month/{packages}",
+    "wireFormat": "json",
+    "acceptStatuses": [
+      200,
+      404
+    ],
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "downloads": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": {}
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    }
+  },
+  "npm.downloads_scoped": {
+    "kind": "http",
+    "source": "npm",
+    "method": "GET",
+    "urlTemplate": "https://api.npmjs.org/downloads/point/last-month/{package}",
+    "wireFormat": "json",
+    "acceptStatuses": [
+      200,
+      404
+    ],
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "downloads": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {}
+    }
+  },
+  "npm.packument": {
+    "kind": "http",
+    "source": "npm",
+    "method": "GET",
+    "urlTemplate": "https://registry.npmjs.org/{package}",
+    "wireFormat": "json",
+    "acceptStatuses": [
+      200,
+      404,
+      400,
+      405
+    ],
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "dist-tags": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "time": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        },
+        "versions": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "deprecated": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "boolean"
+                  }
+                ]
+              },
+              "_npmUser": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "trustedPublisher": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "oidcConfigId": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": {}
+                  },
+                  "approver": {}
+                },
+                "additionalProperties": {}
+              },
+              "dist": {
+                "type": "object",
+                "properties": {
+                  "signatures": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "keyid": {
+                          "type": "string"
+                        },
+                        "sig": {
+                          "type": "string"
+                        }
+                      },
+                      "additionalProperties": {}
+                    }
+                  },
+                  "attestations": {
+                    "type": "object",
+                    "properties": {
+                      "url": {
+                        "type": "string"
+                      },
+                      "provenance": {
+                        "type": "object",
+                        "properties": {
+                          "predicateType": {
+                            "type": "string"
+                          }
+                        },
+                        "additionalProperties": {}
+                      }
+                    },
+                    "additionalProperties": {}
+                  }
+                },
+                "additionalProperties": {}
+              }
+            },
+            "additionalProperties": {}
+          }
+        }
+      },
+      "additionalProperties": {}
+    }
+  },
+  "packagist.p2": {
+    "kind": "http",
+    "source": "packagist",
+    "method": "GET",
+    "urlTemplate": "https://repo.packagist.org/p2/{vendor}/{package}.json",
+    "wireFormat": "json",
+    "acceptStatuses": [
+      200,
+      404
+    ],
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "packages": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "time": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": {}
+            }
+          }
+        }
+      },
+      "additionalProperties": {}
+    }
+  },
+  "packagist.package": {
+    "kind": "http",
+    "source": "packagist",
+    "method": "GET",
+    "urlTemplate": "https://packagist.org/packages/{vendor}/{package}.json",
+    "wireFormat": "json",
+    "acceptStatuses": [
+      200,
+      404
+    ],
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "package": {
+          "type": "object",
+          "properties": {
+            "versions": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "time": {
+                    "type": "string"
+                  },
+                  "default-branch": {
+                    "type": "boolean"
+                  },
+                  "source": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string"
+                          },
+                          "reference": {
+                            "type": "string"
+                          }
+                        },
+                        "additionalProperties": {}
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": {}
+              }
+            },
+            "repository": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": {}
+        }
+      },
+      "additionalProperties": {}
+    }
+  },
+  "packagist.popular": {
+    "kind": "http",
+    "source": "packagist",
+    "method": "GET",
+    "urlTemplate": "https://packagist.org/explore/popular.json?per_page=100",
+    "wireFormat": "json",
+    "acceptStatuses": [
+      200,
+      404
+    ],
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "packages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "downloads": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "name",
+              "downloads"
+            ],
+            "additionalProperties": {}
+          }
+        },
+        "next": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "packages"
+      ],
+      "additionalProperties": {}
+    }
+  },
+  "pypi.project_json": {
+    "kind": "http",
+    "source": "pypi",
+    "method": "GET",
+    "urlTemplate": "https://pypi.org/pypi/{package}/json",
+    "wireFormat": "json",
+    "acceptStatuses": [
+      200,
+      404
+    ],
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "info": {
+          "type": "object",
+          "properties": {
+            "version": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": {}
+        }
+      },
+      "additionalProperties": {}
+    }
+  },
+  "pypi.provenance": {
+    "kind": "http",
+    "source": "pypi",
+    "method": "GET",
+    "urlTemplate": "https://pypi.org/integrity/{package}/{version}/{filename}/provenance",
+    "wireFormat": "json",
+    "acceptStatuses": [
+      200,
+      404
+    ],
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "attestation_bundles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "publisher": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string"
+                  },
+                  "repository": {
+                    "type": "string"
+                  },
+                  "workflow": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": {}
+              },
+              "attestations": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "verification_material": {
+                      "type": "object",
+                      "properties": {
+                        "certificate": {
+                          "type": "string"
+                        }
+                      },
+                      "additionalProperties": {}
+                    },
+                    "envelope": {
+                      "type": "object",
+                      "properties": {
+                        "statement": {
+                          "type": "string"
+                        }
+                      },
+                      "additionalProperties": {}
+                    }
+                  },
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "additionalProperties": {}
+          }
+        }
+      },
+      "additionalProperties": {}
+    },
+    "decoders": {
+      "fulcio": {
+        "description": "Fulcio X.509 DER certificate extensions (OIDs 1.3.6.1.4.1.57264.1.9/12/13/18)",
+        "jsonSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "repository": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "commit": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "workflow": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "repository",
+            "commit",
+            "workflow"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  },
+  "pypi.simple_index": {
+    "kind": "http",
+    "source": "pypi",
+    "method": "GET",
+    "urlTemplate": "https://pypi.org/simple/{package}/",
+    "wireFormat": "json",
+    "acceptStatuses": [
+      200,
+      404
+    ],
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "versions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "filename": {
+                "type": "string"
+              },
+              "provenance": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "upload-time": {
+                "type": "string"
+              },
+              "yanked": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "filename"
+            ],
+            "additionalProperties": {}
+          }
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "additionalProperties": {}
+    }
+  },
+  "pypi.top_ranking": {
+    "kind": "http",
+    "source": "pypi",
+    "method": "GET",
+    "urlTemplate": "https://raw.githubusercontent.com/hugovk/top-pypi-packages/main/top-pypi-packages.json",
+    "wireFormat": "json",
+    "acceptStatuses": [
+      200,
+      404
+    ],
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "project": {
+                "type": "string"
+              },
+              "download_count": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "project",
+              "download_count"
+            ],
+            "additionalProperties": {}
+          }
+        }
+      },
+      "required": [
+        "rows"
+      ],
+      "additionalProperties": {}
+    }
+  },
+  "rubygems.attestations": {
+    "kind": "http",
+    "source": "rubygems",
+    "method": "GET",
+    "urlTemplate": "https://rubygems.org/api/v1/attestations/{gem}-{version}{platform}.json",
+    "wireFormat": "json",
+    "acceptStatuses": [
+      200,
+      404
+    ],
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "verificationMaterial": {
+            "type": "object",
+            "properties": {
+              "tlogEntries": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "logIndex": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "number"
+                        }
+                      ]
+                    }
+                  },
+                  "additionalProperties": {}
+                }
+              },
+              "certificate": {
+                "type": "object",
+                "properties": {
+                  "rawBytes": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": {}
+              },
+              "x509CertificateChain": {
+                "type": "object",
+                "properties": {
+                  "certificates": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "rawBytes": {
+                          "type": "string"
+                        }
+                      },
+                      "additionalProperties": {}
+                    }
+                  }
+                },
+                "additionalProperties": {}
+              }
+            },
+            "additionalProperties": {}
+          },
+          "dsseEnvelope": {
+            "type": "object",
+            "properties": {
+              "payload": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": {}
+          }
+        },
+        "additionalProperties": {}
+      }
+    },
+    "decoders": {
+      "fulcio": {
+        "description": "Fulcio X.509 DER certificate extensions (OIDs 1.3.6.1.4.1.57264.1.9/12/13/18)",
+        "jsonSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "repository": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "commit": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "workflow": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "repository",
+            "commit",
+            "workflow"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  },
+  "rubygems.gem_info": {
+    "kind": "http",
+    "source": "rubygems",
+    "method": "GET",
+    "urlTemplate": "https://rubygems.org/api/v1/gems/{gem}.json",
+    "wireFormat": "json",
+    "acceptStatuses": [
+      200,
+      404
+    ],
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    }
+  },
+  "rubygems.version_page": {
+    "kind": "http",
+    "source": "rubygems",
+    "method": "GET",
+    "urlTemplate": "https://rubygems.org/gems/{gem}/versions/{version}{platform}",
+    "wireFormat": "html",
+    "wireNote": "Verifies RubyGems version-page HTML landmarks, then parses the \"Pushed by\" section (/profiles/* -> user, alt=\"GitHub\" -> trusted_publisher, absent -> null).",
+    "acceptStatuses": [
+      200,
+      404
+    ],
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "pushedBy": {
+          "anyOf": [
+            {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "user"
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "trusted_publisher"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "name"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "pushedBy"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "rubygems.versions": {
+    "kind": "http",
+    "source": "rubygems",
+    "method": "GET",
+    "urlTemplate": "https://rubygems.org/api/v1/versions/{gem}.json",
+    "wireFormat": "json",
+    "acceptStatuses": [
+      200,
+      404
+    ],
+    "jsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "string"
+          },
+          "platform": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "prerelease": {
+            "type": "boolean"
+          },
+          "metadata": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "number",
+          "created_at"
+        ],
+        "additionalProperties": {}
+      }
+    }
+  },
+  "depsdev.bigquery.latest_snapshot": {
+    "kind": "bigquery",
+    "source": "deps.dev",
+    "dataset": "bigquery-public-data.deps_dev_v1.Snapshots",
+    "description": "Newest deps.dev weekly snapshot timestamp at or before the census snapshot instant.",
+    "sql": "SELECT MAX(Time) AS time FROM `bigquery-public-data.deps_dev_v1.Snapshots` WHERE Time <= TIMESTAMP(@asOf)",
+    "rowJsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "time": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "time"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "depsdev.bigquery.registry_attestations": {
+    "kind": "bigquery",
+    "source": "deps.dev",
+    "dataset": "bigquery-public-data.deps_dev_v1.PackageVersions",
+    "description": "Whole-registry Sigstore attestation counts per quarter anchor and at the snapshot instant.",
+    "sql": "WITH releases AS (\n  SELECT\n    System AS system,\n    Name AS name,\n    UpstreamPublishedAt AS t,\n    ARRAY_LENGTH(Attestations) > 0 AS attested,\n    ARRAY_LENGTH(Attestations) > 0 AND NOT EXISTS (SELECT 1 FROM UNNEST(Attestations) a WHERE NOT IFNULL(a.Verified, FALSE)) AS verified,\n    EXISTS (SELECT 1 FROM UNNEST(Attestations) a WHERE IFNULL(a.SourceRepository, '') != '' AND IFNULL(a.Commit, '') != '') AS linked\n  FROM `bigquery-public-data.deps_dev_v1.PackageVersions`\n  WHERE SnapshotAt = TIMESTAMP(@snapshot)\n    AND System IN UNNEST(@systems)\n    AND VersionInfo.IsRelease\n    AND UpstreamPublishedAt IS NOT NULL\n),\npoints AS (\n  SELECT p.label, TIMESTAMP(p.until) AS boundary FROM UNNEST(@points) AS p\n),\nanchors AS (\n  SELECT\n    points.label,\n    points.boundary,\n    releases.system,\n    releases.name,\n    ARRAY_AGG(STRUCT(releases.t, releases.attested, releases.verified, releases.linked) ORDER BY releases.t DESC LIMIT 1)[OFFSET(0)] AS newest\n  FROM releases\n  JOIN points ON releases.t <= points.boundary\n  GROUP BY 1, 2, 3, 4\n)\nSELECT\n  label AS point,\n  system,\n  COUNT(*) AS packages,\n  COUNTIF(newest.attested) AS attested,\n  COUNTIF(newest.verified) AS verified,\n  COUNTIF(newest.linked) AS linked,\n  COUNTIF(newest.t >= TIMESTAMP(DATETIME_SUB(DATETIME(boundary), INTERVAL @months MONTH))) AS active,\n  COUNTIF(newest.attested AND newest.t >= TIMESTAMP(DATETIME_SUB(DATETIME(boundary), INTERVAL @months MONTH))) AS active_attested\nFROM anchors\nGROUP BY 1, 2\nORDER BY 1, 2",
+    "rowJsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "point": {
+          "type": "string"
+        },
+        "system": {
+          "type": "string"
+        },
+        "packages": {
+          "type": "number"
+        },
+        "attested": {
+          "type": "number"
+        },
+        "verified": {
+          "type": "number"
+        },
+        "linked": {
+          "type": "number"
+        },
+        "active": {
+          "type": "number"
+        },
+        "active_attested": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "point",
+        "system",
+        "packages",
+        "attested",
+        "verified",
+        "linked",
+        "active",
+        "active_attested"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "depsdev.bigquery.seeded_names": {
+    "kind": "bigquery",
+    "source": "deps.dev",
+    "dataset": "bigquery-public-data.deps_dev_v1.PackageVersions",
+    "description": "Distinct package names for one ecosystem ordered deterministically by FARM_FINGERPRINT(seed:name).",
+    "sql": "SELECT name FROM (\n  SELECT DISTINCT Name AS name\n  FROM `bigquery-public-data.deps_dev_v1.PackageVersions`\n  WHERE SnapshotAt = TIMESTAMP(@snapshot) AND System = @system\n)\nORDER BY FARM_FINGERPRINT(CONCAT(@seed, ':', name)), name",
+    "rowJsonSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "snapshotId": "20261025-1832Z",
+  "verifiedAt": "2026-11-29T16:52:32.418Z",
+  "passed": true,
+  "totalErrors": 0,
+  "counts": {
+    "packages": 10480,
+    "signals": 208263,
+    "signalsReDerived": 208263,
+    "fieldTraces": 144332,
+    "uniqueResponsesVerified": 48563,
+    "schemasValidated": 35462,
+    "decodedPayloadsValidated": 9963,
+    "matrixCellsVerified": 70,
+    "seriesPointsVerified": 770
+  },
+  "errors": []
+}

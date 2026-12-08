@@ -1,0 +1,17 @@
+{
+  "snapshotId": "20261025-1832Z",
+  "asOf": "2026-10-25T18:32:16.601Z",
+  "finishedAt": "2026-11-29T16:51:47.944Z",
+  "seed": "20261025-1832Z",
+  "topN": 500,
+  "randomN": 1000,
+  "ecosystems": [
+    "pypi",
+    "npm",
+    "crates",
+    "rubygems",
+    "go",
+    "maven",
+    "packagist"
+  ]
+}

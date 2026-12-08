@@ -3,7 +3,7 @@ import {
   anchorLabelsByVersion,
   quarterBoundaries,
   selectQuarterAnchors,
-} from "../src/extract/quarters.ts";
+} from "../src/core/versions.ts";
 
 const until = new Date("2024-12-31T00:00:00Z");
 
@@ -79,7 +79,7 @@ describe("anchorLabelsByVersion", () => {
       ],
       until,
     ));
-    expect(labels.get("1.1.0")).toBe("2024Q1,2024Q2");
-    expect(labels.get("2.0.0")).toBe("2024Q3");
+    expect(labels.get("1.1.0")).toEqual(["2024Q1", "2024Q2"]);
+    expect(labels.get("2.0.0")).toEqual(["2024Q3"]);
   });
 });

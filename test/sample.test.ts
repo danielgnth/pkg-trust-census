@@ -3,21 +3,30 @@
  * read activity straight from a registry's dump or index.
  */
 
-import { describe, expect, test } from "bun:test";
+import { afterAll, describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { pack } from "tar-stream";
-import { activityWindowStart, DrawInterruptedError, drawActive, newestBefore, shuffled, type DrawSource } from "../src/sample/draw.ts";
-import { cratesLatest, getDrawSource, goLatest, isPseudoVersion, rubygemsLatest } from "../src/sample/sources.ts";
-import { wilson } from "../src/stages/aggregate.ts";
-import { HttpClient } from "../src/http/client.ts";
+import { cratesLatest } from "../src/adapters/crates/sample.ts";
+import { drawSource as goDraw, goActivity, goIndexCandidates, isPseudoVersion } from "../src/adapters/go/sample.ts";
+import { rubygemsLatest } from "../src/adapters/rubygems/sample.ts";
+import { activityWindowStart, DrawInterruptedError, drawActive, newestBefore, shuffled, type DrawSource } from "../src/core/draw.ts";
+import { wilson } from "../src/core/stats.ts";
 import { ResponseCache } from "../src/http/cache.ts";
+import { HttpClient } from "../src/http/client.ts";
+import { LiveDrawPort } from "../src/pipeline/rank/draw-port.ts";
+import { openDrawJournal } from "../src/pipeline/rank/journal.ts";
+import { useTempDataDir } from "./temp-data.ts";
+
+useTempDataDir("pkg-trust-sample-data-");
 
 const ASOF = new Date("2026-10-13T09:14:00Z");
-const http = new HttpClient({ cache: new ResponseCache(), transport: { name: "none", fetch: () => Promise.reject(new Error("no network in this test")) } });
-const ctx = { snapshotId: "snap", asOf: ASOF, dir: "unused", seed: "seed" };
+const http = new HttpClient({ cache: new ResponseCache(), fetch: () => Promise.reject(new Error("no network in this test")) });
+const ctx = { snapshotId: "snap", asOf: ASOF, seed: "seed" };
+const port = new LiveDrawPort(http, { ...ctx, dir: "unused" });
+const journalAt = (path: string) => ({ journal: (seed: string) => openDrawJournal(path, seed) });
 
 describe("shuffled", () => {
   const names = Array.from({ length: 200 }, (_, i) => `pkg-${i}`);
@@ -75,7 +84,7 @@ describe("drawActive", () => {
   };
 
   test("accepts active names in shuffled order and records every rejection", async () => {
-    const { candidates, record } = await drawActive(source, 2, "seed", http, ctx);
+    const { candidates, record } = await drawActive(source, 2, "seed", port, ctx);
     const order = [...shuffled(Object.keys(dates), "seed")];
     const active = order.filter((n) => ["a", "d", "e"].includes(n)).slice(0, 2);
     expect(candidates.map((c) => c.name)).toEqual(active);
@@ -92,7 +101,7 @@ describe("drawActive", () => {
   });
 
   test("stops at the end of the list when fewer names are active than asked for", async () => {
-    const { candidates, record } = await drawActive(source, 10, "seed", http, ctx);
+    const { candidates, record } = await drawActive(source, 10, "seed", port, ctx);
     expect(candidates.map((c) => c.name).sort()).toEqual(["a", "d", "e"]);
     expect(record).toMatchObject({ checked: 6, accepted: 3 });
   });
@@ -114,7 +123,7 @@ describe("drawActive", () => {
         return { latestRelease: Number(name.slice(4)) % 3 ? "2025-01-01T00:00:00Z" : "2019-01-01T00:00:00Z" };
       },
     };
-    const err = await drawActive(flaky, 20, "seed", http, ctx, undefined, { journal }).catch((e) => e);
+    const err = await drawActive(flaky, 20, "seed", port, ctx, undefined, journalAt(journal)).catch((e) => e);
     expect(err).toBeInstanceOf(DrawInterruptedError);
     expect(err.message).toStartWith(`pypi: draw stopped at "${failing}" after 20 names checked`);
     // The batch's checks after the failed one are kept too (batches are 16 names: 16..31).
@@ -122,12 +131,12 @@ describe("drawActive", () => {
 
     fail = false;
     calls.clear();
-    const resumed = await drawActive(flaky, 20, "seed", http, ctx, undefined, { journal });
+    const resumed = await drawActive(flaky, 20, "seed", port, ctx, undefined, journalAt(journal));
     // Only the failed name and names past the journaled batch are checked again.
     expect(calls.get(failing)).toBe(1);
     expect([...calls.keys()].every((n) => n === failing || order.indexOf(n) >= 32)).toBe(true);
 
-    const uninterrupted = await drawActive(flaky, 20, "seed", http, ctx);
+    const uninterrupted = await drawActive(flaky, 20, "seed", port, ctx);
     expect(resumed.candidates).toEqual(uninterrupted.candidates);
     expect(resumed.record).toEqual(uninterrupted.record);
     rmSync(dir, { recursive: true, force: true });
@@ -144,11 +153,11 @@ describe("drawActive", () => {
         return source.activity!(name, h, c);
       },
     };
-    await drawActive(counting, 2, "seed-1", http, ctx, undefined, { journal });
+    await drawActive(counting, 2, "seed-1", port, ctx, undefined, journalAt(journal));
     const first = calls;
-    await drawActive(counting, 2, "seed-1", http, ctx, undefined, { journal });
+    await drawActive(counting, 2, "seed-1", port, ctx, undefined, journalAt(journal));
     expect(calls).toBe(first);
-    await drawActive(counting, 2, "seed-2", http, ctx, undefined, { journal });
+    await drawActive(counting, 2, "seed-2", port, ctx, undefined, journalAt(journal));
     expect(calls).toBeGreaterThan(first);
     expect(JSON.parse((await Bun.file(journal).text()).split("\n")[0]!)).toEqual({ seed: "seed-2" });
     rmSync(dir, { recursive: true, force: true });
@@ -165,7 +174,7 @@ describe("drawActive", () => {
         method: "test",
       }),
     };
-    const { candidates, record } = await drawActive(listed, 5, "s", http, ctx);
+    const { candidates, record } = await drawActive(listed, 5, "s", port, ctx);
     expect(candidates.map((c) => c.name)).toEqual(["live"]);
     expect(record.rejected).toEqual([{ name: "yanked", reason: "every version yanked or removed (none indexed)", latestRelease: null, missing: true }]);
     expect(record).toMatchObject({ checked: 2, notPackages: 1, accepted: 1 });
@@ -176,7 +185,7 @@ describe("drawActive", () => {
       ecosystem: "go",
       nameList: async () => ({ names: ["x", "y"], latestRelease: new Map([["x", "2025-01-01T00:00:00.000Z"]]), files: [], method: "test", noRelease: "only pseudo-versions in the window" }),
     };
-    const { candidates, record } = await drawActive(listed, 5, "s", http, ctx);
+    const { candidates, record } = await drawActive(listed, 5, "s", port, ctx);
     expect(candidates.map((c) => c.name)).toEqual(["x"]);
     expect(record.rejected).toEqual([{ name: "y", reason: "only pseudo-versions in the window", latestRelease: null }]);
   });
@@ -184,6 +193,12 @@ describe("drawActive", () => {
 
 describe("dump and index parsers", () => {
   const dir = mkdtempSync(join(tmpdir(), "pkg-trust-sample-"));
+
+  async function writeTmp(name: string, bytes: Uint8Array): Promise<string> {
+    const path = join(dir, name);
+    await Bun.write(path, bytes);
+    return path;
+  }
 
   async function tarOf(files: Record<string, string | Uint8Array>): Promise<Uint8Array> {
     const p = pack();
@@ -202,7 +217,7 @@ describe("dump and index parsers", () => {
     });
     const path = join(dir, "crates.tar.gz");
     await Bun.write(path, gzipSync(tar));
-    const latest = await cratesLatest(path, ASOF);
+    const latest = await cratesLatest(Bun.file(path).stream(), ASOF);
     expect(latest.names.sort()).toEqual(["empty-crate", "old-crate", "serde-x"]);
     expect(Object.fromEntries(latest.releases)).toEqual({ "serde-x": "2025-03-01T12:00:00.123Z", "old-crate": "2019-05-05T00:00:00.000Z" });
   });
@@ -227,7 +242,7 @@ describe("dump and index parsers", () => {
     const tar = await tarOf({ "public_postgresql/databases/PostgreSQL.sql.gz": gzipSync(sql), "public_postgresql/README": "x" });
     const path = join(dir, "rubygems.tar");
     await Bun.write(path, tar);
-    const latest = await rubygemsLatest(path, ASOF);
+    const latest = await rubygemsLatest(Bun.file(path).stream(), ASOF);
     expect(latest.names.sort()).toEqual(["Alectrion_subpeduncle", "abandoned", "never-pushed", "rails"]);
     // A yanked version still dates its gem; rails, with one version yanked, is not gone.
     expect(Object.fromEntries(latest.releases)).toEqual({
@@ -238,22 +253,86 @@ describe("dump and index parsers", () => {
     expect(latest.gone).toEqual(["Alectrion_subpeduncle"]);
   });
 
-  test("Go: every module in the window, dated by its newest tagged version", async () => {
+  test("a truncated or corrupt dump rejects the parse instead of crashing or hanging", async () => {
+    const versions = "id,crate_id,num,created_at,yanked\n" + Array.from({ length: 20000 }, (_, i) => `${i},10,0.${i}.0,2025-03-01 12:00:00+00,f`).join("\n");
+    const gz = gzipSync(await tarOf({ "d/data/versions.csv": versions, "d/data/crates.csv": "id,name\n10,x\n" }));
+    const truncated = gz.subarray(0, Math.floor(gz.length / 2));
+    await expect(cratesLatest(Bun.file(await writeTmp("trunc.tar.gz", truncated)).stream(), ASOF)).rejects.toThrow();
+    const garbage = Uint8Array.from(gz, (b, i) => (i > 40 && i < gz.length - 20 ? b ^ 0x5a : b));
+    await expect(cratesLatest(Bun.file(await writeTmp("garbage.tar.gz", garbage)).stream(), ASOF)).rejects.toThrow();
+
+    const sql = gzipSync("COPY public.rubygems (id, name) FROM stdin;\n" + "1\trails\n".repeat(20000));
+    const badInner = await tarOf({ "public_postgresql/databases/PostgreSQL.sql.gz": sql.subarray(0, Math.floor(sql.length / 2)) });
+    await expect(rubygemsLatest(Bun.file(await writeTmp("rubygems.tar", badInner)).stream(), ASOF)).rejects.toThrow();
+  }, 10_000);
+
+  test("Go: every module in the window, with its tagged candidate versions for proxy activity checks", async () => {
     const path = join(dir, "go-index.jsonl");
     const line = (Path: string, Version: string, Timestamp: string) => JSON.stringify({ Path, Version, Timestamp });
     await Bun.write(path, [
       line("github.com/a/tagged", "v1.0.0", "2024-01-01T00:00:00Z"),
-      line("github.com/a/tagged", "v1.1.0-0.20250101000000-abcdefabcdef", "2025-01-01T00:00:00Z"),
+      line("github.com/a/tagged", "v1.2.0", "2024-06-01T00:00:00Z"),
+      line("github.com/a/tagged", "v1.1.1", "2025-01-01T00:00:00Z"),
+      line("github.com/a/tagged", "v1.3.0-0.20250601000000-abcdefabcdef", "2025-06-01T00:00:00Z"),
       line("github.com/b/pseudo", "v0.0.0-20250101000000-abcdefabcdef", "2025-01-01T00:00:00Z"),
       line("github.com/c/late", "v2.0.0", "2026-12-01T00:00:00Z"),
       "",
     ].join("\n"));
-    const latest = await goLatest(path, ASOF);
-    expect(latest.names.sort()).toEqual(["github.com/a/tagged", "github.com/b/pseudo", "github.com/c/late"]);
-    expect(latest.releases).toEqual([["github.com/a/tagged", "2024-01-01T00:00:00.000Z"]]);
+    const index = await goIndexCandidates(Bun.file(path).stream(), ASOF);
+    expect(index.names.sort()).toEqual(["github.com/a/tagged", "github.com/b/pseudo", "github.com/c/late"]);
+    // Keeps highest SemVer tag (v1.2.0) and most recently cached tag (v1.1.1); pseudo-versions and post-snapshot entries are skipped.
+    expect(index.candidates).toEqual([["github.com/a/tagged", ["v1.2.0", "v1.1.1"]]]);
   });
 
-  test("cleanup", () => rmSync(dir, { recursive: true, force: true }));
+  test("Go activity: verifies .info Time against proxy.golang.org and rejects old tags cached late, pseudo-only and zero-time", async () => {
+    const routes: Record<string, { status: number; body: string }> = {
+      // Active: @latest is in window (1 request, no candidate fallback).
+      "https://proxy.golang.org/example.com/active/@latest": { status: 200, body: JSON.stringify({ Version: "v1.2.0", Time: "2025-05-01T00:00:00Z" }) },
+      // Old tag cached in the window: @latest matches the candidate and its .info Time is 2020.
+      "https://proxy.golang.org/example.com/old/@latest": { status: 200, body: JSON.stringify({ Version: "v1.0.0", Time: "2020-01-01T00:00:00Z" }) },
+      // @latest published after snapshot; fallback candidate tag was published in window before snapshot.
+      "https://proxy.golang.org/example.com/aftersnap/@latest": { status: 200, body: JSON.stringify({ Version: "v2.0.0", Time: "2026-11-01T00:00:00Z" }) },
+      "https://proxy.golang.org/example.com/aftersnap/@v/v1.9.0.info": { status: 200, body: JSON.stringify({ Version: "v1.9.0", Time: "2026-09-01T00:00:00Z" }) },
+      // @latest is a pseudo-version while only tag is from 2021 -> inactive.
+      "https://proxy.golang.org/example.com/pseudolatest/@latest": { status: 200, body: JSON.stringify({ Version: "v0.0.0-20260901000000-abcdefabcdef", Time: "2026-09-01T00:00:00Z" }) },
+      "https://proxy.golang.org/example.com/pseudolatest/@v/v0.1.0.info": { status: 200, body: JSON.stringify({ Version: "v0.1.0", Time: "2021-01-01T00:00:00Z" }) },
+      // @latest is 404, but cached tag in the index is in window -> active.
+      "https://proxy.golang.org/example.com/latest404/@latest": { status: 404, body: "not found" },
+      "https://proxy.golang.org/example.com/latest404/@v/v0.3.0.info": { status: 200, body: JSON.stringify({ Version: "v0.3.0", Time: "2024-08-10T00:00:00Z" }) },
+      // Zero time (0001-01-01T00:00:00Z) is undated, not year 1 AD.
+      "https://proxy.golang.org/example.com/zerotime/@latest": { status: 200, body: JSON.stringify({ Version: "v1.6.2-20240909155054-b275755659ae.1", Time: "0001-01-01T00:00:00Z" }) },
+      // Both @latest and candidate return 410 -> not served (missing).
+      "https://proxy.golang.org/example.com/gone/@latest": { status: 410, body: "gone" },
+      "https://proxy.golang.org/example.com/gone/@v/v1.0.0.info": { status: 410, body: "gone" },
+    };
+    const requested: string[] = [];
+    const client = new HttpClient({
+      cache: new ResponseCache(),
+      fetch: async (req: Request) => {
+        requested.push(req.url);
+        const r = routes[req.url] ?? { status: 404, body: "" };
+        return new Response(r.body, { status: r.status });
+      },
+      policies: { "proxy.golang.org": { rps: 1000, concurrency: 4 } },
+    });
+    const goPort = new LiveDrawPort(client, { ...ctx, dir: "unused" });
+
+    // Pseudo-only module: rejected offline with zero HTTP requests.
+    expect(await goActivity("example.com/pseudo", undefined, goPort, ctx)).toEqual({ latestRelease: null, reason: "only pseudo-versions in the window" });
+    expect(requested).toEqual([]);
+
+    expect(await goActivity("example.com/active", ["v1.2.0", "v1.1.0"], goPort, ctx)).toEqual({ latestRelease: "2025-05-01T00:00:00.000Z" });
+    expect(requested).toEqual(["https://proxy.golang.org/example.com/active/@latest"]);
+
+    expect(await goActivity("example.com/old", ["v1.0.0"], goPort, ctx)).toEqual({ latestRelease: "2020-01-01T00:00:00.000Z" });
+    expect(await goActivity("example.com/aftersnap", ["v1.9.0"], goPort, ctx)).toEqual({ latestRelease: "2026-09-01T00:00:00.000Z" });
+    expect(await goActivity("example.com/pseudolatest", ["v0.1.0"], goPort, ctx)).toEqual({ latestRelease: "2021-01-01T00:00:00.000Z" });
+    expect(await goActivity("example.com/latest404", ["v0.3.0"], goPort, ctx)).toEqual({ latestRelease: "2024-08-10T00:00:00.000Z" });
+    expect(await goActivity("example.com/zerotime", ["v1.6.2-20240909155054-b275755659ae.1"], goPort, ctx)).toEqual({ latestRelease: null });
+    expect(await goActivity("example.com/gone", ["v1.0.0"], goPort, ctx)).toEqual({ latestRelease: null, missing: "not served by proxy.golang.org" });
+  });
+
+  afterAll(() => rmSync(dir, { recursive: true, force: true }));
 });
 
 describe("Go index crawl", () => {
@@ -268,19 +347,17 @@ describe("Go index crawl", () => {
       entries.push({ Path: `example.com/m${i % 50}`, Version: i % 7 === 0 ? `v0.0.0-20250101000000-abcdefabcde${i % 10}` : `v1.${i}.0`, Timestamp: t });
     }
     let requests = 0;
-    const transport = {
-      name: "index",
-      async fetch(req: Request) {
-        requests++;
-        const since = Date.parse(new URL(req.url).searchParams.get("since")!);
-        const page = entries.filter((e) => Date.parse(e.Timestamp) >= since).slice(0, 2000);
-        return new Response(page.map((e) => JSON.stringify(e)).join("\n") + "\n");
-      },
+    const fetch = async (req: Request) => {
+      requests++;
+      const since = Date.parse(new URL(req.url).searchParams.get("since")!);
+      const page = entries.filter((e) => Date.parse(e.Timestamp) >= since).slice(0, 2000);
+      return new Response(page.map((e) => JSON.stringify(e)).join("\n") + "\n");
     };
-    const client = new HttpClient({ cache: new ResponseCache(), transport, policies: { "index.golang.org": { rps: 1000, concurrency: 4 } } });
+    const client = new HttpClient({ cache: new ResponseCache(), fetch, policies: { "index.golang.org": { rps: 1000, concurrency: 4 } } });
     const asOf = new Date("2026-08-20T00:00:00Z");
     const progress: string[] = [];
-    const list = await getDrawSource("go")!.nameList(client, { snapshotId: "s", asOf, dir, seed: "s", progress: (m) => progress.push(m) });
+    const drawPort = new LiveDrawPort(client, { snapshotId: "s", asOf, seed: "s", dir });
+    const list = await goDraw.nameList(drawPort, { snapshotId: "s", asOf, seed: "s", progress: (m) => progress.push(m) });
     expect(progress.at(-1)).toBe("[go] index.golang.org: 36/36 months crawled, 100% of the window");
     const crawled = (await Bun.file(join(dir, "go-index.jsonl")).text()).split("\n").filter(Boolean).map((l) => JSON.parse(l));
     const expected = entries.filter((e) => Date.parse(e.Timestamp) <= asOf.getTime());
@@ -289,7 +366,7 @@ describe("Go index crawl", () => {
     expect(list.files[0]!.url).toContain("pages of 2000");
     // A second call reads the stored crawl.
     const before = requests;
-    await getDrawSource("go")!.nameList(client, { snapshotId: "s", asOf, dir, seed: "s" });
+    await goDraw.nameList(drawPort, { snapshotId: "s", asOf, seed: "s" });
     expect(requests).toBe(before);
     rmSync(dir, { recursive: true, force: true });
   });

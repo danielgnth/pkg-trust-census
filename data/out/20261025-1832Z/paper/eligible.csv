@@ -1,0 +1,27 @@
+eco_index,ecosystem,layer,mechanism,launch,all_n,all_true,all_pct,eligible_n,eligible_true,eligible_pct,lower_bound
+0,PyPI,top,trusted_publishing,2024-11-14,500,222,44.4,452,221,48.9,1
+0,PyPI,top,signed_claim,2024-11-14,500,222,44.4,452,221,48.9,0
+0,PyPI,top,source_named,2024-11-14,500,205,41.0,452,204,45.1,0
+1,npm,top,trusted_publishing,2025-07-31,500,170,34.0,303,170,56.1,0
+1,npm,top,signed_claim,2023-09-26,500,170,34.0,386,170,44.0,0
+1,npm,top,source_named,2023-09-26,500,170,34.0,386,170,44.0,0
+2,crates.io,top,trusted_publishing,2025-07-11,500,79,15.8,403,79,19.6,0
+2,crates.io,top,token_lockout,2026-01-21,500,77,15.4,346,77,22.3,0
+3,RubyGems,top,trusted_publishing,2023-12-14,500,112,22.4,386,112,29.0,1
+3,RubyGems,top,signed_claim,2024-12-01,500,78,15.6,354,78,22.0,1
+3,RubyGems,top,source_named,2024-12-01,500,78,15.6,354,78,22.0,1
+5,Maven Central,top,signed_claim,nan,500,481,96.2,500,481,96.2,0
+5,Maven Central,top,source_named,2025-01-28,500,2,0.4,346,2,0.6,0
+0,PyPI,random,trusted_publishing,2024-11-14,1000,215,21.5,819,215,26.3,1
+0,PyPI,random,signed_claim,2024-11-14,1000,215,21.5,819,215,26.3,0
+0,PyPI,random,source_named,2024-11-14,1000,215,21.5,819,215,26.3,0
+1,npm,random,trusted_publishing,2025-07-31,1000,112,11.2,541,112,20.7,0
+1,npm,random,signed_claim,2023-09-26,1000,128,12.8,997,128,12.8,0
+1,npm,random,source_named,2023-09-26,1000,128,12.8,997,128,12.8,0
+2,crates.io,random,trusted_publishing,2025-07-11,1000,72,7.2,808,72,8.9,0
+2,crates.io,random,token_lockout,2026-01-21,1000,35,3.5,702,34,4.8,0
+3,RubyGems,random,trusted_publishing,2023-12-14,1000,115,11.5,971,115,11.8,1
+3,RubyGems,random,signed_claim,2024-12-01,1000,55,5.5,814,55,6.8,1
+3,RubyGems,random,source_named,2024-12-01,1000,55,5.5,814,55,6.8,1
+5,Maven Central,random,signed_claim,nan,1000,994,99.4,1000,994,99.4,0
+5,Maven Central,random,source_named,2025-01-28,1000,0,0.0,823,0,0.0,0

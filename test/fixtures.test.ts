@@ -31,18 +31,19 @@ describe("RubyGems — version page \"Pushed by\"", () => {
   const page = (v: string) => Bun.file(`${F}/rubygems-page-rails-${v}.html`).text();
 
   test("a trusted-publishing push names the publisher; a user push links a profile", async () => {
-    const { pusherOf } = await import("../src/adapters/rubygems.ts");
-    expect(pusherOf(await page("8.1.3.1"))).toEqual({
+    const { parseRubygemsVersionPageHtml } = await import("../src/adapters/rubygems/helpers.ts");
+    expect(parseRubygemsVersionPageHtml(await page("8.1.3.1")).pushedBy).toEqual({
       kind: "trusted_publisher",
       name: "GitHub Actions rails/rails @ .github/workflows/release.yml (release)",
     });
-    expect(pusherOf(await page("7.0.0"))).toEqual({ kind: "user" });
+    expect(parseRubygemsVersionPageHtml(await page("7.0.0")).pushedBy).toEqual({ kind: "user" });
   });
 
   test("versions from before pusher tracking have no section", async () => {
-    const { pusherOf } = await import("../src/adapters/rubygems.ts");
-    expect(pusherOf(await page("4.0.0"))).toBeNull();
-    expect(pusherOf(null)).toBeNull();
+    const { parseRubygemsVersionPageHtml } = await import("../src/adapters/rubygems/helpers.ts");
+    const { WireParseError } = await import("../src/core/wire.ts");
+    expect(parseRubygemsVersionPageHtml(await page("4.0.0")).pushedBy).toBeNull();
+    expect(() => parseRubygemsVersionPageHtml("<html>502 Bad Gateway</html>")).toThrow(WireParseError);
   });
 });
 
@@ -185,26 +186,26 @@ describe("Packagist — no mechanism exists", () => {
 });
 
 describe("Attestation contents", () => {
-  const { fulcioSourceRef } = require("../src/extract/fulcio.ts");
-
   test("a PyPI attestation is the 'publish' predicate, not SLSA, and its certificate names the commit", async () => {
+    const { decodeFulcioCert } = await import("../src/core/wire.ts");
     const d = await load("pypi-provenance-sigstore.json");
     const a = d.attestation_bundles[0].attestations[0];
     const statement = JSON.parse(Buffer.from(a.envelope.statement, "base64").toString("utf8"));
     expect(statement.predicateType).toBe("https://docs.pypi.org/attestations/publish/v1");
     expect(d.attestation_bundles[0].publisher).toMatchObject({ kind: "GitHub", repository: "sigstore/sigstore-python" });
-    const ref = fulcioSourceRef(a.verification_material.certificate);
+    const ref = decodeFulcioCert(a.verification_material.certificate)!;
     expect(ref.repository).toBe("https://github.com/sigstore/sigstore-python");
-    expect(ref.digest).toMatch(/^[0-9a-f]{40}$/);
+    expect(ref.commit).toMatch(/^[0-9a-f]{40}$/);
   });
 
   test("a RubyGems attestation is a bare message signature whose certificate names the commit", async () => {
+    const { decodeFulcioCert } = await import("../src/core/wire.ts");
     const [bundle] = await load<any[]>("rubygems-attestations-rails.json");
     expect(bundle.messageSignature).toBeDefined();
     expect(bundle.dsseEnvelope).toBeUndefined();
     expect(bundle.verificationMaterial.tlogEntries[0].logIndex).toBeTruthy();
-    const ref = fulcioSourceRef(bundle.verificationMaterial.certificate.rawBytes);
+    const ref = decodeFulcioCert(bundle.verificationMaterial.certificate.rawBytes)!;
     expect(ref.repository).toBe("https://github.com/rails/rails");
-    expect(ref.digest).toMatch(/^[0-9a-f]{40}$/);
+    expect(ref.commit).toMatch(/^[0-9a-f]{40}$/);
   });
 });

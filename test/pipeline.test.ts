@@ -1,37 +1,37 @@
 /**
- * The five stages end to end against a mocked network: rank → fetch → extract →
- * aggregate → report, then the properties that make the pipeline safe to re-run.
+ * End-to-end flat-file pipeline test (`rank` → `fetch` → `extract` → `aggregate` →
+ * `report` → `verify` + exploratory `viz`) and adversarial tamper-detection tests for `verify`.
  */
 
-import { afterAll, beforeEach, describe, expect, test } from "bun:test";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { beforeEach, describe, expect, test } from "bun:test";
+import { cpSync, rmSync } from "node:fs";
 import { join } from "node:path";
+import { useTempDataDir } from "./temp-data.ts";
 
-const TMP = mkdtempSync(join(tmpdir(), "pkg-trust-pipeline-"));
-process.env.PKG_TRUST_DATA_DIR = TMP;
+const TMP = useTempDataDir("pkg-trust-pipeline-");
 
+const { pypiJsonUrl, pypiSimpleUrl } = await import("../src/adapters/pypi/helpers.ts");
+const { manifestPath, ResponseCache } = await import("../src/http/cache.ts");
 const { HttpClient } = await import("../src/http/client.ts");
-const { ResponseCache } = await import("../src/http/cache.ts");
-const { openDb, closeDb } = await import("../src/db/open.ts");
-const { packages, packageVersions, sampleMembers, versionSignals, signalAvailability, advisoryMatches } = await import("../src/db/schema.ts");
-const { RankIncompleteError, runRank } = await import("../src/stages/rank.ts");
-const { runFetch } = await import("../src/stages/fetch.ts");
-const { runExtract } = await import("../src/stages/extract.ts");
-const { runAggregate } = await import("../src/stages/aggregate.ts");
-const { runLayersReport, runReport } = await import("../src/stages/report.ts");
-const { simpleUrl, jsonUrl } = await import("../src/adapters/pypi.ts");
-import { eq, isNotNull } from "drizzle-orm";
-import * as CDX from "@cyclonedx/cyclonedx-library";
-import type { Transport } from "../src/http/transport.ts";
+const { runAggregate } = await import("../src/pipeline/aggregate/index.ts");
+const { runExtract } = await import("../src/pipeline/extract/index.ts");
+const { runFetch } = await import("../src/pipeline/fetch/index.ts");
+const { RankIncompleteError, runRank } = await import("../src/pipeline/rank/index.ts");
+const { aggregatePath, outDir, signalsJsonlGzPath } = await import("../src/pipeline/shared/paths.ts");
+const { readGzipJsonl, writeGzipJsonl } = await import("../src/pipeline/shared/files.ts");
+const { ensureSnapshot } = await import("../src/pipeline/shared/snapshot.ts");
+const { runVerify } = await import("../src/pipeline/verify/index.ts");
+const { renderChartsForSnapshot } = await import("../src-unverified/charts/index.ts");
+const { renderReportForSnapshot } = await import("../src-unverified/report/index.ts");
+import type { FetchFn } from "../src/http/client.ts";
+import type { CacheEntry, SignalPoint, SnapshotAggregate } from "../src/types.ts";
 
-afterAll(() => rmSync(TMP, { recursive: true, force: true }));
-beforeEach(() => rmSync(join(TMP, "cache"), { recursive: true, force: true }));
 
-const RANKING_URL = "https://raw.githubusercontent.com/hugovk/top-pypi-packages/main/top-pypi-packages.json";
+const RANKING_URL =
+  "https://raw.githubusercontent.com/hugovk/top-pypi-packages/main/top-pypi-packages.json";
 
-const file = (name: string, uploaded: string, provenance: string | null) => ({
-  filename: name,
+const file = (filename: string, uploaded: string, provenance: string | null) => ({
+  filename,
   "upload-time": uploaded,
   provenance,
   yanked: false,
@@ -44,318 +44,335 @@ const ROUTES: Record<string, string> = {
       { project: "plain", download_count: 500 },
     ],
   }),
-  [simpleUrl("attested")]: JSON.stringify({
+  [pypiSimpleUrl("attested")]: JSON.stringify({
     name: "attested",
     versions: ["1.0", "2.0"],
     files: [
       file("attested-1.0.tar.gz", "2023-06-01T00:00:00Z", null),
-      file("attested-2.0.tar.gz", "2025-02-01T00:00:00Z", "https://pypi.org/integrity/attested/2.0/attested-2.0.tar.gz/provenance"),
+      file(
+        "attested-2.0.tar.gz",
+        "2025-02-01T00:00:00Z",
+        "https://pypi.org/integrity/attested/2.0/attested-2.0.tar.gz/provenance",
+      ),
     ],
   }),
-  [jsonUrl("attested")]: JSON.stringify({ info: { version: "2.0" } }),
-  // A publish attestation without a certificate: signed, but no SLSA and no source link.
+  [pypiJsonUrl("attested")]: JSON.stringify({ info: { version: "2.0" } }),
   "https://pypi.org/integrity/attested/2.0/attested-2.0.tar.gz/provenance": JSON.stringify({
-    version: 1,
-    attestation_bundles: [{
-      publisher: { kind: "GitHub", repository: "o/attested", workflow: "release.yml" },
-      attestations: [{ envelope: { statement: Buffer.from(JSON.stringify({ predicateType: "https://docs.pypi.org/attestations/publish/v1" })).toString("base64") } }],
-    }],
+    attestation_bundles: [
+      {
+        publisher: { kind: "GitHub", repository: "o/attested", workflow: "release.yml" },
+        attestations: [
+          {
+            envelope: {
+              statement: Buffer.from(
+                JSON.stringify({ predicateType: "https://docs.pypi.org/attestations/publish/v1" }),
+              ).toString("base64"),
+            },
+          },
+        ],
+      },
+    ],
   }),
-  [simpleUrl("plain")]: JSON.stringify({
+  [pypiSimpleUrl("plain")]: JSON.stringify({
     name: "plain",
     versions: ["0.9"],
     files: [file("plain-0.9.tar.gz", "2022-01-01T00:00:00Z", null)],
   }),
-  [jsonUrl("plain")]: JSON.stringify({ info: { version: "0.9" } }),
-  // The random draw's name list, and two packages only it can draw: one active, one not.
-  "https://pypi.org/simple/": JSON.stringify({ projects: ["attested", "plain", "Fresh_Pkg", "ancient"].map((name) => ({ name })) }),
-  [simpleUrl("fresh-pkg")]: JSON.stringify({ name: "fresh-pkg", versions: ["3.0"], files: [file("fresh_pkg-3.0.tar.gz", "2026-03-01T00:00:00Z", null)] }),
-  [jsonUrl("fresh-pkg")]: JSON.stringify({ info: { version: "3.0" } }),
-  [simpleUrl("ancient")]: JSON.stringify({ name: "ancient", versions: ["0.1"], files: [file("ancient-0.1.tar.gz", "2015-01-01T00:00:00Z", null)] }),
+  [pypiJsonUrl("plain")]: JSON.stringify({ info: { version: "0.9" } }),
+  "https://pypi.org/simple/": JSON.stringify({
+    projects: ["attested", "plain", "Fresh_Pkg", "ancient"].map((name) => ({ name })),
+  }),
+  [pypiSimpleUrl("fresh-pkg")]: JSON.stringify({
+    name: "fresh-pkg",
+    versions: ["3.0"],
+    files: [file("fresh_pkg-3.0.tar.gz", "2026-03-01T00:00:00Z", null)],
+  }),
+  [pypiJsonUrl("fresh-pkg")]: JSON.stringify({ info: { version: "3.0" } }),
+  [pypiSimpleUrl("ancient")]: JSON.stringify({
+    name: "ancient",
+    versions: ["0.1"],
+    files: [file("ancient-0.1.tar.gz", "2015-01-01T00:00:00Z", null)],
+  }),
 };
 
-/**
- * OSV: attested 1.0 has one vulnerability under two ids (GHSA first, PYSEC three months later);
- * plain 0.9 has a malware report published long after its release.
- */
-const OSV_MATCHES: Record<string, string[]> = {
-  "attested@1.0": ["GHSA-aaaa-bbbb-cccc", "PYSEC-2025-1"],
-  "plain@0.9": ["MAL-2025-7"],
-};
-const OSV_RECORDS: Record<string, object> = {
-  "GHSA-aaaa-bbbb-cccc": { id: "GHSA-aaaa-bbbb-cccc", aliases: ["CVE-2025-0001", "PYSEC-2025-1"], published: "2025-03-01T00:00:00Z", modified: "2025-03-02T00:00:00Z", summary: "A flaw" },
-  "PYSEC-2025-1": { id: "PYSEC-2025-1", aliases: ["CVE-2025-0001", "GHSA-aaaa-bbbb-cccc"], published: "2025-06-01T00:00:00Z", modified: "2025-06-01T00:00:00Z" },
-  "MAL-2025-7": { id: "MAL-2025-7", published: "2025-06-01T00:00:00Z", modified: "2025-06-01T00:00:00Z", summary: "Malicious code in plain (PyPI)" },
+const mockFetch: FetchFn = async (req) => {
+  const body = ROUTES[req.url];
+  return body === undefined ? new Response(null, { status: 404 }) : new Response(body);
 };
 
-const transport: Transport = {
-  name: "mock",
-  async fetch(req) {
-    if (req.method === "POST" && req.url === "https://api.osv.dev/v1/querybatch") {
-      const { queries } = (await req.json()) as { queries: Array<{ package: { name: string }; version: string }> };
-      return Response.json({ results: queries.map((q) => ({ vulns: (OSV_MATCHES[`${q.package.name}@${q.version}`] ?? []).map((id) => ({ id, modified: "2025-06-01T00:00:00Z" })) })) });
+describe("end-to-end pipeline + independent verify", () => {
+  beforeEach(() => {
+    for (const sub of ["cache", "snapshots", "rankings", "names", "out"]) {
+      rmSync(join(TMP, sub), { recursive: true, force: true });
     }
-    const record = OSV_RECORDS[decodeURIComponent(req.url.replace("https://api.osv.dev/v1/vulns/", ""))];
-    if (record) return Response.json(record);
-    const body = ROUTES[req.url];
-    return body === undefined ? new Response(null, { status: 404 }) : new Response(body);
-  },
-};
-
-async function pipeline(snapshotId: string) {
-  const db = openDb(":memory:");
-  const http = new HttpClient({ transport, cache: new ResponseCache() });
-  await runRank(["pypi"], 2, snapshotId, db, http);
-  await runFetch(["pypi"], snapshotId, db, http);
-  await http.flush();
-  const [extract] = await runExtract(["pypi"], snapshotId, db, new ResponseCache());
-  return { db, extract: extract! };
-}
-
-describe("pipeline", () => {
-  test("produces versions, signals, aggregate and report files", async () => {
-    const { db, extract } = await pipeline("snap-e2e");
-    expect(extract).toMatchObject({ packages: 2, extracted: 2, failed: 0 });
-
-    const latest = db.select().from(packageVersions).where(eq(packageVersions.isLatest, true)).all();
-    expect(latest.map((v) => [v.packageName, v.version]).sort()).toEqual([["attested", "2.0"], ["plain", "0.9"]]);
-    // SLSA is read from the provenance object, not from the index that lists it.
-    const slsa = db.select().from(versionSignals).where(eq(versionSignals.signalId, "build_provenance")).all();
-    expect(slsa.find((s) => s.packageName === "attested" && s.version === "2.0")!.responses.map((r) => r.url)).toEqual([
-      "https://pypi.org/integrity/attested/2.0/attested-2.0.tar.gz/provenance",
-    ]);
-    expect(slsa.find((s) => s.packageName === "plain")!.responses.map((r) => r.url)).toEqual([simpleUrl("plain")]);
-    expect(db.select().from(signalAvailability).all()).toHaveLength(49);
-
-    const { aggregate } = await runAggregate(db, "snap-e2e");
-    const cell = aggregate.matrix.find((c) => c.ecosystem === "pypi" && c.signal === "artifact_signature")!;
-    expect(cell).toMatchObject({ n: 2, t: 1, f: 1, u: 0, pct: 0.5 });
-    // A publish attestation is not SLSA provenance.
-    expect(aggregate.matrix.find((c) => c.signal === "build_provenance")).toMatchObject({ t: 0, f: 2 });
-
-    // attested@2.0: publisher auth 1 (identity), authenticity 1 (signature), source 0 = 2 of 3.
-    // plain@0.9 (2022): nothing true; identity unknown = 0 of 3, up to 1 of 3.
-    // PyPI offers identity, signature and SLSA, so every category is fully offered.
-    const score = aggregate.scores.find((s) => s.ecosystem === "pypi")!;
-    expect(score).toMatchObject({ capability: 1, auditable: 1, n: 2 });
-    expect(score.assuranceLow).toBeCloseTo(1 / 3, 6);
-    expect(score.assuranceHigh).toBeCloseTo(1 / 2, 6);
-    expect(score.categories.map((c) => [c.category, c.assuranceLow, c.assuranceHigh])).toEqual([
-      ["publisher_auth", 0.5, 1],
-      ["artifact_authenticity", 0.5, 0.5],
-      ["source_provenance", 0, 0],
-    ]);
-    const identity = aggregate.matrix.find((c) => c.signal === "identity_publish")!;
-    expect(identity).toMatchObject({ availability: "inferred", t: 1, u: 1 });
-
-    // Before the attested release existed, neither package had provenance.
-    const q1 = aggregate.series.find((p) => p.quarter === "2024Q1" && p.signal === "artifact_signature")!;
-    expect(q1).toMatchObject({ n: 2, t: 0 });
-    expect(aggregate.coverage[0]).toMatchObject({ sampled: 2, fetched: 2, extracted: 2, extractErrors: 0 });
-
-    // Advisories: one vulnerability under two ids, unknown at 2024Q1, known now; one malware report.
-    expect(db.select().from(advisoryMatches).all().map((m) => `${m.packageName}@${m.version} ${m.advisoryId}`).sort()).toEqual([
-      "attested@1.0 GHSA-aaaa-bbbb-cccc",
-      "attested@1.0 PYSEC-2025-1",
-      "plain@0.9 MAL-2025-7",
-    ]);
-    expect(db.select({ purl: packageVersions.purl }).from(packageVersions).where(eq(packageVersions.version, "2.0")).get()!.purl).toBe("pkg:pypi/attested@2.0");
-    const adv = aggregate.advisories;
-    expect(adv.exposure).toEqual([{ ecosystem: "pypi", checked: 2, affected: 1, malicious: 1, vulnerabilities: 1 }]);
-    expect(adv.series.find((p) => p.quarter === "2024Q1")).toEqual({ quarter: "2024Q1", ecosystem: "pypi", n: 2, knownThen: 0, knownNow: 2 });
-    expect(adv.databases).toEqual([
-      { ecosystem: "pypi", database: "GHSA", vulnerabilities: 1, first: 1, medianLagDays: null },
-      { ecosystem: "pypi", database: "MAL", vulnerabilities: 1, first: 1, medianLagDays: null },
-      { ecosystem: "pypi", database: "PYSEC", vulnerabilities: 1, first: 0, medianLagDays: 92 },
-    ]);
-    expect(adv.malicious).toMatchObject([{ package: "plain", version: "0.9", advisory: "MAL-2025-7", releasedAt: "2022-01-01T00:00:00.000Z", reportedAt: "2025-06-01T00:00:00.000Z", withdrawn: [] }]);
-
-    const { dir, files } = await runReport(db, "snap-e2e");
-    const sbomText = await Bun.file(join(dir, "sbom.cdx.json")).text();
-    expect(await new CDX.Validation.JsonStrictValidator(CDX.Spec.Version.v1dot6).validate(sbomText)).toBeNull();
-    const sbom = JSON.parse(sbomText);
-    expect(sbom).toMatchObject({ bomFormat: "CycloneDX", specVersion: "1.6" });
-    expect(sbom.components.map((c: { purl: string }) => c.purl)).toEqual(["pkg:pypi/attested@2.0", "pkg:pypi/plain@0.9"]);
-    expect(sbom.vulnerabilities).toMatchObject([{ id: "MAL-2025-7", affects: [{ ref: "pkg:pypi/plain@0.9" }] }]);
-    const advisoriesMd = await Bun.file(join(dir, "advisories.md")).text();
-    expect(advisoriesMd).toContain("| **PyPI** | 50% (1/2) | 1 | 1 | 0% → 100% (n=2) |");
-    expect(advisoriesMd).toContain("#### Method and sources");
-    expect((await Bun.file(join(dir, "advisories.csv")).text()).split("\n")).toHaveLength(5);
-    expect(await Bun.file(join(dir, "charts/advisories.svg")).text()).toContain("Known vulnerabilities in sampled releases (OSV)");
-    expect(files).toContain("charts/matrix.svg");
-    const matrixSvgText = await Bun.file(join(dir, "charts/matrix.svg")).text();
-    expect(matrixSvgText).toContain("Publisher opt-in (cryptographic / observed)");
-    expect(matrixSvgText).toContain("Registry-enforced / policy-inferred");
-    expect(matrixSvgText).toContain("Unsigned VCS metadata");
-    expect(matrixSvgText).toContain("1 mechanism: PEP 740 provenance");
-    const matrix = await Bun.file(join(dir, "matrix.md")).text();
-    expect(matrix).toContain("≥ 50% (1/2)");
-    expect(matrix).toContain("Inferred cells");
-    const summary = await Bun.file(join(dir, "summary.md")).text();
-    expect(summary).toContain("error rate 0.0%");
-    expect(summary).toContain("Trust summary per platform");
-    expect(summary).toContain("Registry baseline");
-    expect(summary).toMatch(/\| \*\*PyPI\*\* \| ✓ yes \(since 2026-07\) \| ✓ yes \|/);
-    const baseline = await Bun.file(join(dir, "baseline.md")).text();
-    expect(baseline).toContain("#### Notes and sources");
-    expect(baseline).toContain("https://blog.pypi.org/posts/2026-07-22-releases-now-reject-new-files-after-14-days/");
-    expect(summary).toMatch(/\| \*\*PyPI\*\* \| 3\/3 \| 3\/3 \| 33%–50% \| [^|]+ \| 50%–100% \| 50% \| 0% \|/);
-    const signalsCsv = await Bun.file(join(dir, "signals.csv")).text();
-    expect(signalsCsv.split("\n")[0]).toEndWith("signal_source,response_urls,response_sha256s");
-    expect(await Bun.file(join(dir, "charts/scores.svg")).text()).toContain("Trust summary per platform");
-    // Charts name the snapshot by a readable instant, never by its id.
-    const scoresChart = await Bun.file(join(dir, "charts/scores.svg")).text();
-    expect(scoresChart).toMatch(/snapshot \d{1,2} [A-Z][a-z]{2} \d{4}, \d{2}:\d{2} UTC/);
-    expect(scoresChart).not.toContain("snap-e2e");
-    // The chart summarises level shares and category means on a 0-100% scale.
-    expect(scoresChart).toContain("50% strong · 50% unknown");
-    expect(scoresChart).toContain("cap. 3/3 · mean of 50%, 50%, 0%");
-    expect(await Bun.file(join(dir, "charts/adoption.svg")).text()).toContain("Trust-mechanism adoption over time");
-    const baselineChart = await Bun.file(join(dir, "charts/baseline.svg")).text();
-    expect(baselineChart).toContain("Registry baseline");
-    expect(baselineChart).toContain("since Jul 2026");
-    expect(baselineChart).toContain(">PyPI</text>");
-    const sigstore = await Bun.file(join(dir, "sigstore.md")).text();
-    expect(sigstore).toContain("#### What is signed, and sources");
-    expect(summary).toContain("Sigstore across registries");
-    expect(sigstore).toContain("#### Install clients");
-    const sigstoreChart = await Bun.file(join(dir, "charts/sigstore.svg")).text();
-    expect(sigstoreChart).toContain("Sigstore across registries");
-    expect(sigstoreChart).toContain("since Nov 2024");
-    expect(summary).toContain("How the latest releases were published");
-    expect(summary).toContain("Registry governance and containment");
-    expect(summary).toContain("Withdrawn versions since");
-    // Every chart must be well-formed XML: a bare "<" in a label breaks the whole file.
-    for (const f of files.filter((n) => n.endsWith(".svg"))) {
-      const body = await Bun.file(join(dir, f)).text();
-      expect([f, /<(?![a-zA-Z/!?])/.test(body)]).toEqual([f, false]);
-    }
-    expect(await Bun.file(join(dir, "charts/withdrawals.svg")).text()).toContain("how often containment is used");
-    expect((await Bun.file(join(dir, "withdrawals.csv")).text()).split("\n")[0]).toBe("ecosystem,package,kind,versions_in_window,withdrawn_count,withdrawn_versions");
-    const policiesChart = await Bun.file(join(dir, "charts/policies.svg")).text();
-    expect(policiesChart).toContain("Governance: keeping malicious packages out");
-    expect(await Bun.file(join(dir, "policies.md")).text()).toContain("#### Notes and sources");
-    expect(await Bun.file(join(dir, "charts/publish-auth.svg")).text()).toContain("account credential");
-    const pqcChart = await Bun.file(join(dir, "charts/pqc.svg")).text();
-    expect(pqcChart).toContain("Post-quantum exposure");
-    expect(pqcChart).toContain("X25519MLKEM768");
-    expect(await Bun.file(join(dir, "pqc.md")).text()).toContain("#### Notes and sources");
-    expect(summary).toContain("Post-quantum exposure");
-    const csv = await Bun.file(join(dir, "signals.csv")).text();
-    expect(csv.split("\n")[0]).toStartWith("ecosystem,package,version");
-    expect(await Bun.file(join(dir, "charts/adoption-build_provenance.svg")).text()).toStartWith("<svg");
-    closeDb(db);
   });
 
-  test("one registry failing does not stop the others, and a re-run keeps every sample made the same way", async () => {
-    const db = openDb(":memory:");
-    // npm's registry is down; PyPI answers.
-    const npmDown: Transport = { name: "mock", fetch: (req) => (new URL(req.url).host.includes("npmjs") ? Promise.reject(new Error("connection reset")) : transport.fetch(req)) };
-    const http = new HttpClient({ transport: npmDown, cache: new ResponseCache(), maxRetries: 0 });
-    const err = await runRank(["npm", "pypi"], 2, "snap-rerank", db, http).catch((e) => e);
-    expect(err).toBeInstanceOf(RankIncompleteError);
-    expect(err.failures).toMatchObject([{ ecosystem: "npm" }]);
-    expect(err.results).toMatchObject([{ ecosystem: "pypi", layer: "top", count: 2 }]);
-    await runRank(["pypi"], 5, "snap-rerank", db, http, undefined, { layer: "random", seed: "fixed" });
+  test("runs top + random layers end-to-end, passes independent verify, and renders viz charts separately", async () => {
+    const snap = "20261025-0000Z";
+    await ensureSnapshot(snap, {
+      asOf: "2026-10-25T00:00:00.000Z",
+      seed: "fixed-seed",
+      topN: 2,
+      randomN: 5,
+      ecosystems: ["pypi"],
+    });
 
-    // Run again without a network: both PyPI samples are kept, not ranked or drawn again.
-    const offline = new HttpClient({ cache: new ResponseCache(), transport: { name: "none", fetch: () => Promise.reject(new Error("no network")) }, maxRetries: 0 });
-    const [top] = await runRank(["pypi"], 2, "snap-rerank", db, offline);
-    const [random] = await runRank(["pypi"], 5, "snap-rerank", db, offline, undefined, { layer: "random", seed: "fixed" });
-    expect(top).toMatchObject({ count: 2, reused: true });
-    expect(random).toMatchObject({ count: 2, reused: true });
-    expect(db.select().from(sampleMembers).all()).toHaveLength(4);
+    const http = new HttpClient({
+      fetch: mockFetch,
+      cache: new ResponseCache(snap),
+    });
 
-    // Another seed, another size or --fresh makes the sample again.
-    const redraw = await runRank(["pypi"], 5, "snap-rerank", db, offline, undefined, { layer: "random", seed: "other" }).catch((e) => e);
-    expect(redraw).toBeInstanceOf(RankIncompleteError);
-    const [smaller] = await runRank(["pypi"], 1, "snap-rerank", db, http);
-    expect(smaller).toMatchObject({ count: 1 });
-    expect(smaller!.reused).toBeUndefined();
-    const [fresh] = await runRank(["pypi"], 1, "snap-rerank", db, http, undefined, { fresh: true });
-    expect(fresh!.reused).toBeUndefined();
-    closeDb(db);
-  });
+    const topRanked = await runRank({ ecosystems: ["pypi"], n: 2, snapshotId: snap, layer: "top", http });
+    const randRanked = await runRank({
+      ecosystems: ["pypi"],
+      n: 5,
+      snapshotId: snap,
+      layer: "random",
+      seed: "fixed-seed",
+      http,
+    });
+    expect(topRanked[0]).toMatchObject({ count: 2 });
+    // Only `attested` (2025) and `fresh-pkg` (2026) are active in the 36m window
+    expect(randRanked[0]).toMatchObject({ count: 2 });
 
-  test("a random layer is drawn from active packages, measured once with the top layer, and compared", async () => {
-    const db = openDb(":memory:");
-    const http = new HttpClient({ transport, cache: new ResponseCache() });
-    await runRank(["pypi"], 2, "snap-layers", db, http);
-    const [drawn] = await runRank(["pypi"], 5, "snap-layers", db, http, undefined, { layer: "random", seed: "fixed" });
-    // plain (2022) and ancient (2015) have no release in the 36 months before the snapshot.
-    expect(drawn).toMatchObject({ layer: "random", count: 2 });
-    const random = db.select().from(sampleMembers).where(eq(sampleMembers.layer, "random")).all();
-    expect(random.map((m) => m.packageName).sort()).toEqual(["attested", "fresh-pkg"]);
-    expect(random.every((m) => m.rankFrame === "random" && m.downloadCount === null)).toBe(true);
-    // attested is in both samples but one package row.
-    expect(db.select().from(packages).all().map((p) => p.packageName).sort()).toEqual(["attested", "fresh-pkg", "plain"]);
+    // Re-running rank offline with the same seed and n reuses stored rankings
+    const offlineHttp = new HttpClient({
+      cache: new ResponseCache(snap),
+      fetch: () => Promise.reject(new Error("offline")),
+      maxRetries: 0,
+    });
+    expect(
+      (await runRank({ ecosystems: ["pypi"], n: 2, snapshotId: snap, layer: "top", http: offlineHttp }))[0]?.reused,
+    ).toBe(true);
+    expect(
+      (
+        await runRank({
+          ecosystems: ["pypi"],
+          n: 5,
+          snapshotId: snap,
+          layer: "random",
+          seed: "fixed-seed",
+          http: offlineHttp,
+        })
+      )[0]?.reused,
+    ).toBe(true);
 
-    await runFetch(["pypi"], "snap-layers", db, http);
-    await http.flush();
-    const [extract] = await runExtract(["pypi"], "snap-layers", db, new ResponseCache());
-    expect(extract).toMatchObject({ packages: 3, extracted: 3 });
+    // Fetch unique union of packages (attested, fresh-pkg, plain = 3 packages)
+    const fetched = await runFetch({ ecosystems: ["pypi"], snapshotId: snap, http });
+    expect(fetched[0]).toMatchObject({ attempted: 3, succeeded: 3, failed: 0 });
 
-    const { aggregate: top } = await runAggregate(db, "snap-layers", "top");
-    const { aggregate: rand } = await runAggregate(db, "snap-layers", "random");
-    expect(top.matrix.find((c) => c.signal === "artifact_signature")).toMatchObject({ n: 2, t: 1 });
-    expect(rand).toMatchObject({ layer: "random" });
-    expect(rand.matrix.find((c) => c.signal === "artifact_signature")).toMatchObject({ n: 2, t: 1, pct: 0.5 });
-    expect(rand.coverage).toMatchObject([{ rankFrame: "random", sampled: 2, extracted: 2 }]);
-
-    await runReport(db, "snap-layers", "top");
-    const { dir } = await runReport(db, "snap-layers", "random");
-    expect(dir).toEndWith(join("snap-layers", "random"));
-    expect(await Bun.file(join(dir, "README.md")).text()).toContain("random active packages");
-    expect((await Bun.file(join(dir, "packages.csv")).text()).split("\n").filter(Boolean)).toHaveLength(3);
-    const compared = await runLayersReport(db, "snap-layers");
-    const layers = await Bun.file(join(compared!.dir, "layers.md")).text();
-    expect(layers).toContain("| Publisher signature | PyPI | 50% [9–91%] (n=2) | 50% [9–91%] (n=2) |");
-    expect(layers).toContain("| PyPI | 2 | 2 | 1 |");
-    expect(layers).toMatch(/\| PyPI \| every project in the Simple API root \(PEP 691 JSON\) \| 4 \| [34] \| 0 \| 2 \|/);
-    expect(layers).toContain("## Method and sources");
-    const draw = JSON.parse(await Bun.file(join(compared!.dir, "random", "draw.json")).text());
-    expect(draw.draws[0]).toMatchObject({ ecosystem: "pypi", seed: "fixed", listed: 4, accepted: 2 });
-    expect(draw.draws[0].files[0]).toMatchObject({ url: "https://pypi.org/simple/" });
-    expect(draw.draws[0].files[0].path).toBeUndefined();
-    expect(await Bun.file(join(compared!.dir, "README.md")).text()).toContain("[compared](layers.md)");
-    expect(await Bun.file(join(compared!.dir, "charts", "layers.svg")).text()).toContain("Top packages vs. random active packages");
-    expect(layers).toContain("charts/layers.svg");
-    closeDb(db);
-  });
-
-  test("re-running extract replaces rows rather than accumulating them", async () => {
-    const { db } = await pipeline("snap-rerun");
-    const before = db.select().from(versionSignals).all().length;
-    await runExtract(["pypi"], "snap-rerun", db, new ResponseCache());
-    expect(db.select().from(versionSignals).all().length).toBe(before);
-    closeDb(db);
-  });
-
-  test("a package missing from the cache is recorded as an extract error, not dropped", async () => {
-    const { db } = await pipeline("snap-miss");
-    rmSync(join(TMP, "cache"), { recursive: true, force: true });
-    const [summary] = await runExtract(["pypi"], "snap-miss", db, new ResponseCache());
-    expect(summary).toMatchObject({ extracted: 0, failed: 2 });
-
-    const errors = db.select({ err: packages.extractError }).from(packages).where(isNotNull(packages.extractError)).all();
-    expect(errors).toHaveLength(2);
-    expect(errors[0]!.err).toContain("run `fetch` first");
-    expect(db.select().from(packageVersions).all()).toHaveLength(0);
-    closeDb(db);
-  });
-
-  test("extract never touches the network", async () => {
-    const { db } = await pipeline("snap-offline");
-    const original = globalThis.fetch;
+    // Extract offline (poison globalThis.fetch to prove zero network access)
+    const origFetch = globalThis.fetch;
     globalThis.fetch = (() => {
-      throw new Error("network used during extract");
+      throw new Error("network forbidden during extract");
     }) as unknown as typeof fetch;
+    let extracted;
     try {
-      const [summary] = await runExtract(["pypi"], "snap-offline", db, new ResponseCache());
-      expect(summary!.failed).toBe(0);
+      extracted = await runExtract({
+        ecosystems: ["pypi"],
+        snapshotId: snap,
+        cache: new ResponseCache(snap),
+      });
     } finally {
-      globalThis.fetch = original;
-      closeDb(db);
+      globalThis.fetch = origFetch;
     }
+    expect(extracted[0]).toMatchObject({ packages: 3, extracted: 3, failed: 0 });
+
+    const agg = await runAggregate(snap);
+    expect(agg.overlap).toEqual([{ ecosystem: "pypi", top: 2, random: 2, both: 1 }]);
+    expect(agg.layers.top!.matrix.find((c) => c.signal === "trusted_publishing")).toMatchObject({
+      n: 2,
+      t: 1,
+      f: 0,
+      u: 1,
+      availability: "inferred",
+    });
+    expect(agg.layers.top!.matrix.find((c) => c.signal === "signed")).toMatchObject({
+      n: 2,
+      t: 1,
+      f: 1,
+      u: 0,
+    });
+
+    const report = await renderReportForSnapshot(snap, TMP);
+    expect(report.files).toEqual(expect.arrayContaining(["paper.md", "summary.md", "layers.csv", "requests.json"]));
+    const paperMd = await Bun.file(join(outDir(snap), "paper.md")).text();
+    expect(paperMd).toContain("Trusted publishing");
+    expect(paperMd).not.toMatch(/Post-quantum|CycloneDX|OSV|Threat coverage/i);
+    expect(await Bun.file(join(outDir(snap), "paper", "adoption.csv")).exists()).toBe(true);
+    expect(await Bun.file(join(outDir(snap), "paper", "coverage.csv")).exists()).toBe(false);
+
+    // Independent verification must pass with zero errors!
+    const ver = await runVerify({ snapshotId: snap });
+    expect(ver.errors).toEqual([]);
+    expect(ver.passed).toBe(true);
+    expect(ver.counts.uniqueResponsesVerified).toBeGreaterThan(0);
+    expect(ver.counts.schemasValidated).toBeGreaterThan(0);
+    expect(ver.counts.fieldTraces).toBeGreaterThan(0);
+
+    // Exploratory charts render strictly from aggregate.json into charts/*.svg
+    const charts = await renderChartsForSnapshot(snap, TMP);
+    expect(charts).toEqual(
+      expect.arrayContaining(["matrix-top.svg", "matrix-random.svg", "layers.svg", "downgrades.svg"]),
+    );
+    for (const c of charts) {
+      const svg = await Bun.file(join(outDir(snap), "charts", c)).text();
+      expect(svg).toStartWith("<svg");
+    }
+  });
+
+  test("verify catches tampered cache bytes, tampered trace values, and tampered aggregates", async () => {
+    const snap = "20261025-0001Z";
+    await ensureSnapshot(snap, {
+      asOf: "2026-10-25T00:00:00.000Z",
+      topN: 2,
+      ecosystems: ["pypi"],
+    });
+    const http = new HttpClient({ fetch: mockFetch, cache: new ResponseCache(snap) });
+    await runRank({ ecosystems: ["pypi"], n: 2, snapshotId: snap, http });
+    await runFetch({ ecosystems: ["pypi"], snapshotId: snap, http });
+    await runExtract({ ecosystems: ["pypi"], snapshotId: snap, cache: new ResponseCache(snap) });
+    await runAggregate(snap);
+
+    expect((await runVerify({ snapshotId: snap })).passed).toBe(true);
+
+    // 1. Mutate a trace.value in signals.jsonl.gz -> field value mismatch
+    const origSignals = await readGzipJsonl<SignalPoint>(signalsJsonlGzPath(snap));
+    const mutatedSignals = structuredClone(origSignals);
+    const target = mutatedSignals.find((s) => s.traces.length > 0)!;
+    target.traces[0]!.value = "__tampered__";
+    await writeGzipJsonl(signalsJsonlGzPath(snap), mutatedSignals);
+
+    const badTrace = await runVerify({ snapshotId: snap });
+    expect(badTrace.passed).toBe(false);
+    expect(badTrace.errors.some((e) => e.includes("field value mismatch"))).toBe(true);
+
+    // 1b. Flip a SignalPoint.value while leaving its traces valid -> rule re-derivation mismatch
+    const badRuleSignals = structuredClone(origSignals);
+    const signedRow = badRuleSignals.find((s) => s.signal === "signed" && s.value === "false")!;
+    signedRow.value = "true";
+    await writeGzipJsonl(signalsJsonlGzPath(snap), badRuleSignals);
+
+    const badRule = await runVerify({ snapshotId: snap });
+    expect(badRule.passed).toBe(false);
+    expect(badRule.errors.some((e) => e.includes("rule re-derivation mismatch"))).toBe(true);
+    await writeGzipJsonl(signalsJsonlGzPath(snap), origSignals);
+
+    // 2. Mutate aggregate.json cell count -> matrix mismatch
+    const origAgg = (await Bun.file(aggregatePath(snap)).json()) as SnapshotAggregate;
+    const mutatedAgg = structuredClone(origAgg);
+    mutatedAgg.layers.top!.matrix[0]!.t = 999;
+    await Bun.write(aggregatePath(snap), JSON.stringify(mutatedAgg));
+
+    const badAgg = await runVerify({ snapshotId: snap });
+    expect(badAgg.passed).toBe(false);
+    expect(badAgg.errors.some((e) => e.includes("matrix"))).toBe(true);
+    await Bun.write(aggregatePath(snap), JSON.stringify(origAgg));
+
+    // 3. Corrupt a cached .json.gz payload on disk -> SHA-256 mismatch
+    const manifestEntries = (await Bun.file(manifestPath(snap)).text())
+      .trim()
+      .split("\n")
+      .map((l) => JSON.parse(l) as CacheEntry);
+    const tracedKey = origSignals.flatMap((s) => s.traces)[0]!.cacheKey;
+    const entry = manifestEntries.find((e) => e.url === tracedKey)!;
+    await Bun.write(entry.path, Bun.gzipSync(new TextEncoder().encode('{"corrupted":true}')));
+
+    const badSha = await runVerify({ snapshotId: snap });
+    expect(badSha.passed).toBe(false);
+    expect(badSha.errors.some((e) => e.includes("SHA-256 mismatch on disk"))).toBe(true);
+  });
+
+  test("verify catches dropped or duplicated rows, a forged trust level, a misdirected witness, and a missing paper table", async () => {
+    const snap = "20261025-0003Z";
+    await ensureSnapshot(snap, { asOf: "2026-10-25T00:00:00.000Z", topN: 2, ecosystems: ["pypi"] });
+    const http = new HttpClient({ fetch: mockFetch, cache: new ResponseCache(snap) });
+    await runRank({ ecosystems: ["pypi"], n: 2, snapshotId: snap, http });
+    await runFetch({ ecosystems: ["pypi"], snapshotId: snap, http });
+    await runExtract({ ecosystems: ["pypi"], snapshotId: snap, cache: new ResponseCache(snap) });
+    await runAggregate(snap);
+    expect((await runVerify({ snapshotId: snap })).passed).toBe(true);
+
+    const origSignals = await readGzipJsonl<SignalPoint>(signalsJsonlGzPath(snap));
+    const origAgg = (await Bun.file(aggregatePath(snap)).json()) as SnapshotAggregate;
+    const failsWith = async (fragment: string) => {
+      const rep = await runVerify({ snapshotId: snap });
+      expect(rep.passed).toBe(false);
+      expect([fragment, rep.errors.some((e) => e.includes(fragment))]).toEqual([fragment, true]);
+    };
+    const withSignals = async (rows: SignalPoint[], fragment: string) => {
+      await writeGzipJsonl(signalsJsonlGzPath(snap), rows);
+      await failsWith(fragment);
+      await writeGzipJsonl(signalsJsonlGzPath(snap), origSignals);
+    };
+    const withAggregate = async (edit: (a: SnapshotAggregate) => void, fragment: string) => {
+      const agg = structuredClone(origAgg);
+      edit(agg);
+      await Bun.write(aggregatePath(snap), JSON.stringify(agg));
+      await failsWith(fragment);
+      await Bun.write(aggregatePath(snap), JSON.stringify(origAgg));
+    };
+
+    // A duplicated signal row, and a dropped one.
+    await withSignals([...origSignals, origSignals[0]!], "duplicate signal");
+    const latestSigned = origSignals.findIndex((s) => s.isLatest && s.signal === "signed");
+    await withSignals(origSignals.filter((_, i) => i !== latestSigned), "latest release lacks signed");
+
+    // A trust level edited on its own: the latest release's own signals disagree with it.
+    const forged = structuredClone(origSignals);
+    const dg = forged.find((s) => s.signal === "trust_downgrade")!;
+    dg.details = { ...dg.details, latestLevel: "trusted_publisher_source" };
+    await withSignals(forged, "latest level trusted_publisher_source");
+
+    // A rule's trace pointed at another field of the same response.
+    const misdirected = structuredClone(origSignals);
+    const signed = misdirected.find((s) => s.ruleId === "pypi.signed.pep740")!;
+    signed.traces[0]!.field = "versions";
+    await withSignals(misdirected, "rule pypi.signed.pep740 reads pypi.simple_index");
+
+    // Rows dropped from aggregate sections.
+    await withAggregate((a) => void (a.layers.top!.series = []), "series top: missing row");
+    await withAggregate((a) => void (a.layers.top!.activity = []), "activity top: missing row");
+    await withAggregate((a) => void (a.layers.top!.coverage[0]!.fetchErrors = 7), "coverage mismatch on top pypi: fetchErrors");
+
+    // The paper table removed.
+    const adoption = join(outDir(snap), "paper", "adoption.csv");
+    const csv = await Bun.file(adoption).text();
+    rmSync(adoption);
+    await failsWith("paper/adoption.csv is missing");
+    await Bun.write(adoption, csv);
+    expect((await runVerify({ snapshotId: snap })).passed).toBe(true);
+  });
+
+  test("extract and verify read a cache copied to another folder (--cache)", async () => {
+    const snap = "20261025-0004Z";
+    await ensureSnapshot(snap, { asOf: "2026-10-25T00:00:00.000Z", topN: 2, ecosystems: ["pypi"] });
+    const http = new HttpClient({ fetch: mockFetch, cache: new ResponseCache(snap) });
+    await runRank({ ecosystems: ["pypi"], n: 2, snapshotId: snap, http });
+    await runFetch({ ecosystems: ["pypi"], snapshotId: snap, http });
+
+    // The manifest names payloads under data/cache/<id>/; the copy lives elsewhere.
+    const moved = join(TMP, "moved-cache");
+    cpSync(join(TMP, "cache", snap), moved, { recursive: true });
+    rmSync(join(TMP, "cache", snap), { recursive: true, force: true });
+
+    await runExtract({ ecosystems: ["pypi"], snapshotId: snap, cache: ResponseCache.at(moved) });
+    await runAggregate(snap);
+    const rep = await runVerify({ snapshotId: snap, cacheDirOverride: moved });
+    expect(rep.errors).toEqual([]);
+    expect(rep.counts.uniqueResponsesVerified).toBeGreaterThan(0);
+  });
+
+  test("one failing ecosystem in rank throws RankIncompleteError while saving the succeeding one", async () => {
+    const snap = "20261025-0002Z";
+    const npmDown: FetchFn = (req) =>
+      new URL(req.url).host.includes("ecosyste.ms")
+        ? Promise.reject(new Error("connection reset"))
+        : mockFetch(req);
+    const http = new HttpClient({ fetch: npmDown, cache: new ResponseCache(snap), maxRetries: 0 });
+    const err = await runRank({ ecosystems: ["npm", "pypi"], n: 2, snapshotId: snap, http }).catch((e) => e);
+    expect(err).toBeInstanceOf(RankIncompleteError);
+    expect(err.results).toMatchObject([{ ecosystem: "pypi", count: 2 }]);
+    expect(err.failures).toMatchObject([{ ecosystem: "npm" }]);
   });
 });

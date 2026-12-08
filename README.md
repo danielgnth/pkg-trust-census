@@ -1,81 +1,60 @@
 # pkg-trust-census
 
-**How widely do package registries actually use their trust mechanisms?**
+**Verifiable empirical census of trust-mechanism adoption across seven software package registries.**
 
-This tool measures how many packages in seven ecosystems use trusted publishing, signatures,
-provenance and related signals: the most-used ones, and a random sample of the active ones. Each run is a reproducible snapshot, with adoption traced back
-quarterly to 2024.
+This pipeline measures how widely packages in seven ecosystems (**PyPI**, **npm**, **crates.io**, **RubyGems**, **Go**, **Maven Central**, and **Packagist**) adopt trusted publishing, artifact signing, signed source claims, token lockout, and related signals across the **top 500** most-used packages and a **seeded random sample of 1,000 active packages** per registry, backfilled quarterly to `2024Q1`.
 
-Built for the seminar *Software Supply Chain Security* (WiSe 26/27): *"How can I trust my software
-package managers?"*
+Every signal point is inferred strictly from scraped public registry responses—never curated survey tables—and carries full field-level provenance (`endpointId`, `cacheKey`, `httpStatus`, uncompressed `sha256`, and exact JSON/header/certificate `field` path + observed `value`). An independent zero-shared-logic verifier (`bun run cli verify`) checks every SHA-256 digest, validates every HTTP 200 payload against `endpoints.schema.json` (JSON Schema Draft 2020-12), resolves every field trace against the raw cached response, and re-sums all paper aggregates.
 
-**Latest results: <https://danielgnth.github.io/pkg-trust-census/>**
+## What It Measures
 
-> [!NOTE]
-> This project was developed with AI assistance (Claude Code) under the author's direction. Every
-> detection rule is documented in the [methodology](docs/methodology.md) and traceable to the registry
-> response it was read from, and every curated claim quotes an archived [source](docs/sources.md), so
-> results can be checked independently. The software is provided as is,
-> without warranty. Please verify findings before relying on them.
-
-## What it measures
-
-| | |
+| Dimension | Signals & Granularity |
 |---|---|
 | **Ecosystems** | PyPI · npm · crates.io · RubyGems · Go · Maven Central · Packagist |
-| **Signals** | identity-bound publish · publisher signature · registry integrity · SLSA provenance · source link · transparency log · MFA enforced |
-| **Sample** | top 500 and a random 1000 active packages per ecosystem (pilot: top 50), each share with its 95% interval; Sigstore attestations across whole registries from deps.dev |
-| **Timeline** | quarterly, back to 2024-01 |
-| **Advisories** | known vulnerabilities and malware reports per sampled release (OSV), with a CycloneDX SBOM of the sample |
+| **Release signals** | `trusted_publishing` · `signed` · `source_named` (with `repository`, `commit`, and `workflow` recorded separately) · `registry_integrity` · `rubygems_mfa_required` |
+| **Package signals** | `token_lockout` (`crates.io` `trustpub_only`) · `trust_downgrade` (latest release below earlier trust evidence) · `inactive_36m` |
+| **Samples** | Top 500 (`top`) and seeded random 1,000 active packages (`random`) per ecosystem, with 95% Wilson score intervals; optional whole-registry Sigstore attestation counts from `deps.dev` BigQuery |
+| **Timeline** | Quarterly anchor releases (`2024Q1` through `Latest`) plus post-launch eligible-release denominators |
 
-Each signal is `true`, `false` or `unknown`. For each ecosystem the census also records whether the
-registry exposes the signal at all, because *"0% adoption"* and *"the registry won't tell you"* are
-different findings.
+Each signal is three-valued (`"true" | "false" | "unknown"`) paired with an explicit `Availability` class (`observable`, `inferred`, `no_mechanism`, `not_applicable`) so *"0% adoption"* and *"the registry does not expose this mechanism"* are never conflated.
 
-## Quick start
+## Quick Start
 
-Requires [Bun](https://bun.sh).
+Requires [Bun](https://bun.sh) v1.3+.
 
 ```sh
 bun install
-bun test                  # unit tests, no network
-bun run cli run --n 50    # all seven ecosystems, end to end; add --random 1000 for the random sample
+bun run typecheck
+bun test                                        # fast offline unit, fixture, and tamper tests
+
+# Offline replay & verification of an existing cached snapshot:
+bun run cli extract   --snapshot 20261025-1832Z
+bun run cli aggregate --snapshot 20261025-1832Z
+bun run cli verify    --snapshot 20261025-1832Z
+
+# Presentation, strictly outside verification scope (reads only data/out/<id>/aggregate.json etc.):
+bun run report        --snapshot 20261025-1832Z   # paper.md, summary.md, layers.csv, requests.json
+bun run viz           --snapshot 20261025-1832Z   # charts/*.svg (see src-unverified/README.md)
 ```
 
-Results land in `data/out/<snapshot>/`. Start with its `README.md`. Runs are rate-limited and take a while.
-If a run is interrupted, re-running it continues from the cache.
+Results are written as human-readable flat files under `data/out/<snapshot>/` (`endpoints.schema.json`, `packages.jsonl`, `signals.jsonl.gz`, `signals_latest.csv`, `aggregate.json`, `paper.md`, `paper/*.csv`, and `verification.json`). No database is used.
 
-See [docs/development.md](docs/development.md) for running stage by stage, the output files and the
-database.
+## Architecture Overview
 
-## Etiquette
-
-The tool collects only public metadata from documented public APIs. It uses no authentication against a
-registry, reads nothing behind a registry login, and never works around rate limits. The one login it uses is
-a Google account for deps.dev's public BigQuery dataset (npm and Maven name lists, the whole-registry layer).
-Personal data in registry responses is removed before anything is published.
-
-- **Paced requests.** Requests are rate-limited per host and honour `Retry-After`. crates.io is held to
-  one request per second, as its crawler policy asks ([`src/http/client.ts`](src/http/client.ts)). A host
-  that answers HTTP 429 is paused as a whole and slowed down, and after an hour of 429s it is left alone
-  until its block ends rather than retried ([`src/http/limiter.ts`](src/http/limiter.ts)).
-- **Identified traffic.** Every request carries a User-Agent naming this project and repository. To add
-  a contact address, as registries recommend:
-  ```sh
-  cp .env.example .env    # then set PKG_TRUST_CONTACT=you@example.org
-  ```
-- **No personal data published.** Fields that name people (maintainers, authors, publishing accounts) and
-  email addresses are removed from test fixtures, archived sources and the published response cache; the
-  cache is published only if the redacted copy yields the same signals.
+1. **Pipes-and-Filters Pipeline** (`src/pipeline/<step>/`): `rank` → `fetch` → `extract` (100% offline) → `aggregate` → `verify`, one folder per step; shared plumbing (paths, sample files, the per-package walk, result-file writers) in `src/pipeline/shared/`.
+2. **Microkernel Plug-ins** (`src/adapters/<ecosystem>/`): Each registry is isolated in 5 small files (`helpers.ts`, `endpoints.ts`, `signals.ts`, `sample.ts`, `index.ts`) with zero raw HTTP, filesystem, or caching logic; `sample.ts` holds its top-layer ranking and random-draw source, which read through `EndpointPort` / `DrawPort`, leaving `src/core/` 100% ecosystem-agnostic. A plug-in also declares its display label, signal availability, launch dates, host pacing (`hosts`), and deps.dev mapping; the pipeline and presentation code read these instead of naming ecosystems.
+3. **Hexagonal `EndpointPort`** (`src/core/endpoint.ts`, `src/http/client.ts`): Plug-ins read external data exclusively through `EndpointPort` (`LiveCachingPort` in `rank`/`fetch`, `OfflineReplayPort` in `extract`, `FixturePort` in tests). Reading any field via `ValidatedResponse.field(...)` or `.decoded(...)` extracts the value and builds its `FieldTrace` atomically.
+4. **Independent Verification** (`src/pipeline/verify/`): Shares zero modules with `src/adapters/`; validates raw `.json.gz` cache entries with `ajv` (Draft 2020-12) and re-checks every field trace and aggregate cell.
+5. **Presentation Boundary** (`src-unverified/`): Markdown reports and Observable Plot SVGs live outside `src/`, read only finished flat files (chiefly `aggregate.json`, which carries the per-ecosystem plug-in metadata), and import nothing from `src/` but `src/types.ts`. `src/` never imports either.
 
 ## Documentation
 
 | Document | Contents |
 |---|---|
-| [Methodology](docs/methodology.md) | Sampling, version selection, signal definitions, detection rules, limitations |
-| [Registry reference](docs/registries.md) | Which endpoint and field each signal is read from, per registry |
-| [Sources](docs/sources.md) | Every source the curated facts cite, with access date and archived copy |
-| [Development](docs/development.md) | Layout, CLI stages, output files, sources workflow, database, BigQuery, publishing the cache |
+| [Methodology](docs/methodology.md) | Sampling frames, seeded random draw, version selection, signal definitions, detection rules, Wilson intervals |
+| [Registry reference](docs/registries.md) | Exact endpoints, wire formats, and fields read per ecosystem |
+| [Development](docs/development.md) | Directory layout, CLI commands, output file formats, verification checks, BigQuery setup |
+| [Unverified presentation](src-unverified/README.md) | Non-verification scope of the report and charts in `src-unverified/` |
 
 ## License
 

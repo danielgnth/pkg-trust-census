@@ -1,20 +1,16 @@
-import { afterAll, beforeEach, describe, expect, test } from "bun:test";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { beforeEach, describe, expect, test } from "bun:test";
+import { rmSync } from "node:fs";
 import { join } from "node:path";
+import { useTempDataDir } from "./temp-data.ts";
 
-// The cache resolves its root at import time, so point it at a temp dir first.
-const TMP = mkdtempSync(join(tmpdir(), "pkg-trust-test-"));
-process.env.PKG_TRUST_DATA_DIR = TMP;
+const TMP = useTempDataDir("pkg-trust-test-");
 
 const { ResponseCache, slug, sha256 } = await import("../src/http/cache.ts");
 const { HttpClient } = await import("../src/http/client.ts");
 
-afterAll(() => rmSync(TMP, { recursive: true, force: true }));
-
-/** A transport answering from `handler`, for tests that need no real connection. */
+/** A `fetch` answering from `handler`, for tests that need no real connection. */
 function mock(handler: (req: Request) => Response | Promise<Response>) {
-  return { name: "mock", fetch: async (req: Request) => handler(req) };
+  return async (req: Request) => handler(req);
 }
 
 /** Minimal origin so tests exercise the real fetch path without touching the network. */
@@ -199,12 +195,12 @@ describe("HttpClient", () => {
     const srv = serve(() => new Response("nope", { status: 404 }));
     try {
       const http = new HttpClient();
-      const { data, res } = await http.getJson(`http://localhost:${srv.port}/missing`, {
+      const res = await http.get(`http://localhost:${srv.port}/missing`, {
         ecosystem: "go",
         package: "m",
       });
       expect(res.status).toBe(404);
-      expect(data).toBeNull();
+      expect(res.body).toBe("nope");
     } finally {
       srv.stop(true);
     }
@@ -253,7 +249,7 @@ describe("HttpClient", () => {
   test("a 429 holds back the whole host, not just the request that met it", async () => {
     let limitedAt = 0;
     let laterAt = 0;
-    const transport = mock((req) => {
+    const fetch = mock((req) => {
       if (new URL(req.url).pathname === "/first") {
         if (limitedAt) return Response.json({ ok: true });
         limitedAt = Date.now();
@@ -262,7 +258,7 @@ describe("HttpClient", () => {
       laterAt = Date.now();
       return Response.json({ ok: true });
     });
-    const http = new HttpClient({ transport, policies: { "limited.test": { rps: 100, concurrency: 4 } } });
+    const http = new HttpClient({ fetch, policies: { "limited.test": { rps: 100, concurrency: 4 } } });
     const first = http.get("https://limited.test/first", { ecosystem: "maven", package: "a" });
     while (!limitedAt) await Bun.sleep(10);
     await http.get("https://limited.test/other", { ecosystem: "maven", package: "b" });
@@ -274,7 +270,7 @@ describe("HttpClient", () => {
     let n = 0;
     let active = 0;
     let peakAfter = 0;
-    const transport = mock(async () => {
+    const fetch = mock(async () => {
       if (++n === 1) return new Response("slow down", { status: 429 });
       peakAfter = Math.max(peakAfter, ++active);
       await Bun.sleep(20);
@@ -283,7 +279,7 @@ describe("HttpClient", () => {
     });
     const events: string[] = [];
     const http = new HttpClient({
-      transport,
+      fetch,
       policies: { "limited.test": { rps: 1000, concurrency: 4 } },
       rateLimit: { firstBlockMs: 300 },
       onEvent: (m) => events.push(m),
@@ -298,11 +294,11 @@ describe("HttpClient", () => {
 
   test("gives up on a host that keeps rate limiting past the patience, and sends nothing more until the block ends", async () => {
     let hits = 0;
-    const transport = mock(() => {
+    const fetch = mock(() => {
       hits++;
       return new Response("slow down", { status: 429 });
     });
-    const http = new HttpClient({ transport, rateLimit: { patienceMs: 300, firstBlockMs: 200, maxBlockMs: 60_000 } });
+    const http = new HttpClient({ fetch, rateLimit: { patienceMs: 300, firstBlockMs: 200, maxBlockMs: 60_000 } });
     const { RateLimitedError } = await import("../src/http/client.ts");
     const err = await http.get("https://limited.test/a", { ecosystem: "maven", package: "a" }).catch((e) => e);
     expect(err).toBeInstanceOf(RateLimitedError);
@@ -339,13 +335,25 @@ describe("HttpClient", () => {
     }
   });
 
-  test("invalid JSON surfaces the url rather than a bare parse error", async () => {
+  test("invalid JSON surfaces the endpoint and url via LiveCachingPort", async () => {
     const srv = serve(() => new Response("<html>not json</html>"));
     try {
-      const http = new HttpClient();
+      const { z } = await import("zod");
+      const { defineEndpoint } = await import("../src/core/endpoint.ts");
+      const { LiveCachingPort } = await import("../src/http/client.ts");
+      const testEp = defineEndpoint({
+        id: "test.html_error",
+        source: "pypi",
+        method: "GET",
+        urlTemplate: "http://localhost/html",
+        wireFormat: "json",
+        schema: z.looseObject({}),
+        request: (p: { url: string }) => ({ url: p.url }),
+      });
+      const port = new LiveCachingPort(new HttpClient());
       await expect(
-        http.getJson(`http://localhost:${srv.port}/html`, { ecosystem: "pypi", package: "p" }),
-      ).rejects.toThrow(/invalid JSON from http/);
+        port.read(testEp, { url: `http://localhost:${srv.port}/html` }, { ecosystem: "pypi", package: "p" }),
+      ).rejects.toThrow(/invalid JSON for test\.html_error/);
     } finally {
       srv.stop(true);
     }
@@ -367,72 +375,54 @@ describe("HttpClient", () => {
       expect(get.body).toBe('{"got":true}');
       expect(head.entry.url).toBe(`HEAD ${url}`);
 
-      const { CacheSource } = await import("../src/http/client.ts");
-      const replay = new CacheSource(new ResponseCache());
-      const again = await replay.get(url, { ecosystem: "maven", package: "g:a", method: "HEAD" });
-      expect(again.body).toBe(head.body);
+      const { z } = await import("zod");
+      const { defineEndpoint } = await import("../src/core/endpoint.ts");
+      const { OfflineReplayPort } = await import("../src/http/replay.ts");
+      const headEp = defineEndpoint({
+        id: "test.pom_head",
+        source: "maven",
+        method: "HEAD",
+        urlTemplate: "http://localhost/a.pom",
+        wireFormat: "head-headers",
+        schema: z.looseObject({ "last-modified": z.string().optional() }),
+        request: (p: { url: string }) => ({ url: p.url }),
+      });
+      const replay = new OfflineReplayPort(new ResponseCache());
+      const again = await replay.read(headEp, { url }, { ecosystem: "maven", package: "g:a" });
+      expect(again.data?.["last-modified"]).toBe("Mon, 14 Apr 2025 17:25:22 GMT");
+      await expect(
+        replay.read(headEp, { url: `http://localhost:${srv.port}/missing.pom` }, { ecosystem: "maven", package: "g:a" }),
+      ).rejects.toThrow(/not in cache: HEAD/);
     } finally {
       srv.stop(true);
     }
   });
 
-  test("a POST is cached per body, records the body in the manifest, and replays from the cache", async () => {
-    const bodies: string[] = [];
-    const srv = serve(async (req) => {
-      const body = await req.text();
-      bodies.push(body);
-      return Response.json({ echo: JSON.parse(body), type: req.headers.get("content-type") });
+  test("a GET retries on 503, is cached once, and replays from the cache", async () => {
+    let attempt = 0;
+    let served = 0;
+    const srv = serve(async () => {
+      if (++attempt === 1) return new Response("busy", { status: 503 });
+      served++;
+      return Response.json({ ok: true });
     });
     try {
-      const http = new HttpClient();
-      const url = `http://localhost:${srv.port}/v1/querybatch`;
-      const opts = { ecosystem: "npm", package: "chalk" } as const;
-      const a = await http.postJson<{ echo: unknown; type: string }>(url, { q: 1 }, opts);
-      const again = await http.postJson(url, { q: 1 }, opts);
-      const b = await http.postJson(url, { q: 2 }, opts);
+      const http = new HttpClient({ maxRetries: 2 });
+      const url = `http://localhost:${srv.port}/v1/thing`;
+      const opts = { ecosystem: "npm" as const, package: "chalk" };
+      const a = await http.get(url, opts);
+      const again = await http.get(url, opts);
       await http.flush();
 
-      expect(bodies).toEqual(['{"q":1}', '{"q":2}']);
-      expect(a.data).toEqual({ echo: { q: 1 }, type: "application/json" });
-      expect(again.res.fromCache).toBe(true);
-      expect(b.res.fromCache).toBe(false);
-      expect(a.res.entry.url).toBe(`POST ${url} ${sha256('{"q":1}')}`);
-
-      const manifest = (await Bun.file(join(TMP, "cache", "manifest.jsonl")).text()).trim().split("\n").map((l) => JSON.parse(l));
-      expect(manifest.find((e) => e.url === a.res.entry.url).requestBody).toBe('{"q":1}');
-
-      const { CacheSource } = await import("../src/http/client.ts");
-      const replay = new CacheSource(new ResponseCache());
-      expect((await replay.postJson(url, { q: 2 }, opts)).data).toEqual(b.data);
-      await expect(replay.postJson(url, { q: 3 }, opts)).rejects.toThrow("not in cache: POST");
+      expect(served).toBe(1);
+      expect(JSON.parse(a.body)).toEqual({ ok: true });
+      expect(a.fromCache).toBe(false);
+      expect(again.fromCache).toBe(true);
+      expect(a.entry.url).toBe(url);
     } finally {
       srv.stop(true);
     }
-  });
-
-  test("a POST query is retried like a GET", async () => {
-    let hits = 0;
-    const srv = serve(() => (++hits < 2 ? new Response("busy", { status: 503 }) : Response.json({ ok: true })));
-    try {
-      const http = new HttpClient({ maxRetries: 2 });
-      const { data } = await http.postJson(`http://localhost:${srv.port}/q`, { q: 1 }, { ecosystem: "pypi", package: "p" });
-      expect(data).toEqual({ ok: true });
-      expect(hits).toBe(2);
-    } finally {
-      srv.stop(true);
-    }
-  });
-
-  test("the curl transport sends a POST body", async () => {
-    const srv = serve(async (req) => Response.json({ method: req.method, body: await req.text() }));
-    try {
-      const { CurlTransport } = await import("../src/http/transport.ts");
-      const res = await new CurlTransport().fetch(new Request(`http://localhost:${srv.port}/q`, { method: "POST", body: '{"a":1}' }));
-      expect(await res.json()).toEqual({ method: "POST", body: '{"a":1}' });
-    } finally {
-      srv.stop(true);
-    }
-  });
+  }, 20_000);
 });
 
 describe("HostLimiter", () => {
@@ -447,9 +437,9 @@ describe("HostLimiter", () => {
   });
 
   test("halves the pace on a 429, then speeds up in steps, staying under the rate that met it", async () => {
-    const { HostLimiter, DEFAULT_RATE_LIMIT } = await import("../src/http/limiter.ts");
+    const { HostLimiter, defaultRateLimit } = await import("../src/http/limiter.ts");
     const events: string[] = [];
-    const l = new HostLimiter("h", { rps: 10, concurrency: 4 }, { ...DEFAULT_RATE_LIMIT, recoverAfter: 3 }, (m) => events.push(m));
+    const l = new HostLimiter("h", { rps: 10, concurrency: 4 }, { ...defaultRateLimit(), recoverAfter: 3 }, (m) => events.push(m));
     const ok = (times: number) => {
       for (let i = 0; i < times; i++) l.observe(i % 2 ? 404 : 200, null);
     };
@@ -474,17 +464,17 @@ describe("HostLimiter", () => {
   });
 
   test("a 503 with Retry-After pauses the host but does not slow it down", async () => {
-    const { HostLimiter, DEFAULT_RATE_LIMIT } = await import("../src/http/limiter.ts");
+    const { HostLimiter, defaultRateLimit } = await import("../src/http/limiter.ts");
     const events: string[] = [];
-    const l = new HostLimiter("h", { rps: 10, concurrency: 4 }, { ...DEFAULT_RATE_LIMIT, recoverAfter: 1 }, (m) => events.push(m));
+    const l = new HostLimiter("h", { rps: 10, concurrency: 4 }, { ...defaultRateLimit(), recoverAfter: 1 }, (m) => events.push(m));
     l.observe(503, "0");
     expect(l.rate).toBe(10);
     expect(events).toEqual([]);
   });
 
   test("a 429 with a Retry-After beyond the patience gives up at once", async () => {
-    const { HostLimiter, DEFAULT_RATE_LIMIT } = await import("../src/http/limiter.ts");
-    const l = new HostLimiter("h", { rps: 10, concurrency: 4 }, { ...DEFAULT_RATE_LIMIT, patienceMs: 60_000 });
+    const { HostLimiter, defaultRateLimit } = await import("../src/http/limiter.ts");
+    const l = new HostLimiter("h", { rps: 10, concurrency: 4 }, { ...defaultRateLimit(), patienceMs: 60_000 });
     l.observe(429, "3600");
     expect(l.givenUp).toBe(true);
     await expect(l.run(async () => "sent")).rejects.toThrow(/^h is rate limiting \(HTTP 429\); not retrying before /);
