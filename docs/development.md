@@ -24,6 +24,7 @@ bun run cli registry  --snapshot <id>           # optional BigQuery whole-regist
 # Presentation (outside verification scope; reads only finished files, imports only src/types.ts):
 bun run report        --snapshot <id>           # aggregate.json + random/draw.json (+ bigquery, manifest) -> paper.md, summary.md, layers.csv, requests.json, registry.md
 bun run viz           --snapshot <id>           # reads ONLY aggregate.json -> data/out/<id>/charts/*.svg
+python3 scripts/stage-pages.py && zensical serve # preview the GitHub Pages site locally (.github/workflows/pages.yml)
 ```
 
 ## Directory Layout

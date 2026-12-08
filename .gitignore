@@ -3,5 +3,8 @@ data/cache/**/*.json.gz
 data/cache/*/manifest.jsonl
 data/names/
 data/rankings/
+_pages/
+_site/
+.cache/
 .DS_Store
 .env
