@@ -2,6 +2,8 @@
 
 **Verifiable empirical census of trust-mechanism adoption across seven software package registries.**
 
+**[Live results, charts & documentation](https://danielgnth.github.io/pkg-trust-census/)** · [Snapshot cache releases](https://github.com/danielgnth/pkg-trust-census/releases)
+
 This pipeline measures how widely packages in seven ecosystems (**PyPI**, **npm**, **crates.io**, **RubyGems**, **Go**, **Maven Central**, and **Packagist**) adopt trusted publishing, artifact signing, signed source claims, token lockout, and related signals across the **top 500** most-used packages and a **seeded random sample of 1,000 active packages** per registry, backfilled quarterly to `2024Q1`.
 
 Every signal point is inferred strictly from scraped public registry responses—never curated survey tables—and carries full field-level provenance (`endpointId`, `cacheKey`, `httpStatus`, uncompressed `sha256`, and exact JSON/header/certificate `field` path + observed `value`). An independent zero-shared-logic verifier (`bun run cli verify`) checks every SHA-256 digest, validates every HTTP 200 payload against `endpoints.schema.json` (JSON Schema Draft 2020-12), resolves every field trace against the raw cached response, and re-sums all paper aggregates.
@@ -51,6 +53,7 @@ Results are written as human-readable flat files under `data/out/<snapshot>/` (`
 
 | Document | Contents |
 |---|---|
+| [Live site](https://danielgnth.github.io/pkg-trust-census/) | Rendered charts, census tables, run summary, and documentation (GitHub Pages) |
 | [Methodology](docs/methodology.md) | Sampling frames, seeded random draw, version selection, signal definitions, detection rules, Wilson intervals |
 | [Registry reference](docs/registries.md) | Exact endpoints, wire formats, and fields read per ecosystem |
 | [Development](docs/development.md) | Directory layout, CLI commands, output file formats, verification checks, BigQuery setup |
